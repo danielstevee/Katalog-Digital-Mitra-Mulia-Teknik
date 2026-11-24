@@ -1,0 +1,29 @@
+{
+  "bundler": "vite",
+  "projectName": "katalog-digital-mitra-mulia-teknik",
+  "mode": "file-router",
+  "typescript": true,
+  "packageManager": "pnpm",
+  "includeExamples": true,
+  "tailwind": true,
+  "projectPreset": "default",
+  "routerOnly": false,
+  "addOnOptions": {
+    "drizzle": {
+      "database": "postgresql"
+    }
+  },
+  "git": false,
+  "install": true,
+  "intent": true,
+  "version": 1,
+  "framework": "react",
+  "chosenAddOns": [
+    "eslint",
+    "railway",
+    "ai",
+    "drizzle",
+    "compiler",
+    "store"
+  ]
+}
