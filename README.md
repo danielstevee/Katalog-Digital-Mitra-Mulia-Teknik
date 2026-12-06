@@ -6,16 +6,15 @@ Platform katalog digital untuk **CV. Mitra Mulia Teknik** yang menyediakan infor
 
 Katalog Digital Mitra Mulia Teknik merupakan proyek pengembangan aplikasi web yang bertujuan membantu pelanggan menemukan informasi produk dan sparepart teknik secara lebih mudah.
 
-Platform ini dikembangkan dengan mengintegrasikan teknologi AI untuk meningkatkan pengalaman pencarian produk, memberikan rekomendasi, serta membantu pelanggan memahami ulasan produk.
+Platform ini dikembangkan dengan mengintegrasikan teknologi AI untuk meningkatkan pengalaman pencarian produk, memberikan rekomendasi, serta membantu tim memahami feedback pelanggan.
 
 ## Fitur Utama
 
 - **Digital Product Catalog** — Menampilkan daftar produk beserta informasi dan spesifikasinya.
 - **Semantic Search** — Pencarian produk menggunakan bahasa alami berdasarkan kemiripan makna.
 - **Product Recommendations** — Memberikan rekomendasi produk yang relevan.
-- **Customer Reviews & Ratings** — Menyediakan ulasan dan penilaian pelanggan.
-- **Sentiment Analysis** — Menganalisis sentimen dari ulasan pelanggan.
-- **Review Summary** — Menyajikan ringkasan ulasan produk.
+- **Customer Feedback (Umum)** — Form feedback di akhir katalog untuk produk, layanan, penyewaan, atau kritik bebas.
+- **Sentiment Analysis** — Mengklasifikasikan feedback menjadi positif/negatif dengan LogisticRegression + TF-IDF.
 - **AI Chatbot** — Membantu pelanggan memperoleh informasi terkait produk.
 - **WhatsApp Contact** — Memudahkan pelanggan menghubungi perusahaan.
 
@@ -25,14 +24,15 @@ Teknologi yang direncanakan dalam pengembangan proyek:
 
 | Bagian | Teknologi |
 |---|---|
-| Frontend | TanStack Start, Vite |
+| Fullstack (Public) | TanStack Start, Vite, Nitro |
 | UI & Styling | Tailwind CSS, shadcn/ui |
 | Database | Supabase PostgreSQL |
-| Vector Search | pgvector |
+| Penyimpanan File | Supabase Storage |
 | ORM | Drizzle ORM |
-| AI & Data Science | Python |
-| AI Backend | FastAPI |
-| AI Integration | OpenAI API / Gemini API |
+| Search Engine | OpenSearch |
+| AI Service | FastAPI (Python) |
+| AI & Data Science | Python, scikit-learn |
+| AI Integration | Gemini API / OpenAI API |
 
 ## Struktur Branch
 
@@ -41,10 +41,11 @@ Pengembangan proyek menggunakan beberapa branch berdasarkan pembagian tanggung j
 | Branch | Tanggung Jawab |
 |---|---|
 | `main` | Branch utama proyek |
-| `frontend` | Pengembangan antarmuka pengguna |
-| `backend` | Pengembangan backend dan API |
-| `ai` | Pengembangan fitur Artificial Intelligence |
-| `data-science` | Pengolahan data dan analisis |
+| `frontend` | Pengembangan katalog publik (TanStack Start) |
+| `ai` | Pengembangan fitur Artificial Intelligence & FastAPI |
+| `data-science` | Pengolahan data, dashboard, dan analisis |
+
+Tidak digunakan branch `backend` terpisah. Backend katalog berada di dalam TanStack Start, sedangkan layanan AI berada di FastAPI (`services/ai/`).
 
 ## Workflow Pengembangan
 
@@ -71,3 +72,111 @@ Fokus pengembangan adalah penyediaan informasi produk, kemudahan pencarian, dan 
 ---
 
 *Developed as part of the Capstone Asah 2026 Program.*
+
+---
+
+## Roadmap Implementasi (Checklist)
+
+> Tandai `[x]` setelah pekerjaan selesai. Setiap step dikerjakan berurutan oleh tim terkait.
+
+### Arsitektur Singkat
+
+- **Public** — TanStack Start (katalog + API katalog, Drizzle → Supabase Postgres).
+- **Admin** — Streamlit (dashboard milik Data Science, diakses lewat URL terpisah).
+- **AI** — FastAPI di `services/ai/` (sentimen, rekomendasi, semantic search via OpenSearch, webhook WhatsApp).
+- **Storage** — Foto produk disimpan di Supabase Storage; **semua data produk** (judul, deskripsi, harga, kategori, spesifikasi, status) disimpan di Supabase Postgres. `image_url` di tabel produk hanya berisi alamat file foto.
+
+### Step 0 — Fondasi & Bersih-bersih `[ ]`
+
+- [ ] Hapus semua file contoh `demo-*` (`src/routes/demo/`, `src/components/demo-*`, `src/lib/demo-*`, `src/hooks/demo-*`, `src/data/demo-*`) dan `public/example-*`.
+- [ ] Reset `src/routes/index.tsx` menjadi halaman katalog.
+- [ ] Bersihkan `src/components/Header.tsx` (hapus menu Demos dan AIAssistant).
+- [ ] Buat struktur folder `services/ai/` (FastAPI) dan `dashboard/` (Streamlit).
+- [ ] Buat `docker-compose.yml` untuk PostgreSQL + OpenSearch (development).
+- [ ] Buat `.env.example` berisi `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `AI_BASE_URL`, `GEMINI_API_KEY`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFY_TOKEN`, `OPENSEARCH_URL`.
+- [ ] Update `API_CONTRACT.md` sesuai endpoint final (katalog + AI + WhatsApp).
+- [ ] Definisikan schema Drizzle: `products`, `services`, `portfolio`, `product_events`, `feedback`.
+- [ ] Pastikan `feedback.product_id` nullable dengan aturan `ON DELETE SET NULL` saat produk dihapus.
+- [ ] Dokumentasikan kontrak schema bersama (Drizzle ↔ FastAPI ↔ Streamlit).
+- [ ] Jalankan `pnpm db:generate` dan `pnpm db:migrate`.
+
+### Step 1 — Katalog Publik (Fullstack) `[ ]`
+
+- [ ] Seed data dummy produk, layanan, dan portofolio.
+- [ ] Seed dummy `product_events` sebagai pemicu awal rekomendasi.
+- [ ] Halaman Home, Daftar Produk (filter kategori), Detail Produk, Layanan, Portofolio, Feedback, Kontak.
+- [ ] Pastikan katalog hanya menampilkan produk dengan `status = 'published'`.
+- [ ] Catat event `click` saat kartu produk dibuka dan event `rent` / `buy` saat tombol Sewa / Beli ditekan (event `rent` / `buy` = niat/lead, bukan transaksi selesai).
+- [ ] Tombol Pesan / Sewa / Beli mengarah ke WhatsApp dengan pesan berisi konteks produk.
+- [ ] Form feedback umum di bagian akhir halaman (boleh soal produk, layanan, penyewaan, atau kritik bebas).
+- [ ] Verifikasi `pnpm build`, `pnpm lint`, dan `pnpm check` lolos.
+
+### Step 2 — Dashboard Admin & CRUD Produk (Data Science) `[ ]`
+
+- [ ] Setup aplikasi Streamlit di `dashboard/` (`app.py` dan folder `pages/`).
+- [ ] Tambahkan login admin sederhana (Streamlit secrets / basic auth).
+- [ ] Halaman "Semua Produk": tabel judul, harga, kategori, status, tanggal.
+- [ ] Form "Tambah Produk": judul, deskripsi, harga, kategori, spesifikasi, kompatibilitas, status, upload 1 foto.
+- [ ] Upload foto ke Supabase Storage dan simpan `image_url` ke tabel `products`.
+- [ ] Fitur edit produk (judul, deskripsi, harga, foto).
+- [ ] Fitur hapus produk permanen (hard delete).
+- [ ] Toggle status `draft` / `published`.
+- [ ] Setiap tambah/edit/hapus produk memicu `POST /api/v1/ai/reindex`.
+- [ ] Pastikan perubahan langsung tampil di katalog publik.
+
+### Step 3 — Dataset & Model Sentimen `[ ]`
+
+**Data Science**
+
+- [ ] Notebook `01_data_collection.ipynb` — kumpulkan/membuat dataset dummy feedback dan interaksi produk.
+- [ ] Notebook `02_preprocessing.ipynb` — cleaning teks dan pelabelan sentimen positif/negatif.
+- [ ] Notebook `03_eda.ipynb` — eksplorasi distribusi sentimen dan pola interaksi produk.
+- [ ] Simpan dataset dummy di `dashboard/seed/` dan seed ke tabel `product_events`.
+
+**AI**
+
+- [ ] Notebook `04_feature_engineering.ipynb` — Bag of Words dengan `CountVectorizer` dan TF-IDF dengan `TfidfVectorizer`.
+- [ ] Notebook `05_modelling.ipynb` — latih `LogisticRegression`.
+- [ ] Notebook `06_evaluation.ipynb` — akurasi, precision, recall, confusion matrix.
+- [ ] Export model terlatih ke `services/ai/app/models/sentiment.joblib`.
+
+### Step 4 — Sentimen Feedback & Statistik (AI + Data Science) `[ ]`
+
+- [ ] Endpoint `POST /api/v1/ai/sentiment` memakai model `sentiment.joblib`.
+- [ ] TanStack memanggil endpoint saat feedback dikirim, lalu menyimpan `sentiment_label` dan `sentiment_score`.
+- [ ] Siapkan alur retrain model saat feedback baru terkumpul (manual/terjadwal).
+- [ ] Dashboard: distribusi sentimen positif/negatif dan tren sentimen.
+- [ ] Dashboard: daftar feedback terbaru dengan filter khusus feedback negatif.
+- [ ] Dashboard: tren interaksi `click` / `rent` / `buy` per hari/minggu.
+- [ ] Dashboard: statistik produk & kategori, termasuk produk yang belum pernah berinteraksi.
+
+### Step 5 — Rekomendasi Otomatis (AI) `[ ]`
+
+- [ ] Endpoint `GET /api/v1/ai/recommendations/{product_id}`.
+- [ ] Hitung rekomendasi dari event `click` (MVP: popularitas + co-click, produk saat ini dikecualikan).
+- [ ] Tampilkan rekomendasi di halaman detail produk.
+- [ ] Pastikan rekomendasi ikut berubah setelah ada klik baru.
+
+### Step 6 — Semantic Search dengan OpenSearch (AI) `[ ]`
+
+- [ ] Buat index OpenSearch dengan field `knn_vector`.
+- [ ] Generate embedding multilingual (mis. `sentence-transformers`) di FastAPI.
+- [ ] Endpoint `POST /api/v1/ai/reindex` untuk sinkron data produk ke index.
+- [ ] Endpoint `GET /api/v1/ai/search/semantic?q=`.
+- [ ] Search bar di katalog publik memanggil endpoint tersebut.
+
+### Step 7 — Chatbot WhatsApp (AI) `[ ]`
+
+- [ ] Siapkan nomor WhatsApp Business dan verifikasi Meta.
+- [ ] Endpoint `GET /api/v1/whatsapp/webhook` untuk verifikasi.
+- [ ] Endpoint `POST /api/v1/whatsapp/webhook` untuk menerima pesan.
+- [ ] Balas pesan dengan Gemini/GPT API menggunakan konteks produk.
+- [ ] Simpan riwayat percakapan (opsional).
+- [ ] Uji webhook dengan URL publik (ngrok saat development).
+
+### Step 8 — Finalisasi `[ ]`
+
+- [ ] Proteksi dashboard dan endpoint AI (auth + CORS sesuai kebutuhan).
+- [ ] Validasi request/response (Zod di TanStack, Pydantic di FastAPI).
+- [ ] Deployment: TanStack Start, FastAPI, Streamlit, Supabase, OpenSearch.
+- [ ] Update dokumentasi handoff antar tim (Fullstack, AI, Data Science).
