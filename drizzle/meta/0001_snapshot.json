@@ -150,13 +150,9 @@
         "feedback_invite_id_feedback_invites_id_fk": {
           "name": "feedback_invite_id_feedback_invites_id_fk",
           "tableFrom": "feedback",
-          "columnsFrom": [
-            "invite_id"
-          ],
+          "columnsFrom": ["invite_id"],
           "tableTo": "feedback_invites",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "set null"
         }
@@ -165,16 +161,12 @@
       "uniqueConstraints": {
         "feedback_invite_id_unique": {
           "name": "feedback_invite_id_unique",
-          "columns": [
-            "invite_id"
-          ],
+          "columns": ["invite_id"],
           "nullsNotDistinct": false
         },
         "feedback_order_ref_unique": {
           "name": "feedback_order_ref_unique",
-          "columns": [
-            "order_ref"
-          ],
+          "columns": ["order_ref"],
           "nullsNotDistinct": false
         }
       },
@@ -258,16 +250,12 @@
       "uniqueConstraints": {
         "feedback_invites_token_unique": {
           "name": "feedback_invites_token_unique",
-          "columns": [
-            "token"
-          ],
+          "columns": ["token"],
           "nullsNotDistinct": false
         },
         "feedback_invites_order_ref_unique": {
           "name": "feedback_invites_order_ref_unique",
-          "columns": [
-            "order_ref"
-          ],
+          "columns": ["order_ref"],
           "nullsNotDistinct": false
         }
       },
@@ -384,13 +372,9 @@
         "product_events_product_id_products_id_fk": {
           "name": "product_events_product_id_products_id_fk",
           "tableFrom": "product_events",
-          "columnsFrom": [
-            "product_id"
-          ],
+          "columnsFrom": ["product_id"],
           "tableTo": "products",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         }
@@ -533,36 +517,22 @@
     "public.feedback_category": {
       "name": "feedback_category",
       "schema": "public",
-      "values": [
-        "service",
-        "purchase",
-        "rental"
-      ]
+      "values": ["service", "purchase", "rental"]
     },
     "public.product_event_type": {
       "name": "product_event_type",
       "schema": "public",
-      "values": [
-        "click",
-        "rent",
-        "buy"
-      ]
+      "values": ["click", "rent", "buy"]
     },
     "public.product_status": {
       "name": "product_status",
       "schema": "public",
-      "values": [
-        "draft",
-        "published"
-      ]
+      "values": ["draft", "published"]
     },
     "public.sentiment_label": {
       "name": "sentiment_label",
       "schema": "public",
-      "values": [
-        "positive",
-        "negative"
-      ]
+      "values": ["positive", "negative"]
     }
   },
   "schemas": {},

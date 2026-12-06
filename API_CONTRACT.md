@@ -1,17 +1,19 @@
 # API Contract — Katalog Digital Mitra Mulia Teknik
 
-Dokumen ini berisi kesepakatan komunikasi API antara Frontend, Backend, AI, dan Data Science dalam pengembangan Katalog Digital Mitra Mulia Teknik.
+Dokumen ini berisi kesepakatan komunikasi API antara Frontend, AI, dan Data Science dalam pengembangan Katalog Digital Mitra Mulia Teknik.
 
 **Status:** Draft  
-**Versi:** 1.0
+**Versi:** 1.1
+**Catatan:** Endpoint mengikuti roadmap di `README.md` dan schema di `src/db/schema.ts`. Endpoint yang belum diimplementasi bersifat **proposed** dan masih dapat disesuaikan lewat kesepakatan tim.
 
 ---
 
 ## 1. API Overview
 
-API digunakan untuk menghubungkan frontend dengan backend serta layanan AI dan Data Science.
-
-Komunikasi menggunakan REST API dengan format data JSON.
+- Katalog publik dan endpoint feedback dijalankan di dalam TanStack Start.
+- Endpoint AI dan webhook WhatsApp dijalankan di layanan FastAPI (`AI_BASE_URL`).
+- Dashboard Streamlit memanggil endpoint yang sama untuk membuat link feedback dan melihat analitik.
+- Komunikasi menggunakan REST dengan format JSON dan penamaan field `snake_case`.
 
 ### 1.1 Base URL
 
@@ -19,7 +21,7 @@ Komunikasi menggunakan REST API dengan format data JSON.
 http://localhost:<PORT>/api/v1
 ```
 
-Port backend akan ditentukan dan disepakati oleh tim.
+`PORT` untuk TanStack Start dan FastAPI ditentukan bersama saat integrasi.
 
 ### 1.2 Format Data
 
@@ -54,16 +56,18 @@ Port backend akan ditentukan dan disepakati oleh tim.
 
 ---
 
-## 3. Product API
+## 3. Katalog Publik
 
-Digunakan untuk mengambil informasi produk dan sparepart.
+Hanya produk dengan `status = 'published'` yang boleh ditampilkan. Klien tidak dapat mengirim parameter `status`.
 
-| Method | Endpoint | Fungsi |
-|---|---|---|
-| GET | `/products` | Mengambil daftar produk |
-| GET | `/products/:id` | Mengambil detail produk |
+| Method | Endpoint        | Fungsi                  |
+| ------ | --------------- | ----------------------- |
+| GET    | `/products`     | Mengambil daftar produk |
+| GET    | `/products/:id` | Mengambil detail produk |
 
-### Contoh Response
+### 3.1 GET `/products`
+
+Query opsional: `category`.
 
 ```json
 {
@@ -73,295 +77,196 @@ Digunakan untuk mengambil informasi produk dan sparepart.
     {
       "id": 1,
       "name": "Kompresor Angin",
-      "category": "Kompresor",
       "description": "Kompresor untuk kebutuhan industri",
       "price": 2500000,
+      "category": "Kompresor",
+      "specifications": { "daya": "5 HP" },
+      "compatibility": ["Filter Udara"],
       "image_url": "https://example.com/image.jpg",
-      "specifications": {},
-      "compatibility": []
+      "status": "published",
+      "created_at": "2026-12-06T00:00:00Z",
+      "updated_at": "2026-12-06T00:00:00Z"
     }
   ]
 }
 ```
+
+### 3.2 GET `/products/:id`
+
+Response `data` berupa satu objek produk dengan field sama seperti daftar. Mengembalikan `404` jika produk tidak ditemukan atau masih `draft`.
 
 ---
 
+## 4. Feedback Privat
 
-## 4. Services & Portfolio API
+Feedback hanya dapat dikirim melalui link undangan yang dibuat setelah transaksi selesai. Satu `order_ref` hanya boleh memiliki satu feedback.
 
-Digunakan untuk menampilkan informasi layanan dan portofolio perusahaan.
+| Method | Endpoint            | Fungsi                            |
+| ------ | ------------------- | --------------------------------- |
+| POST   | `/feedback/invites` | Membuat undangan feedback (admin) |
+| GET    | `/feedback/:token`  | Mengambil data prefill form       |
+| POST   | `/feedback`         | Mengirim feedback dan rating      |
 
-### 4.1 Services API
+### 4.1 POST `/feedback/invites`
 
-| Method | Endpoint | Fungsi |
-|---|---|---|
-| GET | `/services` | Mengambil daftar layanan |
+Header: `X-Admin-Secret: <FEEDBACK_ADMIN_SECRET>`. Token berlaku 30 hari sejak dibuat.
 
-**GET `/services`**
-
-Contoh response:
 ```json
 {
-  "success": true,
-  "message": "Services retrieved successfully",
-  "data": [
-    {
-      "id": 1,
-      "name": "Maintenance Mesin Industri",
-      "description": "Layanan perawatan dan perbaikan mesin industri.",
-      "image_url": "https://example.com/maintenance.jpg"
-    },
-    {
-      "id": 2,
-      "name": "Instalasi Panel Listrik",
-      "description": "Layanan instalasi dan pemasangan panel listrik.",
-      "image_url": "https://example.com/panel.jpg"
-    }
-  ]
+  "order_ref": "INV/2026/001",
+  "category": "service",
+  "item_name": "Maintenance Kompresor",
+  "customer_name": "PT Contoh"
 }
 ```
 
-### 4.2 Portfolio API
-
-| Method | Endpoint | Fungsi |
-|---|---|---|
-| GET | `/portfolio` | Mengambil daftar portofolio |
-| GET | `/portfolio/:id` | Mengambil detail portofolio |
-
-**GET `/portfolio`**
-
-Contoh response:
 ```json
 {
   "success": true,
-  "message": "Portfolio retrieved successfully",
-  "data": [
-    {
-      "id": 1,
-      "title": "Instalasi Mesin Produksi",
-      "description": "Proyek instalasi mesin produksi pada fasilitas industri.",
-      "image_url": "https://example.com/project-1.jpg"
-    },
-    {
-      "id": 2,
-      "title": "Pemasangan Panel Listrik",
-      "description": "Proyek pemasangan panel listrik untuk kebutuhan industri.",
-      "image_url": "https://example.com/project-2.jpg"
-    }
-  ]
+  "message": "Feedback invite created successfully",
+  "data": {
+    "token": "random-token",
+    "expires_at": "2027-01-05T00:00:00Z"
+  }
 }
 ```
 
-**GET `/portfolio/:id`**
+Frontend membuka form di `/feedback/{token}`.
 
-Contoh response:
+### 4.2 GET `/feedback/:token`
+
+Mengembalikan `category`, `item_name`, `customer_name`, `order_ref`, dan `expires_at` untuk mengisi form otomatis. Mengembalikan `404` jika token tidak ditemukan dan `410` jika sudah kedaluwarsa atau terpakai.
+
+### 4.3 POST `/feedback`
+
+```json
+{
+  "token": "random-token",
+  "rating": 5,
+  "message": "Pelayanan sangat baik dan responsif."
+}
+```
+
+Server mengambil `category`, `item_name`, `customer_name`, dan `order_ref` dari undangan, memanggil `POST /ai/sentiment`, lalu menyimpan `sentiment_label` dan `sentiment_score`. Rating harus 1–5.
+
 ```json
 {
   "success": true,
-  "message": "Portfolio detail retrieved successfully",
+  "message": "Feedback submitted successfully",
   "data": {
     "id": 1,
-    "title": "Instalasi Mesin Produksi",
-    "client_name": "PT Maju Jaya Industri",
-    "location": "Surabaya, Jawa Timur",
-    "project_date": "2026-08-15",
-    "description": "Proyek instalasi mesin produksi untuk mendukung proses operasional industri.",
-    "work_details": [
-      "Instalasi mesin produksi",
-      "Pengaturan dan konfigurasi mesin",
-      "Pengujian fungsi dan performa mesin"
-    ],
-    "images": [
-      {
-        "id": 1,
-        "image_url": "https://example.com/project-1.jpg",
-        "caption": "Proses instalasi mesin produksi"
-      },
-      {
-        "id": 2,
-        "image_url": "https://example.com/project-2.jpg",
-        "caption": "Proses pengujian mesin"
-      },
-      {
-        "id": 3,
-        "image_url": "https://example.com/project-3.jpg",
-        "caption": "Hasil akhir instalasi"
-      }
-    ]
-  }
-}
-```
-
----
-
-
-## 5. Review & Rating API
-
-Digunakan untuk mengelola dan menampilkan ulasan serta penilaian pelanggan.
-
-| Method | Endpoint | Fungsi |
-|---|---|---|
-| GET | `/products/:id/reviews` | Mengambil ulasan produk |
-| POST | `/products/:id/reviews` | Mengirim ulasan dan rating |
-
-### Contoh Request
-
-```json
-{
-  "customer_name": "Pelanggan",
-  "rating": 5,
-  "comment": "Produk berkualitas dan sesuai kebutuhan"
-}
-```
-
-### Contoh Response
-
-```json
-{
-  "success": true,
-  "message": "Review submitted successfully",
-  "data": {
-    "customer_name": "Pelanggan",
+    "order_ref": "INV/2026/001",
     "rating": 5,
-    "comment": "Pelayanan sangat baik, responsif, dan memuaskan."
+    "sentiment_label": "positive",
+    "sentiment_score": 0.98,
+    "created_at": "2026-12-06T00:00:00Z"
   }
 }
 ```
 
----
+Mengembalikan `409` jika `order_ref` sudah memiliki feedback.
 
-## 6. Semantic Search API
+### 4.4 Endpoint yang dihapus
 
-Digunakan untuk mencari produk berdasarkan kata kunci atau deskripsi kebutuhan pelanggan menggunakan bahasa alami.
-
-| Method | Endpoint | Fungsi |
-|---|---|---|
-| POST | `/search/semantic` | Melakukan pencarian semantik |
-
-### Contoh Request
-
-```json
-{
-  "query": "Saya mencari kompresor untuk kebutuhan bengkel",
-  "limit": 10
-}
-```
-
-### Contoh Response
-
-```json
-{
-  "success": true,
-  "message": "Search completed successfully",
-  "data": {
-    "results": [
-      {
-        "product_id": 1,
-        "name": "Kompresor Angin",
-        "similarity_score": 0.95
-      }
-    ]
-  }
-}
-```
+`POST /products/:id/reviews` tidak dipakai lagi. Ulasan dibuat hanya lewat undangan feedback di atas.
 
 ---
 
-## 7. Product Recommendation API
+## 5. AI Service
 
-Digunakan untuk menampilkan rekomendasi produk berdasarkan kemiripan informasi, kategori, spesifikasi, dan rating.
+Dijalankan di FastAPI. Validasi request mengikuti Pydantic.
 
-| Method | Endpoint | Fungsi |
-|---|---|---|
-| GET | `/products/:id/recommendations` | Mengambil rekomendasi produk |
+| Method | Endpoint                          | Fungsi                            |
+| ------ | --------------------------------- | --------------------------------- |
+| POST   | `/ai/sentiment`                   | Menganalisis sentimen teks        |
+| GET    | `/ai/recommendations/:product_id` | Rekomendasi produk                |
+| POST   | `/ai/reindex`                     | Sinkron data produk ke OpenSearch |
+| GET    | `/ai/search/semantic`             | Pencarian produk bahasa alami     |
 
----
+### 5.1 POST `/ai/sentiment`
 
-## 8. Sentiment Analysis & Review Summary API
+Request: `{ "message": "Pelayanan sangat baik" }`
+Response `data`: `{ "label": "positive", "score": 0.98 }`.
 
-Digunakan untuk menganalisis sentimen dan menghasilkan ringkasan ulasan pelanggan.
+### 5.2 GET `/ai/recommendations/:product_id`
 
-| Method | Endpoint | Fungsi |
-|---|---|---|
-| GET | `/products/:id/sentiment` | Mengambil hasil analisis sentimen |
-| GET | `/products/:id/review-summary` | Mengambil ringkasan ulasan |
+Berdasarkan event `click` (popularitas dan co-click). Produk saat ini dikecualikan. Response `data`: array produk sesuai format katalog.
 
-### Contoh Response
+### 5.3 POST `/ai/reindex`
+
+Response `data`: `{ "indexed_count": 42 }`. Dipanggil dashboard setelah produk ditambah, diubah, atau dihapus.
+
+### 5.4 GET `/ai/search/semantic`
+
+Query: `q` (wajib), `limit` (opsional, default 10). Response `data`:
 
 ```json
 {
-  "success": true,
-  "message": "Sentiment analysis retrieved successfully",
-  "data": {
-    "total_reviews": 20,
-    "positive": 15,
-    "negative": 5,
-    "summary": "Sebagian besar pelanggan memberikan ulasan positif."
-  }
+  "results": [
+    {
+      "product_id": 1,
+      "name": "Kompresor Angin",
+      "similarity_score": 0.95
+    }
+  ]
 }
 ```
 
 ---
 
-## 9. AI Chatbot API
+## 6. Webhook WhatsApp
 
-Digunakan untuk menjawab pertanyaan dasar pelanggan mengenai produk berdasarkan informasi katalog yang tersedia.
+Dijalankan di FastAPI.
 
-| Method | Endpoint | Fungsi |
-|---|---|---|
-| POST | `/chat` | Mengirim pertanyaan ke chatbot |
+| Method | Endpoint            | Fungsi                      |
+| ------ | ------------------- | --------------------------- |
+| GET    | `/whatsapp/webhook` | Verifikasi webhook Meta     |
+| POST   | `/whatsapp/webhook` | Menerima dan membalas pesan |
 
-### Contoh Request
-
-```json
-{
-  "message": "Apa fungsi kompresor angin?",
-  "session_id": "session-001"
-}
-```
-
-### Contoh Response
-
-```json
-{
-  "success": true,
-  "message": "Chat response generated successfully",
-  "data": {
-    "reply": "Kompresor angin digunakan untuk menghasilkan udara bertekanan.",
-    "session_id": "session-001"
-  }
-}
-```
+Verifikasi memakai `hub.verify_token` (`WHATSAPP_VERIFY_TOKEN`) dan mengembalikan `hub.challenge`. Balasan memakai konteks produk dari katalog melalui Gemini/OpenAI API.
 
 ---
 
-## 10. HTTP Status Codes
+## 7. Perubahan dari Draft v1.0
 
-| Status Code | Keterangan |
-|---|---|
-| 200 | Request berhasil |
-| 201 | Data berhasil dibuat |
-| 400 | Request tidak valid |
-| 404 | Data tidak ditemukan |
-| 422 | Validasi data gagal |
-| 500 | Kesalahan pada server |
-
----
-
-## 11. Ketentuan Integrasi
-
-1. Frontend menggunakan endpoint yang disediakan oleh Backend.
-2. Backend bertanggung jawab mengelola request, response, validasi, dan akses database.
-3. Backend menjadi penghubung antara frontend dengan layanan AI dan Data Science.
-4. AI dan Data Science bertanggung jawab menyediakan hasil pemrosesan sesuai format yang disepakati.
-5. API key dan kredensial layanan disimpan di environment backend, bukan di frontend.
-6. Setiap perubahan endpoint atau struktur response harus dikomunikasikan kepada anggota terkait.
-7. Endpoint yang belum tersedia dapat menggunakan mock data selama proses pengembangan frontend.
+| Endpoint lama                                    | Keputusan                                     |
+| ------------------------------------------------ | --------------------------------------------- |
+| `GET /services`                                  | Dihapus; konten layanan statis di frontend    |
+| `GET /portfolio`, `GET /portfolio/:id`           | Dihapus; konten portofolio statis di frontend |
+| `GET` / `POST /products/:id/reviews`             | Diganti alur undangan feedback di bagian 4    |
+| `POST /search/semantic`                          | Diganti `GET /ai/search/semantic`             |
+| `GET /products/:id/recommendations`              | Diganti `GET /ai/recommendations/:product_id` |
+| `GET /products/:id/sentiment`, `/review-summary` | Dihapus; analitik tampil di dashboard         |
+| `POST /chat`                                     | Diganti webhook WhatsApp di bagian 6          |
 
 ---
 
-## 12. Catatan Pengembangan
+## 8. HTTP Status Codes
 
-Dokumen ini merupakan rancangan awal API Contract. Endpoint, struktur data, parameter, dan format response akan disesuaikan berdasarkan hasil diskusi serta kesepakatan seluruh anggota tim.
+| Status Code | Keterangan                                      |
+| ----------- | ----------------------------------------------- |
+| 200         | Request berhasil                                |
+| 201         | Data berhasil dibuat                            |
+| 400         | Request tidak valid                             |
+| 404         | Data tidak ditemukan                            |
+| 409         | Konflik, misalnya order sudah memiliki feedback |
+| 410         | Token kedaluwarsa atau sudah terpakai           |
+| 422         | Validasi data gagal                             |
+| 500         | Kesalahan pada server                           |
 
-Setiap endpoint harus memiliki definisi request dan response yang jelas sebelum diintegrasikan ke aplikasi.
+---
+
+## 9. Ketentuan Integrasi
+
+1. Frontend memanggil endpoint katalog dan feedback yang disediakan TanStack Start.
+2. Endpoint AI dan WhatsApp dipanggil melalui `AI_BASE_URL`.
+3. Dashboard dan layanan AI memakai database yang sama seperti yang didefinisikan di `docs/SCHEMA_CONTRACT.md`.
+4. API key dan kredensial disimpan di environment server, bukan di frontend.
+5. Semua perubahan endpoint atau struktur response harus dikomunikasikan kepada anggota terkait.
+6. Endpoint yang belum tersedia dapat menggunakan mock data selama pengembangan frontend.
+
+---
+
+## 10. Catatan Pengembangan
+
+Dokumen ini adalah draft yang diselaraskan dengan schema dan roadmap saat ini. Endpoint yang masih proposed akan ditandai `[x]` di README setelah diimplementasi dan diuji bersama.

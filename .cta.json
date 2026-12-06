@@ -18,12 +18,5 @@
   "intent": true,
   "version": 1,
   "framework": "react",
-  "chosenAddOns": [
-    "eslint",
-    "railway",
-    "ai",
-    "drizzle",
-    "compiler",
-    "store"
-  ]
+  "chosenAddOns": ["eslint", "railway", "ai", "drizzle", "compiler", "store"]
 }

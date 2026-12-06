@@ -151,12 +151,8 @@
           "name": "feedback_invite_id_feedback_invites_id_fk",
           "tableFrom": "feedback",
           "tableTo": "feedback_invites",
-          "columnsFrom": [
-            "invite_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["invite_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -166,16 +162,12 @@
         "feedback_invite_id_unique": {
           "name": "feedback_invite_id_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "invite_id"
-          ]
+          "columns": ["invite_id"]
         },
         "feedback_order_ref_unique": {
           "name": "feedback_order_ref_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "order_ref"
-          ]
+          "columns": ["order_ref"]
         }
       },
       "policies": {},
@@ -259,16 +251,12 @@
         "feedback_invites_token_unique": {
           "name": "feedback_invites_token_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "token"
-          ]
+          "columns": ["token"]
         },
         "feedback_invites_order_ref_unique": {
           "name": "feedback_invites_order_ref_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "order_ref"
-          ]
+          "columns": ["order_ref"]
         }
       },
       "policies": {},
@@ -385,12 +373,8 @@
           "name": "product_events_product_id_products_id_fk",
           "tableFrom": "product_events",
           "tableTo": "products",
-          "columnsFrom": [
-            "product_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["product_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -533,36 +517,22 @@
     "public.feedback_category": {
       "name": "feedback_category",
       "schema": "public",
-      "values": [
-        "service",
-        "purchase",
-        "rental"
-      ]
+      "values": ["service", "purchase", "rental"]
     },
     "public.product_event_type": {
       "name": "product_event_type",
       "schema": "public",
-      "values": [
-        "click",
-        "rent",
-        "buy"
-      ]
+      "values": ["click", "rent", "buy"]
     },
     "public.product_status": {
       "name": "product_status",
       "schema": "public",
-      "values": [
-        "draft",
-        "published"
-      ]
+      "values": ["draft", "published"]
     },
     "public.sentiment_label": {
       "name": "sentiment_label",
       "schema": "public",
-      "values": [
-        "positive",
-        "negative"
-      ]
+      "values": ["positive", "negative"]
     }
   },
   "schemas": {},

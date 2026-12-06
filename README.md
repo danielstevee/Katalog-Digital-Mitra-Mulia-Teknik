@@ -22,28 +22,28 @@ Platform ini dikembangkan dengan mengintegrasikan teknologi AI untuk meningkatka
 
 Teknologi yang direncanakan dalam pengembangan proyek:
 
-| Bagian | Teknologi |
-|---|---|
+| Bagian             | Teknologi                   |
+| ------------------ | --------------------------- |
 | Fullstack (Public) | TanStack Start, Vite, Nitro |
-| UI & Styling | Tailwind CSS, shadcn/ui |
-| Database | Supabase PostgreSQL |
-| Penyimpanan File | Supabase Storage |
-| ORM | Drizzle ORM |
-| Search Engine | OpenSearch |
-| AI Service | FastAPI (Python) |
-| AI & Data Science | Python, scikit-learn |
-| AI Integration | Gemini API / OpenAI API |
+| UI & Styling       | Tailwind CSS, shadcn/ui     |
+| Database           | Supabase PostgreSQL         |
+| Penyimpanan File   | Supabase Storage            |
+| ORM                | Drizzle ORM                 |
+| Search Engine      | OpenSearch                  |
+| AI Service         | FastAPI (Python)            |
+| AI & Data Science  | Python, scikit-learn        |
+| AI Integration     | Gemini API / OpenAI API     |
 
 ## Struktur Branch
 
 Pengembangan proyek menggunakan beberapa branch berdasarkan pembagian tanggung jawab tim.
 
-| Branch | Tanggung Jawab |
-|---|---|
-| `main` | Branch utama proyek |
-| `frontend` | Pengembangan katalog publik (TanStack Start) |
-| `ai` | Pengembangan fitur Artificial Intelligence & FastAPI |
-| `data-science` | Pengolahan data, dashboard, dan analisis |
+| Branch         | Tanggung Jawab                                       |
+| -------------- | ---------------------------------------------------- |
+| `main`         | Branch utama proyek                                  |
+| `frontend`     | Pengembangan katalog publik (TanStack Start)         |
+| `ai`           | Pengembangan fitur Artificial Intelligence & FastAPI |
+| `data-science` | Pengolahan data, dashboard, dan analisis             |
 
 Tidak digunakan branch `backend` terpisah. Backend katalog berada di dalam TanStack Start, sedangkan layanan AI berada di FastAPI (`services/ai/`).
 
@@ -71,7 +71,7 @@ Fokus pengembangan adalah penyediaan informasi produk, kemudahan pencarian, dan 
 
 ---
 
-*Developed as part of the Capstone Asah 2026 Program.*
+_Developed as part of the Capstone Asah 2026 Program._
 
 ---
 
@@ -87,20 +87,22 @@ Fokus pengembangan adalah penyediaan informasi produk, kemudahan pencarian, dan 
 - **Storage** — Foto produk disimpan di Supabase Storage; **semua data produk** (judul, deskripsi, harga, kategori, spesifikasi, status) disimpan di Supabase Postgres. `image_url` di tabel produk hanya berisi alamat file foto.
 - **Konten Statis** — Halaman layanan dan sponsor/merek sparepart dikelola langsung di frontend (bukan dari dashboard).
 
-### Step 0 — Fondasi & Bersih-bersih `[ ]`
+### Step 0 — Fondasi & Bersih-bersih `[x]`
 
 - [x] Hapus semua file contoh `demo-*` (`src/routes/demo/`, `src/components/demo-*`, `src/lib/demo-*`, `src/hooks/demo-*`, `src/data/demo-*`) dan `public/example-*`.
 - [x] Reset `src/routes/index.tsx` menjadi halaman katalog.
 - [x] Bersihkan `src/components/Header.tsx` (hapus menu Demos dan AIAssistant).
-- [ ] Buat struktur folder `services/ai/` (FastAPI) dan `dashboard/` (Streamlit).
-- [ ] Buat `docker-compose.yml` untuk PostgreSQL + OpenSearch (development).
-- [ ] Buat `.env.example` berisi `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `AI_BASE_URL`, `GEMINI_API_KEY`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFY_TOKEN`, `OPENSEARCH_URL`, `FEEDBACK_ADMIN_SECRET`.
-- [ ] Update `API_CONTRACT.md` sesuai endpoint final (katalog + feedback + AI + WhatsApp).
+- [x] Buat struktur folder `services/ai/` (FastAPI) dan `dashboard/` (Streamlit); lihat README masing-masing.
+- [x] Buat `docker-compose.yml` untuk PostgreSQL + OpenSearch (development).
+- [x] Buat `.env.example` berisi `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `AI_BASE_URL`, `GEMINI_API_KEY`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFY_TOKEN`, `OPENSEARCH_URL`, `FEEDBACK_ADMIN_SECRET`, ditambah `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` untuk development.
+- [x] Update `API_CONTRACT.md` ke draft v1.1 (endpoint katalog + feedback + AI + WhatsApp, masih proposed).
 - [x] Definisikan schema Drizzle: `products`, `product_events`, `feedback_invites`, `feedback`.
 - [x] Pastikan feedback memakai invite token + rating 1–5, dan `order_ref` unik (1 order = 1 feedback).
-- [ ] Dokumentasikan kontrak schema bersama (Drizzle ↔ FastAPI ↔ Streamlit).
+- [x] Dokumentasikan kontrak schema bersama (Drizzle ↔ FastAPI ↔ Streamlit) di `docs/SCHEMA_CONTRACT.md`.
 - [x] Jalankan `pnpm db:generate`.
-- [ ] Jalankan `pnpm db:migrate` setelah `DATABASE_URL` tersedia.
+- [x] Jalankan `pnpm db:migrate` setelah `DATABASE_URL` tersedia.
+
+> Untuk migrasi lokal: salin `.env.example` ke `.env`, nyalakan Docker Desktop, jalankan `docker compose up -d db`, lalu `pnpm db:migrate`. Saat deploy, ganti `DATABASE_URL` dengan connection string Supabase.
 
 ### Step 1 — Katalog Publik (Fullstack) `[ ]`
 
