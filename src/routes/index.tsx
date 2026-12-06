@@ -5,7 +5,10 @@ export const Route = createFileRoute('/')({ component: App })
 const features = [
   ['Produk Industri', 'Kompresor, sparepart, dan kebutuhan teknik lainnya.'],
   ['Layanan Teknis', 'Instalasi, perawatan, dan perbaikan mesin industri.'],
-  ['Portofolio Proyek', 'Dokumentasi pekerjaan yang telah kami selesaikan.'],
+  [
+    'Sponsor & Merek',
+    'Merek sparepart dan sponsor yang bekerja sama dengan kami.',
+  ],
   ['Konsultasi', 'Diskusikan kebutuhan Anda langsung dengan tim kami.'],
 ]
 

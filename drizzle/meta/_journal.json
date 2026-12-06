@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796550235760,
+      "tag": "0000_open_sir_ram",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796550248899,
+      "tag": "0001_products_updated_at",
+      "breakpoints": true
+    }
+  ]
+}

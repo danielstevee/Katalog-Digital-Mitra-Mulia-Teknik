@@ -1,6 +1,6 @@
 # Katalog Digital Mitra Mulia Teknik
 
-Platform katalog digital untuk **CV. Mitra Mulia Teknik** yang menyediakan informasi produk, layanan, dan portofolio perusahaan dengan dukungan teknologi Artificial Intelligence (AI).
+Platform katalog digital untuk **CV. Mitra Mulia Teknik** yang menyediakan informasi produk, layanan, serta sponsor dan merek sparepart dengan dukungan teknologi Artificial Intelligence (AI).
 
 ## Tentang Proyek
 
@@ -13,7 +13,7 @@ Platform ini dikembangkan dengan mengintegrasikan teknologi AI untuk meningkatka
 - **Digital Product Catalog** — Menampilkan daftar produk beserta informasi dan spesifikasinya.
 - **Semantic Search** — Pencarian produk menggunakan bahasa alami berdasarkan kemiripan makna.
 - **Product Recommendations** — Memberikan rekomendasi produk yang relevan.
-- **Customer Feedback (Umum)** — Form feedback di akhir katalog untuk produk, layanan, penyewaan, atau kritik bebas.
+- **Customer Feedback** — Link feedback privat setelah transaksi selesai; berisi rating, nama, pesan, dan kategori (layanan/pembelian/penyewaan).
 - **Sentiment Analysis** — Mengklasifikasikan feedback menjadi positif/negatif dengan LogisticRegression + TF-IDF.
 - **AI Chatbot** — Membantu pelanggan memperoleh informasi terkait produk.
 - **WhatsApp Contact** — Memudahkan pelanggan menghubungi perusahaan.
@@ -85,30 +85,32 @@ Fokus pengembangan adalah penyediaan informasi produk, kemudahan pencarian, dan 
 - **Admin** — Streamlit (dashboard milik Data Science, diakses lewat URL terpisah).
 - **AI** — FastAPI di `services/ai/` (sentimen, rekomendasi, semantic search via OpenSearch, webhook WhatsApp).
 - **Storage** — Foto produk disimpan di Supabase Storage; **semua data produk** (judul, deskripsi, harga, kategori, spesifikasi, status) disimpan di Supabase Postgres. `image_url` di tabel produk hanya berisi alamat file foto.
+- **Konten Statis** — Halaman layanan dan sponsor/merek sparepart dikelola langsung di frontend (bukan dari dashboard).
 
 ### Step 0 — Fondasi & Bersih-bersih `[ ]`
 
-- [ ] Hapus semua file contoh `demo-*` (`src/routes/demo/`, `src/components/demo-*`, `src/lib/demo-*`, `src/hooks/demo-*`, `src/data/demo-*`) dan `public/example-*`.
-- [ ] Reset `src/routes/index.tsx` menjadi halaman katalog.
-- [ ] Bersihkan `src/components/Header.tsx` (hapus menu Demos dan AIAssistant).
+- [x] Hapus semua file contoh `demo-*` (`src/routes/demo/`, `src/components/demo-*`, `src/lib/demo-*`, `src/hooks/demo-*`, `src/data/demo-*`) dan `public/example-*`.
+- [x] Reset `src/routes/index.tsx` menjadi halaman katalog.
+- [x] Bersihkan `src/components/Header.tsx` (hapus menu Demos dan AIAssistant).
 - [ ] Buat struktur folder `services/ai/` (FastAPI) dan `dashboard/` (Streamlit).
 - [ ] Buat `docker-compose.yml` untuk PostgreSQL + OpenSearch (development).
-- [ ] Buat `.env.example` berisi `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `AI_BASE_URL`, `GEMINI_API_KEY`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFY_TOKEN`, `OPENSEARCH_URL`.
-- [ ] Update `API_CONTRACT.md` sesuai endpoint final (katalog + AI + WhatsApp).
-- [ ] Definisikan schema Drizzle: `products`, `services`, `portfolio`, `product_events`, `feedback`.
-- [ ] Pastikan `feedback.product_id` nullable dengan aturan `ON DELETE SET NULL` saat produk dihapus.
+- [ ] Buat `.env.example` berisi `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `AI_BASE_URL`, `GEMINI_API_KEY`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFY_TOKEN`, `OPENSEARCH_URL`, `FEEDBACK_ADMIN_SECRET`.
+- [ ] Update `API_CONTRACT.md` sesuai endpoint final (katalog + feedback + AI + WhatsApp).
+- [x] Definisikan schema Drizzle: `products`, `product_events`, `feedback_invites`, `feedback`.
+- [x] Pastikan feedback memakai invite token + rating 1–5, dan `order_ref` unik (1 order = 1 feedback).
 - [ ] Dokumentasikan kontrak schema bersama (Drizzle ↔ FastAPI ↔ Streamlit).
-- [ ] Jalankan `pnpm db:generate` dan `pnpm db:migrate`.
+- [x] Jalankan `pnpm db:generate`.
+- [ ] Jalankan `pnpm db:migrate` setelah `DATABASE_URL` tersedia.
 
 ### Step 1 — Katalog Publik (Fullstack) `[ ]`
 
-- [ ] Seed data dummy produk, layanan, dan portofolio.
+- [ ] Seed data dummy produk dan `product_events`; konten layanan dan sponsor/merek disiapkan statis di frontend.
 - [ ] Seed dummy `product_events` sebagai pemicu awal rekomendasi.
-- [ ] Halaman Home, Daftar Produk (filter kategori), Detail Produk, Layanan, Portofolio, Feedback, Kontak.
+- [ ] Halaman Home, Daftar Produk (filter kategori), Detail Produk, Layanan (statis), Portofolio/Sponsor (statis), Feedback, Kontak.
 - [ ] Pastikan katalog hanya menampilkan produk dengan `status = 'published'`.
 - [ ] Catat event `click` saat kartu produk dibuka dan event `rent` / `buy` saat tombol Sewa / Beli ditekan (event `rent` / `buy` = niat/lead, bukan transaksi selesai).
 - [ ] Tombol Pesan / Sewa / Beli mengarah ke WhatsApp dengan pesan berisi konteks produk.
-- [ ] Form feedback umum di bagian akhir halaman (boleh soal produk, layanan, penyewaan, atau kritik bebas).
+- [ ] Form feedback hanya melalui link token setelah transaksi selesai; kategori dan nama barang terisi otomatis dari order.
 - [ ] Verifikasi `pnpm build`, `pnpm lint`, dan `pnpm check` lolos.
 
 ### Step 2 — Dashboard Admin & CRUD Produk (Data Science) `[ ]`
@@ -143,6 +145,7 @@ Fokus pengembangan adalah penyediaan informasi produk, kemudahan pencarian, dan 
 ### Step 4 — Sentimen Feedback & Statistik (AI + Data Science) `[ ]`
 
 - [ ] Endpoint `POST /api/v1/ai/sentiment` memakai model `sentiment.joblib`.
+- [ ] Dashboard menandai order selesai lalu memanggil `POST /api/v1/feedback/invites` untuk membuat link feedback privat (token berlaku 30 hari).
 - [ ] TanStack memanggil endpoint saat feedback dikirim, lalu menyimpan `sentiment_label` dan `sentiment_score`.
 - [ ] Siapkan alur retrain model saat feedback baru terkumpul (manual/terjadwal).
 - [ ] Dashboard: distribusi sentimen positif/negatif dan tren sentimen.
