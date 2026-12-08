@@ -83,7 +83,7 @@ _Developed as part of the Capstone Asah 2026 Program._
 
 - **Public** — TanStack Start (katalog + API katalog, Drizzle → Supabase Postgres).
 - **Admin** — Streamlit (dashboard milik Data Science, diakses lewat URL terpisah).
-- **AI** — FastAPI di `services/ai/` (sentimen, rekomendasi, semantic search via OpenSearch, webhook WhatsApp).
+- **AI** — FastAPI di `services/ai/` (intent classifier, semantic/hybrid search, RAG chatbot, webhook WhatsApp). Sentimen, rekomendasi, dan sinkronisasi reindex database masih roadmap.
 - **Storage** — Foto produk disimpan di Supabase Storage; **semua data produk** (judul, deskripsi, harga, kategori, spesifikasi, status) disimpan di Supabase Postgres. `image_url` di tabel produk hanya berisi alamat file foto.
 - **Konten Statis** — Halaman layanan dan sponsor/merek sparepart dikelola langsung di frontend (bukan dari dashboard).
 
@@ -92,7 +92,7 @@ _Developed as part of the Capstone Asah 2026 Program._
 - [x] Hapus semua file contoh `demo-*` (`src/routes/demo/`, `src/components/demo-*`, `src/lib/demo-*`, `src/hooks/demo-*`, `src/data/demo-*`) dan `public/example-*`.
 - [x] Reset `src/routes/index.tsx` menjadi halaman katalog.
 - [x] Bersihkan `src/components/Header.tsx` (hapus menu Demos dan AIAssistant).
-- [x] Buat struktur folder `services/ai/` (FastAPI) dan `dashboard/` (Streamlit); lihat README masing-masing.
+- [x] Implementasi AI awal tersedia di `services/ai/`; lihat README service untuk setup, env, container, model, dan hasil guardrail.
 - [x] Buat `docker-compose.yml` untuk PostgreSQL + OpenSearch (development).
 - [x] Buat `.env.example` berisi `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `AI_BASE_URL`, `GEMINI_API_KEY`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFY_TOKEN`, `OPENSEARCH_URL`, `FEEDBACK_ADMIN_SECRET`, ditambah `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` untuk development.
 - [x] Update `API_CONTRACT.md` ke draft v1.1 (endpoint katalog + feedback + AI + WhatsApp, masih proposed).
@@ -162,20 +162,20 @@ _Developed as part of the Capstone Asah 2026 Program._
 - [ ] Tampilkan rekomendasi di halaman detail produk.
 - [ ] Pastikan rekomendasi ikut berubah setelah ada klik baru.
 
-### Step 6 — Semantic Search dengan OpenSearch (AI) `[ ]`
+### Step 6 — Semantic Search dengan OpenSearch (AI) `[~]`
 
-- [ ] Buat index OpenSearch dengan field `knn_vector`.
-- [ ] Generate embedding multilingual (mis. `sentence-transformers`) di FastAPI.
-- [ ] Endpoint `POST /api/v1/ai/reindex` untuk sinkron data produk ke index.
-- [ ] Endpoint `GET /api/v1/ai/search/semantic?q=`.
+- [x] Index OpenSearch memakai field `knn_vector`; script setup ada di `services/ai/scripts/setup_opensearch.py`.
+- [x] Generate embedding melalui Gemini `gemini-embedding-001` (768 dimensi) di FastAPI.
+- [ ] Endpoint `POST /api/v1/ai/reindex` untuk sinkron data produk dari database ke index.
+- [x] Endpoint `GET /api/v1/ai/search/semantic?q=` dengan fallback katalog lokal.
 - [ ] Search bar di katalog publik memanggil endpoint tersebut.
 
-### Step 7 — Chatbot WhatsApp (AI) `[ ]`
+### Step 7 — Chatbot WhatsApp (AI) `[~]`
 
 - [ ] Siapkan nomor WhatsApp Business dan verifikasi Meta.
-- [ ] Endpoint `GET /api/v1/whatsapp/webhook` untuk verifikasi.
-- [ ] Endpoint `POST /api/v1/whatsapp/webhook` untuk menerima pesan.
-- [ ] Balas pesan dengan Gemini/GPT API menggunakan konteks produk.
+- [x] Endpoint `GET /api/v1/whatsapp/webhook` untuk verifikasi.
+- [x] Endpoint `POST /api/v1/whatsapp/webhook` untuk menerima pesan dan mengirim balasan bila kredensial Meta tersedia.
+- [x] Balas pesan dengan Gemini menggunakan konteks produk, guardrail intent, dan eskalasi teknisi.
 - [ ] Simpan riwayat percakapan (opsional).
 - [ ] Uji webhook dengan URL publik (ngrok saat development).
 

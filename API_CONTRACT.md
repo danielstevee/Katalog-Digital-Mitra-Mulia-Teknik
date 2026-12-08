@@ -2,9 +2,9 @@
 
 Dokumen ini berisi kesepakatan komunikasi API antara Frontend, AI, dan Data Science dalam pengembangan Katalog Digital Mitra Mulia Teknik.
 
-**Status:** Draft  
-**Versi:** 1.1
-**Catatan:** Endpoint mengikuti roadmap di `README.md` dan schema di `src/db/schema.ts`. Endpoint yang belum diimplementasi bersifat **proposed** dan masih dapat disesuaikan lewat kesepakatan tim.
+**Status:** Draft integrasi v1.2
+**Versi:** 1.2
+**Catatan:** Katalog, feedback, sentimen, rekomendasi, dan database mengikuti roadmap di `README.md` serta schema di `src/db/schema.ts`. Semantic search, chat RAG, dan webhook memiliki implementasi awal pada `services/ai/`; endpoint lainnya tetap **proposed** sampai diuji bersama integrasi frontend/database.
 
 ---
 
@@ -182,6 +182,7 @@ Dijalankan di FastAPI. Validasi request mengikuti Pydantic.
 | GET    | `/ai/recommendations/:product_id` | Rekomendasi produk                |
 | POST   | `/ai/reindex`                     | Sinkron data produk ke OpenSearch |
 | GET    | `/ai/search/semantic`             | Pencarian produk bahasa alami     |
+| POST   | `/ai/chat`                         | Chat RAG untuk web frontend       |
 
 ### 5.1 POST `/ai/sentiment`
 
@@ -212,6 +213,12 @@ Query: `q` (wajib), `limit` (opsional, default 10). Response `data`:
 }
 ```
 
+Endpoint tersedia pada `GET /api/v1/ai/search/semantic?q=...&limit=...`. Response mengikuti envelope standar (`success`, `message`, `data`). Implementasi saat ini memakai Gemini embeddings + OpenSearch hybrid search dan fallback katalog lokal. Sinkronisasi otomatis dari tabel database melalui `/ai/reindex` masih belum tersedia.
+
+### 5.5 POST `/ai/chat`
+
+Endpoint tersedia pada `POST /api/v1/ai/chat` dengan request `{ "message": "Ada oil filter Atlas Copco?" }`. `data` berisi intent, jawaban, flag eskalasi WhatsApp, URL admin, dan sumber katalog. Guardrail menolak pertanyaan di luar domain sebelum panggilan LLM. Keluhan teknis berat langsung dieskalasikan.
+
 ---
 
 ## 6. Webhook WhatsApp
@@ -223,7 +230,7 @@ Dijalankan di FastAPI.
 | GET    | `/whatsapp/webhook` | Verifikasi webhook Meta     |
 | POST   | `/whatsapp/webhook` | Menerima dan membalas pesan |
 
-Verifikasi memakai `hub.verify_token` (`WHATSAPP_VERIFY_TOKEN`) dan mengembalikan `hub.challenge`. Balasan memakai konteks produk dari katalog melalui Gemini/OpenAI API.
+Endpoint tersedia pada `/api/v1/whatsapp/webhook`. Verifikasi memakai `hub.verify_token` (`WA_VERIFY_TOKEN`) dan mengembalikan `hub.challenge`. Balasan memakai konteks produk dari katalog melalui Gemini. Atur `WA_APP_SECRET` untuk memvalidasi header `X-Hub-Signature-256`; outbound reply membutuhkan `WA_ACCESS_TOKEN` dan `WA_PHONE_NUMBER_ID`.
 
 ---
 

@@ -39,6 +39,26 @@ services:
       timeout: 5s
       retries: 5
 
+  ai:
+    profiles: ['ai']
+    build:
+      context: ./services/ai
+    restart: unless-stopped
+    environment:
+      OPENSEARCH_URL: ${AI_OPENSEARCH_URL:-http://opensearch:9200}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      WHATSAPP_ADMIN_NUMBER: ${WHATSAPP_ADMIN_NUMBER:-6281234567890}
+      WA_VERIFY_TOKEN: ${WA_VERIFY_TOKEN:-}
+      WA_ACCESS_TOKEN: ${WA_ACCESS_TOKEN:-}
+      WA_PHONE_NUMBER_ID: ${WA_PHONE_NUMBER_ID:-}
+      WA_APP_SECRET: ${WA_APP_SECRET:-}
+    depends_on:
+      opensearch:
+        condition: service_healthy
+    ports:
+      - '8000:8000'
+
 volumes:
   pgdata:
   osdata:

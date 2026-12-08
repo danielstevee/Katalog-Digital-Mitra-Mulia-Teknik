@@ -11,3 +11,8 @@ dist-ssr
 .vinxi
 __unconfig*
 todos.json
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/

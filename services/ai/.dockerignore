@@ -1,0 +1,11 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+tests/
+scripts/
+data/training/
+data/evaluation/
+data/catalog/*.csv
+data/catalog/*.ndjson
