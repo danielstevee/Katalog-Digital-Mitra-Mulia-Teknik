@@ -11,3 +11,10 @@ dist-ssr
 .vinxi
 __unconfig*
 todos.json
+
+# Python (data-science)
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.venv/
+venv/

@@ -73,6 +73,19 @@ Katalog publik hanya menampilkan `status = 'published'`.
 | `sentiment_score` | real                | Rentang 0–1, diisi FastAPI                              |
 | `created_at`      | timestamptz         | Default waktu sekarang                                  |
 
+## Kontrak ID Produk (Data Science)
+
+Hasil Data Science (`public/data/ds/recommendations.json`, `data-science/outputs/product_recommendations.csv`, dan dashboard `/admin/dashboard`) memakai **ID produk dari nomor urut list produk UMKM**:
+
+- `products.id` saat seed mengikuti kolom `No.` pada `Dataset/raw/List_Produk_MMT_-_Dengan_Deskripsi.xlsx`, yaitu **1–80** (No. 77 duplikat dari No. 76, dilewati).
+- Jasa memakai **1–6** sesuai `api_id` di `data-science/Dataset/data/items.csv`.
+- Dengan begitu rekomendasi, review, dan hasil analisis menunjuk ke produk yang sama dengan katalog.
+
+Konsekuensi untuk implementasi:
+
+- Saat seed produk (Step 1), isi `products.id` secara eksplisit dengan nomor UMKM tersebut, **atau** tambahkan kolom `source_no` (integer, unik) yang menyimpan nomor UMKM dan jadikan kolom itu rujukan rekomendasi.
+- Format dan detail field ada di [`data-science/docs/API_CONTRACT_DS_usulan.md`](../data-science/docs/API_CONTRACT_DS_usulan.md).
+
 ## Enum
 
 | Enum                 | Nilai                           |
