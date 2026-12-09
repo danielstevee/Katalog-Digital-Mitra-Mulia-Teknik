@@ -32,6 +32,7 @@ Teknologi yang direncanakan dalam pengembangan proyek:
 | Search Engine      | OpenSearch                  |
 | AI Service         | FastAPI (Python)            |
 | AI & Data Science  | Python, scikit-learn        |
+| Dashboard Admin    | React + Recharts (bawaan web), Streamlit |
 | AI Integration     | Gemini API / OpenAI API     |
 
 ## Struktur Branch
@@ -82,7 +83,9 @@ _Developed as part of the Capstone Asah 2026 Program._
 ### Arsitektur Singkat
 
 - **Public** — TanStack Start (katalog + API katalog, Drizzle → Supabase Postgres).
-- **Admin** — Streamlit (dashboard milik Data Science, diakses lewat URL terpisah).
+- **Admin (analitik, read-only)** — dashboard React bawaan web di route `/admin/dashboard`; sumber di `src/features/admin-dashboard/`, data JSON di `public/data/ds/`.
+- **Admin (CRUD)** — Streamlit di `dashboard/` (dashboard milik Data Science, diakses lewat URL terpisah).
+- **Data Science** — notebook, dataset, model, dan dashboard Streamlit di `data-science/`; hasil model dibaca web lewat `public/data/ds/` (dihasilkan `python data-science/scripts/prep_dashboard.py`).
 - **AI** — FastAPI di `services/ai/` (sentimen, rekomendasi, semantic search via OpenSearch, webhook WhatsApp).
 - **Storage** — Foto produk disimpan di Supabase Storage; **semua data produk** (judul, deskripsi, harga, kategori, spesifikasi, status) disimpan di Supabase Postgres. `image_url` di tabel produk hanya berisi alamat file foto.
 - **Konten Statis** — Halaman layanan dan sponsor/merek sparepart dikelola langsung di frontend (bukan dari dashboard).
@@ -116,6 +119,15 @@ _Developed as part of the Capstone Asah 2026 Program._
 - [ ] Verifikasi `pnpm build`, `pnpm lint`, dan `pnpm check` lolos.
 
 ### Step 2 — Dashboard Admin & CRUD Produk (Data Science) `[ ]`
+
+**2a. Dashboard analitik React (read-only) — sudah digabung dari repo Data Science `[x]`
+
+- [x] Route `/admin/dashboard` dengan tiga halaman: Ringkasan, Rekomendasi produk, Risiko batal (sumber: `src/features/admin-dashboard/`, kontrak data: `data-science/docs/API_CONTRACT_DS_usulan.md`).
+- [x] Data JSON hasil `python data-science/scripts/prep_dashboard.py` tersimpan di `public/data/ds/` (bisa diganti ke endpoint backend lewat `VITE_DATA_URL`).
+- [x] Komponen `RelatedProducts` siap dipakai di halaman detail produk (Step 1 dan 5).
+- [x] ID produk mengikuti nomor urut UMKM; lihat `docs/SCHEMA_CONTRACT.md` bagian "Kontrak ID Produk (Data Science)".
+
+**2b. Streamlit CRUD produk — menyusul `[ ]`
 
 - [ ] Setup aplikasi Streamlit di `dashboard/` (`app.py` dan folder `pages/`).
 - [ ] Tambahkan login admin sederhana (Streamlit secrets / basic auth).

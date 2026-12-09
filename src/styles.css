@@ -4,6 +4,22 @@
 
 @theme {
   --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+
+  /* Palet fitur dashboard admin (data-science) */
+  --color-navy: #0c2d57;
+  --color-navy-2: #16407a;
+  --color-brand: #1f6fd1;
+  --color-brand-soft: #e7f0fb;
+  --color-page: #f3f7fc;
+  --color-line: #dce6f2;
+  --color-ink: #0f1f33;
+  --color-ink-2: #5a6b80;
+  --color-series-1: #257de0;
+  --color-series-2: #f47230;
+  --color-good: #0aac23;
+  --color-warning: #fbb315;
+  --color-serious: #f18a59;
+  --color-critical: #dc3c3d;
 }
 
 :root {
@@ -169,6 +185,10 @@ pre code {
   border-radius: 0;
   font-size: inherit;
   color: inherit;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
 
 .page-wrap {

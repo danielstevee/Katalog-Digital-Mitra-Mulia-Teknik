@@ -1,0 +1,4 @@
+# Dependensi Python untuk deployment Streamlit Community Cloud.
+# Streamlit Cloud membaca requirements.txt dari root repo, jadi file ini
+# hanya meneruskan ke daftar dependensi utama di data-science/.
+-r data-science/requirements.txt
