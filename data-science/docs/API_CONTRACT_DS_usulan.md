@@ -12,7 +12,7 @@ Usulan untuk melengkapi bagian 7 (Product Recommendation) dan menambah bagian ba
 - `products.id` memakai **nomor urut dari list produk UMKM** (kolom `No.`, 1–80). No. 77 (SULLAIR LS10) duplikat dari No. 76, jadi tidak dipakai.
 - `services.id` memakai 1–6 sesuai daftar jasa di `items.csv` (kolom `api_id`).
 - Dengan begitu hasil rekomendasi, review, dan semantic search merujuk ke ID yang sama.
-- Data awal produk dan jasa bisa diambil dari `Dataset/data/items.csv` (kolom `api_id`, `nama`, `kategori_layanan`, `subkategori`, `deskripsi`, `harga_estimasi`, `merek_kompatibel`).
+- Data awal produk dan jasa bisa diambil dari `public/data/ds/recommendations.json` (array `products` dan `services`, field `id`, `name`, `category`, `subcategory`, `description`, `price_estimate`, `brand`).
 
 ---
 

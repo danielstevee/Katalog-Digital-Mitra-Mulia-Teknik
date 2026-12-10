@@ -1,7 +1,8 @@
+# Dependensi untuk menjalankan ulang notebook model (02 dan 03).
+# Dashboard dan JSON di public/data/ds/ tidak membutuhkan dependensi ini.
 pandas>=2.2
 numpy
 matplotlib
 scikit-learn
 joblib
-openpyxl
 jupyter

@@ -85,7 +85,7 @@ _Developed as part of the Capstone Asah 2026 Program._
 - **Public** — TanStack Start (katalog + API katalog, Drizzle → Supabase Postgres).
 - **Admin (analitik, read-only)** — dashboard React bawaan web di route `/admin/dashboard`; sumber di `src/features/admin-dashboard/`, data JSON di `public/data/ds/`.
 - **Admin (CRUD)** — Streamlit di `dashboard/` (dashboard milik Data Science, diakses lewat URL terpisah).
-- **Data Science** — notebook, dataset, model, dan dashboard Streamlit di `data-science/`; hasil model dibaca web lewat `public/data/ds/` (dihasilkan `python data-science/scripts/prep_dashboard.py`).
+- **Data Science** — notebook model, artifact model, dan data dashboard JSON di `data-science/`; hasil model dibaca web lewat `public/data/ds/` tanpa server backend tambahan.
 - **AI** — FastAPI di `services/ai/` (sentimen, rekomendasi, semantic search via OpenSearch, webhook WhatsApp).
 - **Storage** — Foto produk disimpan di Supabase Storage; **semua data produk** (judul, deskripsi, harga, kategori, spesifikasi, status) disimpan di Supabase Postgres. `image_url` di tabel produk hanya berisi alamat file foto.
 - **Konten Statis** — Halaman layanan dan sponsor/merek sparepart dikelola langsung di frontend (bukan dari dashboard).
@@ -123,7 +123,7 @@ _Developed as part of the Capstone Asah 2026 Program._
 **2a. Dashboard analitik React (read-only) — sudah digabung dari repo Data Science `[x]`
 
 - [x] Route `/admin/dashboard` dengan tiga halaman: Ringkasan, Rekomendasi produk, Risiko batal (sumber: `src/features/admin-dashboard/`, kontrak data: `data-science/docs/API_CONTRACT_DS_usulan.md`).
-- [x] Data JSON hasil `python data-science/scripts/prep_dashboard.py` tersimpan di `public/data/ds/` (bisa diganti ke endpoint backend lewat `VITE_DATA_URL`).
+- [x] Data JSON hasil model tersimpan di `public/data/ds/` dan dibaca langsung oleh dashboard (bisa diganti ke endpoint backend lewat `VITE_DATA_URL`).
 - [x] Komponen `RelatedProducts` siap dipakai di halaman detail produk (Step 1 dan 5).
 - [x] ID produk mengikuti nomor urut UMKM; lihat `docs/SCHEMA_CONTRACT.md` bagian "Kontrak ID Produk (Data Science)".
 
