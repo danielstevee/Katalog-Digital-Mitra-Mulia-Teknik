@@ -17,22 +17,17 @@ Dashboard admin (read-only) untuk katalog digital: ringkasan permintaan pelangga
 ## Alur data
 
 ```
-data-science/Dataset/data/*.csv   ─┐
-data-science/outputs/ (hasil      ├─> scripts/prep_dashboard.py ─> public/data/ds/*.json ─> React
-notebook 02 dan 03)              ─┘
+data-science/outputs/ (hasil notebook 02 dan 03) ─> public/data/ds/*.json ─> React
 ```
 
-Semua perhitungan dilakukan di Python (`data-science/scripts/prep_dashboard.py`). React hanya membaca file JSON, jadi dashboard tidak membutuhkan server backend.
+Semua perhitungan dilakukan di Python saat notebook dijalankan. React hanya membaca file JSON, jadi dashboard tidak membutuhkan server backend dan tidak ada bagian full-stack yang perlu diubah.
 
 ```bash
-# dari root repo — perbarui JSON jika data atau model berubah
-python data-science/scripts/prep_dashboard.py
-
 # jalankan web (dashboard di http://localhost:3000/admin/dashboard)
 pnpm dev
 ```
 
-File JSON hasil `prep_dashboard.py` sudah disertakan, jadi langkah pertama hanya perlu diulang bila data atau model berubah.
+File JSON di `public/data/ds/` sudah final dan disertakan. JSON hanya perlu diperbarui bila data atau model berubah; untuk itu jalankan ulang notebook 02 dan 03 dengan dataset lengkap dari repositori arsip Data Science, lalu perbarui file JSON tersebut.
 
 ## Struktur kode
 

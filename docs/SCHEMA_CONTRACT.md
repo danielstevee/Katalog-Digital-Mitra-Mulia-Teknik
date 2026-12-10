@@ -77,8 +77,8 @@ Katalog publik hanya menampilkan `status = 'published'`.
 
 Hasil Data Science (`public/data/ds/recommendations.json`, `data-science/outputs/product_recommendations.csv`, dan dashboard `/admin/dashboard`) memakai **ID produk dari nomor urut list produk UMKM**:
 
-- `products.id` saat seed mengikuti kolom `No.` pada `Dataset/raw/List_Produk_MMT_-_Dengan_Deskripsi.xlsx`, yaitu **1–80** (No. 77 duplikat dari No. 76, dilewati).
-- Jasa memakai **1–6** sesuai `api_id` di `data-science/Dataset/data/items.csv`.
+- `products.id` saat seed mengikuti kolom `No.` pada list produk UMKM, yaitu **1–80** (No. 77 duplikat dari No. 76, dilewati). Daftar produk dan ID-nya tersedia di array `products` pada `public/data/ds/recommendations.json`.
+- Jasa memakai **1–6** sesuai array `services` pada file yang sama.
 - Dengan begitu rekomendasi, review, dan hasil analisis menunjuk ke produk yang sama dengan katalog.
 
 Konsekuensi untuk implementasi:
