@@ -9,9 +9,8 @@ import ProductActions from './components/ProductActions'
 import ProductBenefits from './components/ProductBenefits'
 import ProductContactCTA from './components/ProductContactCTA'
 import ProductImage from './components/ProductImage'
-import ProductInquiryDialog, {
-  type InquiryIntent,
-} from './components/ProductInquiryDialog'
+import ProductInquiryDialog from './components/ProductInquiryDialog'
+import type {InquiryIntent} from './components/ProductInquiryDialog';
 import RelatedProductsSection from './components/RelatedProductsSection'
 import { formatRupiah, toProductTitle } from './lib/format'
 

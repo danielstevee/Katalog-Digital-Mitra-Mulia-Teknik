@@ -48,7 +48,7 @@ function ProductDetailRoute() {
     )
   }
 
-  if (status === 'error' || !data) {
+  if (status === 'error') {
     return (
       <main className="flex min-h-[60vh] items-center justify-center bg-white px-5 py-16">
         <section className="max-w-lg text-center">
