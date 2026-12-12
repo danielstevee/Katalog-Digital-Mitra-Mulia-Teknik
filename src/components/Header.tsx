@@ -23,9 +23,13 @@ export default function Header() {
           >
             Home
           </Link>
-          <a href="/#produk" className="nav-link">
+          <Link
+            to="/products"
+            className="nav-link"
+            activeProps={{ className: 'nav-link is-active' }}
+          >
             Produk
-          </a>
+          </Link>
           <a href="/#layanan" className="nav-link">
             Layanan
           </a>

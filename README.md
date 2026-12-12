@@ -126,6 +126,8 @@ _Developed as part of the Capstone Asah 2026 Program._
 - [x] Data JSON hasil model tersimpan di `public/data/ds/` dan dibaca langsung oleh dashboard (bisa diganti ke endpoint backend lewat `VITE_DATA_URL`).
 - [x] Komponen `RelatedProducts` siap dipakai di halaman detail produk (Step 1 dan 5).
 - [x] ID produk mengikuti nomor urut UMKM; lihat `docs/SCHEMA_CONTRACT.md` bagian "Kontrak ID Produk (Data Science)".
+- [x] Tab **Kelola produk** di dashboard React: form tambah produk + tabel daftar produk + pratinjau kartu. **Front-end only** (mock `localStorage`, seed dari `public/data/ds/recommendations.json`); siap disambungkan ke `POST /api/v1/products` sesuai `API_CONTRACT.md` v1.2.
+- [x] Halaman etalase publik `/products` (filter kategori + pencarian, hanya produk `published`).
 
 **2b. Streamlit CRUD produk — menyusul `[ ]`
 

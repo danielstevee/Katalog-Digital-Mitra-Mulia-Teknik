@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { Link, createFileRoute } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/')({ component: App })
 
@@ -24,15 +24,15 @@ function App() {
         </h1>
         <p className="mb-8 max-w-2xl text-base text-[var(--sea-ink-soft)] sm:text-lg">
           Temukan produk, layanan, dan portofolio kami dalam satu tempat.
-          Halaman katalog sedang disiapkan.
+          Jelajahi katalog produk lengkap kami.
         </p>
         <div className="flex flex-wrap gap-3">
-          <a
-            href="#produk"
+          <Link
+            to="/products"
             className="rounded-full border border-[rgba(50,143,151,0.3)] bg-[rgba(79,184,178,0.14)] px-5 py-2.5 text-sm font-semibold text-[var(--lagoon-deep)] no-underline transition hover:-translate-y-0.5 hover:bg-[rgba(79,184,178,0.24)]"
           >
             Lihat Produk
-          </a>
+          </Link>
           <a
             href="#kontak"
             className="rounded-full border border-[rgba(23,58,64,0.2)] bg-white/50 px-5 py-2.5 text-sm font-semibold text-[var(--sea-ink)] no-underline transition hover:-translate-y-0.5 hover:border-[rgba(23,58,64,0.35)]"
@@ -61,6 +61,12 @@ function App() {
             </article>
           ))}
         </div>
+        <Link
+          to="/products"
+          className="mt-4 inline-block rounded-full border border-[rgba(50,143,151,0.3)] bg-[rgba(79,184,178,0.14)] px-5 py-2 text-sm font-semibold text-[var(--lagoon-deep)] no-underline transition hover:-translate-y-0.5 hover:bg-[rgba(79,184,178,0.24)]"
+        >
+          Lihat semua produk →
+        </Link>
       </section>
 
       <section id="layanan" className="mt-10 scroll-mt-24">
