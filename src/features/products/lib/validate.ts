@@ -1,0 +1,45 @@
+// Validasi form tambah produk. Pesan error dikembalikan per field
+// agar bisa ditampilkan inline di bawah input terkait.
+import type { ProductInput, ProductInputErrors } from './types'
+
+const NAME_MAX = 120
+const DESCRIPTION_MAX = 3000
+
+function isImageUrl(value: string): boolean {
+  return (
+    value.startsWith('http://') ||
+    value.startsWith('https://') ||
+    value.startsWith('data:image/')
+  )
+}
+
+export function validateProductInput(input: ProductInput): ProductInputErrors {
+  const errors: ProductInputErrors = {}
+
+  const name = input.name.trim()
+  if (!name) errors.name = 'Nama produk wajib diisi.'
+  else if (name.length > NAME_MAX)
+    errors.name = `Nama produk maksimal ${NAME_MAX} karakter.`
+
+  const description = input.description.trim()
+  if (!description) errors.description = 'Deskripsi wajib diisi.'
+  else if (description.length > DESCRIPTION_MAX)
+    errors.description = `Deskripsi maksimal ${DESCRIPTION_MAX} karakter.`
+
+  if (!Number.isFinite(input.price)) errors.price = 'Harga wajib diisi angka.'
+  else if (input.price < 0) errors.price = 'Harga tidak boleh negatif.'
+  else if (!Number.isInteger(input.price))
+    errors.price = 'Harga harus berupa bilangan bulat (tanpa desimal).'
+
+  if (!input.category.trim()) errors.category = 'Kategori wajib diisi.'
+
+  if (input.image_url && !isImageUrl(input.image_url))
+    errors.image_url =
+      'URL foto harus diawali http://, https://, atau data:image/.'
+
+  return errors
+}
+
+export function hasErrors(errors: ProductInputErrors): boolean {
+  return Object.values(errors).some(Boolean)
+}

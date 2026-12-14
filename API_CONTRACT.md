@@ -3,7 +3,7 @@
 Dokumen ini berisi kesepakatan komunikasi API antara Frontend, AI, dan Data Science dalam pengembangan Katalog Digital Mitra Mulia Teknik.
 
 **Status:** Draft  
-**Versi:** 1.1
+**Versi:** 1.2
 **Catatan:** Endpoint mengikuti roadmap di `README.md` dan schema di `src/db/schema.ts`. Endpoint yang belum diimplementasi bersifat **proposed** dan masih dapat disesuaikan lewat kesepakatan tim.
 
 ---
@@ -29,6 +29,11 @@ http://localhost:<PORT>/api/v1
 - Penamaan field menggunakan `snake_case`.
 - Menggunakan HTTP method sesuai kebutuhan.
 - Setiap response menggunakan format yang konsisten.
+
+### 1.3 Perubahan v1.2
+
+- Menambah endpoint manajemen produk (admin): `POST /products` dan `GET /admin/products`, ditambah unggah foto `POST /uploads/product-image` (proposed); lihat bagian 3.3–3.5.
+- Frontend dashboard admin (`/admin/dashboard`, tab "Kelola produk") dan halaman etalase `/products` saat ini berjalan dengan mock `localStorage`. Kontrak di bagian 3.3–3.5 adalah acuan backend, bukan implementasi yang sudah hidup.
 
 ---
 
@@ -56,7 +61,9 @@ http://localhost:<PORT>/api/v1
 
 ---
 
-## 3. Katalog Publik
+## 3. Katalog & Manajemen Produk
+
+### 3.0 Katalog Publik (tanpa autentikasi)
 
 Hanya produk dengan `status = 'published'` yang boleh ditampilkan. Klien tidak dapat mengirim parameter `status`.
 
@@ -94,6 +101,108 @@ Query opsional: `category`.
 ### 3.2 GET `/products/:id`
 
 Response `data` berupa satu objek produk dengan field sama seperti daftar. Mengembalikan `404` jika produk tidak ditemukan atau masih `draft`.
+
+### 3.3 POST `/products` (admin)
+
+Menambah produk baru ke katalog. Dipanggil form **Kelola produk** pada dashboard admin (`/admin/dashboard`). Header wajib: `X-Admin-Secret: <FEEDBACK_ADMIN_SECRET>`.
+
+> Status saat ini: **proposed**. Frontend masih memakai mock `localStorage`; begitu endpoint ini hidup, ganti mock pada `src/features/products/lib/store.ts` dengan `fetch` ke endpoint ini.
+
+**Request body**
+
+```json
+{
+  "name": "Kompresor Angin 5 HP",
+  "description": "Kompresor untuk kebutuhan industri kecil.",
+  "price": 2500000,
+  "category": "Penjualan Unit",
+  "specifications": { "Merek": "AIRMAN", "Daya": "5 HP" },
+  "compatibility": ["Filter Udara", "Oli 10W-30"],
+  "image_url": "https://cdn.example.com/products/kompresor-5hp.jpg",
+  "status": "published"
+}
+```
+
+**Aturan field**
+
+| Field            | Wajib | Aturan                                                         |
+| ---------------- | ----- | -------------------------------------------------------------- |
+| `name`           | ya    | Teks, 1–120 karakter                                           |
+| `description`    | ya    | Teks, maksimal 3000 karakter                                   |
+| `price`          | ya    | Bilangan bulat rupiah, minimal `0` (tanpa desimal)             |
+| `category`       | ya    | Teks non-kosong; dipakai filter katalog                        |
+| `specifications` | tidak | Objek `string → string`, default `{}`                          |
+| `compatibility`  | tidak | Array string, default `[]`                                     |
+| `image_url`      | tidak | URL hasil unggah (bagian 3.5) atau URL absolut, default `null` |
+| `status`         | tidak | `draft` atau `published`, default `draft`                      |
+
+**Response `201`**
+
+```json
+{
+  "success": true,
+  "message": "Product created successfully",
+  "data": {
+    "id": 81,
+    "name": "Kompresor Angin 5 HP",
+    "description": "Kompresor untuk kebutuhan industri kecil.",
+    "price": 2500000,
+    "category": "Penjualan Unit",
+    "specifications": { "Merek": "AIRMAN", "Daya": "5 HP" },
+    "compatibility": ["Filter Udara", "Oli 10W-30"],
+    "image_url": "https://cdn.example.com/products/kompresor-5hp.jpg",
+    "status": "published",
+    "created_at": "2026-12-12T08:00:00Z",
+    "updated_at": "2026-12-12T08:00:00Z"
+  }
+}
+```
+
+Catatan backend:
+
+- `id` diisi otomatis dari sequence `products.id`. Seed awal memakai nomor urut UMKM **1–80** (lihat `docs/SCHEMA_CONTRACT.md`), jadi produk baru diharapkan mulai dari **81** dan tidak boleh menimpa nomor tersebut.
+- Setelah produk dibuat, diubah, atau dihapus, backend **wajib** memanggil `POST /ai/reindex` (bagian 5.3) agar pencarian dan rekomendasi ikut diperbarui.
+- Produk `draft` tidak boleh muncul di `GET /products` maupun `GET /products/:id`.
+
+**Error**
+
+| Status | Kondisi                                           |
+| ------ | ------------------------------------------------- |
+| `400`  | Body bukan JSON atau tipe field tidak sesuai      |
+| `401`  | Header `X-Admin-Secret` salah atau tidak ada      |
+| `422`  | Validasi gagal (nama kosong, harga negatif, dll.) |
+
+### 3.4 GET `/admin/products` (admin)
+
+Daftar **semua** produk (termasuk `draft`) untuk tabel "Daftar produk" di dashboard admin. Header sama dengan bagian 3.3. Query opsional: `status` (`draft` | `published`).
+
+Response `data` berupa array objek produk dengan field sama seperti bagian 3.1, diurutkan produk terbaru lebih dulu.
+
+### 3.5 POST `/uploads/product-image` (admin, proposed)
+
+Unggah foto produk ke Supabase Storage.
+
+| Properti             | Nilai                                     |
+| -------------------- | ----------------------------------------- |
+| Header               | `X-Admin-Secret: <FEEDBACK_ADMIN_SECRET>` |
+| Content-Type         | `multipart/form-data`                     |
+| Field                | `file`                                    |
+| Format yang diterima | `image/jpeg`, `image/png`, `image/webp`   |
+| Ukuran maksimal      | 5 MB                                      |
+
+**Response `201`**
+
+```json
+{
+  "success": true,
+  "message": "Image uploaded successfully",
+  "data": {
+    "image_url": "https://<project>.supabase.co/storage/v1/object/public/products/kompresor-5hp.jpg"
+  }
+}
+```
+
+Hasil `image_url` dikirim kembali ke `POST /products` (bagian 3.3). Frontend demo saat ini mengubah foto menjadi `data:image/...` di browser agar muat di `localStorage`; pada produksi nilai seperti itu **tidak** boleh disimpan ke database — foto wajib lewat endpoint ini.
 
 ---
 
@@ -248,9 +357,11 @@ Verifikasi memakai `hub.verify_token` (`WHATSAPP_VERIFY_TOKEN`) dan mengembalika
 | 200         | Request berhasil                                |
 | 201         | Data berhasil dibuat                            |
 | 400         | Request tidak valid                             |
+| 401         | Autentikasi admin gagal (header salah)          |
 | 404         | Data tidak ditemukan                            |
 | 409         | Konflik, misalnya order sudah memiliki feedback |
 | 410         | Token kedaluwarsa atau sudah terpakai           |
+| 413         | File unggahan terlalu besar                     |
 | 422         | Validasi data gagal                             |
 | 500         | Kesalahan pada server                           |
 
@@ -263,7 +374,9 @@ Verifikasi memakai `hub.verify_token` (`WHATSAPP_VERIFY_TOKEN`) dan mengembalika
 3. Dashboard dan layanan AI memakai database yang sama seperti yang didefinisikan di `docs/SCHEMA_CONTRACT.md`.
 4. API key dan kredensial disimpan di environment server, bukan di frontend.
 5. Semua perubahan endpoint atau struktur response harus dikomunikasikan kepada anggota terkait.
-6. Endpoint yang belum tersedia dapat menggunakan mock data selama pengembangan frontend.
+6. Endpoint yang belum tersedia dapat menggunakan mock data selama pengembangan frontend. Untuk produk, mock ada di `src/features/products/lib/store.ts` (`localStorage`) dan harus diganti dengan `POST /products` (bagian 3.3) begitu endpoint siap.
+7. Endpoint manajemen produk (bagian 3.3–3.5) wajib memeriksa `X-Admin-Secret`. Foto produk disimpan di Supabase Storage dan hanya `image_url` yang masuk ke tabel `products`.
+8. Setiap tambah, ubah, atau hapus produk memicu `POST /ai/reindex` (bagian 5.3) supaya katalog, pencarian, dan rekomendasi tetap sinkron.
 
 ---
 
