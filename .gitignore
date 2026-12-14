@@ -12,6 +12,9 @@ dist-ssr
 __unconfig*
 todos.json
 
+# Referensi desain (lokal)
+references/
+
 # Python (data-science)
 .ipynb_checkpoints/
 __pycache__/
