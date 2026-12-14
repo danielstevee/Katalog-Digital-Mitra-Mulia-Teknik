@@ -2,6 +2,8 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { useJson } from '../../features/admin-dashboard/lib/useJson'
 import type { RecommendationsData } from '../../features/admin-dashboard/lib/types'
 import ProductDetailPage from '../../features/product-detail/ProductDetailPage'
+import { useProducts } from '../../features/products/lib/store'
+import { isServiceCategory } from '../../features/products/lib/category'
 
 export const Route = createFileRoute('/products/$id')({
   component: ProductDetailRoute,
@@ -24,10 +26,33 @@ function ProductDetailRoute() {
   const { status, data, error } = useJson<RecommendationsData>(
     'recommendations.json',
   )
+  const { products: storedProducts, ready: productsReady } = useProducts()
   const productId = Number(id)
-  const product = Number.isSafeInteger(productId)
+  const recommendedProductCandidate = Number.isSafeInteger(productId)
     ? data?.products.find((item) => item.id === productId)
     : undefined
+  const recommendedProduct =
+    recommendedProductCandidate &&
+    !isServiceCategory(recommendedProductCandidate.category)
+      ? recommendedProductCandidate
+      : undefined
+  const storedProduct = productsReady
+    ? storedProducts.find((item) => item.id === productId)
+    : undefined
+  const product =
+    recommendedProduct ??
+    (storedProduct && !isServiceCategory(storedProduct.category)
+      ? {
+          id: storedProduct.id,
+          name: storedProduct.name,
+          category: storedProduct.category,
+          subcategory:
+            storedProduct.specifications['Subkategori'] ?? storedProduct.category,
+          brand: storedProduct.specifications['Merek'] ?? 'UMUM',
+          description: storedProduct.description,
+          price_estimate: storedProduct.price,
+        }
+      : undefined)
 
   if (status === 'loading') {
     return (
@@ -73,11 +98,23 @@ function ProductDetailRoute() {
     )
   }
 
+  if (!product && !productsReady) {
+    return (
+      <main className="min-h-[60vh] bg-white px-5 py-16">
+        <div className="mx-auto max-w-6xl animate-pulse">
+          <div className="h-5 w-36 rounded bg-[#E8ECF2]" />
+          <div className="mt-10 h-10 max-w-md rounded bg-[#E8ECF2]" />
+          <div className="mt-4 h-24 max-w-xl rounded bg-[#E8ECF2]" />
+        </div>
+      </main>
+    )
+  }
+
   if (!product) {
     return (
       <main className="flex min-h-[60vh] items-center justify-center bg-white px-5 py-16">
         <section className="max-w-lg text-center">
-          <p className="text-xs font-bold tracking-[0.16em] text-[#0142BC] uppercase">
+          <p className="text-xs font-bold tracking-[0.16em] text-[#0142BC] rcase">
             Produk tidak ditemukan
           </p>
           <h1 className="mt-3 text-2xl font-semibold text-[#17191D]">

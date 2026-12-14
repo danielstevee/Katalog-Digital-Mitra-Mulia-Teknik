@@ -31,7 +31,6 @@ export default function RelatedProducts({
   onSelect,
   variant = 'dashboard',
 }: RelatedProductsProps) {
-  const recs = (data.recommendations[String(productId)] ?? []).slice(0, limit)
   const byId: Record<
     'product' | 'service',
     Record<number, CatalogItem | undefined>
@@ -39,6 +38,18 @@ export default function RelatedProducts({
     product: Object.fromEntries(data.products.map((p) => [p.id, p])),
     service: Object.fromEntries(data.services.map((s) => [s.id, s])),
   }
+  const allRecommendations = data.recommendations[String(productId)] ?? []
+  const recs = (
+    variant === 'catalog'
+      ? allRecommendations.filter((entry) => {
+          if (entry.item_type !== 'product') return false
+          const category = byId.product[entry.id]?.category
+          return (
+            category === 'Pengadaan Spareparts' || category === 'Penjualan Unit'
+          )
+        })
+      : allRecommendations
+  ).slice(0, limit)
 
   if (!recs.length) {
     return (
@@ -96,19 +107,9 @@ export default function RelatedProducts({
                       className="relative"
                     />
                   )}
-                  <span className="absolute top-3 left-3 rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-[#0142BC] shadow-sm">
-                    {isProduct ? 'Produk' : 'Jasa'}
-                  </span>
-                  <span className="absolute top-3 right-3 flex h-7 w-7 items-center justify-center rounded-full bg-[#0142BC] text-xs font-semibold text-white">
-                    {r.rank}
-                  </span>
                 </div>
                 <div className="flex flex-1 flex-col items-start p-4">
-                  <span className="text-[10px] font-semibold tracking-[0.12em] text-[#7B818A] uppercase">
-                    {item?.category ??
-                      (isProduct ? 'Produk terkait' : 'Layanan terkait')}
-                  </span>
-                  <p className="mt-2 line-clamp-2 min-h-10 text-sm leading-5 font-semibold text-[#20242A]">
+                  <p className="line-clamp-2 min-h-10 text-sm leading-5 font-semibold text-[#20242A]">
                     {item?.name ?? `ID ${r.id}`}
                   </p>
                   {item && (
@@ -118,7 +119,9 @@ export default function RelatedProducts({
                   )}
                   <div className="mt-3 flex w-full flex-wrap items-center justify-between gap-2">
                     <Badge className="bg-[#F1F3F5] text-[#59616B]">
-                      {r.reason}
+                      {r.reason === 'Sering dipesan bersama'
+                        ? 'Sering dipesan'
+                        : r.reason}
                     </Badge>
                     {price && (
                       <span className="text-[11px] font-semibold text-[#0142BC]">

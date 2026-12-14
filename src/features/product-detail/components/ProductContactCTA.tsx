@@ -13,12 +13,13 @@ export default function ProductContactCTA({
     <section className="my-8 flex flex-col items-start justify-between gap-6 border border-[#E5E7EB] border-l-[6px] border-l-[#0142BC] bg-white px-6 py-7 sm:flex-row sm:items-center sm:px-8">
       <div>
         <h2 className="max-w-2xl text-xl leading-relaxed font-medium text-[#17191D] sm:text-2xl">
-          Siap meningkatkan produktivitas dengan{' '}
-          <span className="font-semibold text-[#0142BC]">{productName}</span>?
+          Butuh jasa servis &amp; pemasangan{' '}
+          <span className="font-semibold text-[#0142BC]">{productName}</span>{' '}
+          yang andal?
         </h2>
         <p className="mt-2 text-sm leading-6 text-[#5F6368]">
-          Diskusikan kebutuhan pembelian, penyewaan, dan informasi produk dengan
-          tim Mitra Mulia Teknik.
+          Hubungi tim ahli kami untuk kebutuhan servis dan pemasangan
+          industrimu sekarang!
         </p>
       </div>
       <button

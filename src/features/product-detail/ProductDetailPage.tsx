@@ -37,7 +37,7 @@ export default function ProductDetailPage({
 
   return (
     <main className="product-detail-page min-h-screen bg-white text-[#17191D]">
-      <div className="mx-auto max-w-6xl px-5 sm:px-7 lg:px-8">
+      <div className="mx-auto w-[calc(100%_-_40px)] sm:w-[calc(100%_-_56px)] lg:w-[calc(100%_-_222px)]">
         <nav aria-label="Breadcrumb" className="pt-6 pb-3 text-xs text-[#777E88]">
           <Link
             to="/"
@@ -55,7 +55,7 @@ export default function ProductDetailPage({
           className="grid items-center gap-8 border-b border-[#ECEDEF] py-7 sm:py-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:py-12"
         >
           <div className="order-2 lg:order-1">
-            <div className="mb-6 inline-flex min-h-11 w-full items-center gap-3 bg-[#0142BC] px-5 py-2.5 text-white sm:max-w-[520px]">
+            <div className="relative isolate mb-6 inline-flex min-h-11 w-full items-center gap-3 bg-transparent px-5 py-2.5 text-white before:absolute before:inset-y-0 before:right-0 before:left-[-20px] before:-z-10 before:bg-[#0142BC] sm:max-w-[520px] lg:before:left-[-111px]">
               <Tag aria-hidden="true" size={16} />
               <span className="text-xs font-medium text-white/85">
                 Harga 
@@ -87,11 +87,7 @@ export default function ProductDetailPage({
             <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#626B76]">
               <span className="inline-flex items-center gap-2">
                 <CheckCircle2 size={15} className="text-[#0142BC]" />
-                Kategori: {product.subcategory}
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <CheckCircle2 size={15} className="text-[#0142BC]" />
-                Merek: {product.brand}
+                Subkategori: {product.subcategory}
               </span>
             </div>
 
@@ -103,15 +99,15 @@ export default function ProductDetailPage({
           </div>
         </section>
 
+        <ProductContactCTA
+          productName={productName}
+          onContact={() => setInquiryIntent('contact')}
+        />
+
         <RelatedProductsSection
           productId={product.id}
           data={recommendations}
           onSelect={handleRelatedProductSelect}
-        />
-
-        <ProductContactCTA
-          productName={productName}
-          onContact={() => setInquiryIntent('contact')}
         />
 
         <ProductBenefits />

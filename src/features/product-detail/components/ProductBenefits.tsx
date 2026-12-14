@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 
+const FEATURED_FAQ = {
+  question: 'Bagaimana cara mengetahui produk yang sesuai dengan kebutuhan saya?',
+  answer:
+    'Setiap produk memiliki fungsi dan spesifikasi yang berbeda. Anda dapat menyampaikan kebutuhan serta informasi peralatan yang digunakan kepada tim kami untuk mendapatkan informasi dan rekomendasi produk yang sesuai dengan kebutuhan operasional Anda.',
+}
+
 const FAQ_ITEMS = [
-  {
-    question: 'Bagaimana cara mengetahui produk yang sesuai kebutuhan saya?',
-    answer:
-      'Setiap produk memiliki fungsi dan spesifikasi yang berbeda. Sampaikan kebutuhan operasional, merek, serta tipe peralatan yang digunakan kepada tim Mitra Mulia Teknik agar kecocokan produk dapat diperiksa sebelum pemesanan.',
-  },
   {
     question: 'Apakah setiap produk memiliki spesifikasi dan informasi teknis?',
     answer:
@@ -34,23 +35,24 @@ export default function ProductBenefits() {
 
   return (
     <section aria-labelledby="product-benefits-title" className="py-12 sm:py-16">
-      <div className="mb-6">
-        <p className="mb-2 text-xs font-bold tracking-[0.18em] text-[#0142BC] uppercase">
-          Dukungan Mitra Mulia Teknik
-        </p>
+      <div className="bg-[#0142BC] px-6 py-8 text-white sm:px-10 sm:py-10">
         <h2
           id="product-benefits-title"
-          className="max-w-2xl text-2xl leading-tight font-semibold text-[#16181D] sm:text-3xl"
+          className="max-w-2xl text-2xl leading-tight font-semibold text-white sm:text-3xl"
         >
           Mengapa Memilih Produk Mitra Mulia Teknik?
         </h2>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-[#5F6368]">
-          Temukan informasi produk dan dapatkan bantuan untuk memastikan pilihan
-          yang sesuai dengan kebutuhan operasional Anda.
-        </p>
+        <div className="mt-5 max-w-4xl">
+          <h3 className="text-base leading-7 font-semibold text-white sm:text-lg">
+            {FEATURED_FAQ.question}
+          </h3>
+          <p className="mt-3 text-sm leading-6 text-white/90 sm:text-[15px]">
+            {FEATURED_FAQ.answer}
+          </p>
+        </div>
       </div>
 
-      <div className="divide-y divide-[#E7E7E7] border-y border-[#E7E7E7]">
+      <div className="divide-y divide-[#E7E7E7] border-b border-[#E7E7E7]">
         {FAQ_ITEMS.map((item, index) => {
           const isOpen = openIndex === index
           const panelId = `product-faq-panel-${index}`
