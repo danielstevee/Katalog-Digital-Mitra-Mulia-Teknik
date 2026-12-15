@@ -47,7 +47,8 @@ function ProductDetailRoute() {
           name: storedProduct.name,
           category: storedProduct.category,
           subcategory:
-            storedProduct.specifications['Subkategori'] ?? storedProduct.category,
+            storedProduct.specifications['Subkategori'] ??
+            storedProduct.category,
           brand: storedProduct.specifications['Merek'] ?? 'UMUM',
           description: storedProduct.description,
           price_estimate: storedProduct.price,
@@ -56,7 +57,7 @@ function ProductDetailRoute() {
 
   if (status === 'loading') {
     return (
-      <main className="min-h-[65vh] bg-white px-5 py-16">
+      <main className="product-detail-page min-h-[65vh] bg-white px-8 py-16">
         <div className="mx-auto max-w-6xl animate-pulse">
           <div className="h-5 w-36 rounded bg-[#E8ECF2]" />
           <div className="mt-10 grid gap-10 lg:grid-cols-2">
@@ -75,7 +76,7 @@ function ProductDetailRoute() {
 
   if (status === 'error') {
     return (
-      <main className="flex min-h-[60vh] items-center justify-center bg-white px-5 py-16">
+      <main className="product-detail-page flex min-h-[60vh] items-center justify-center bg-white px-8 py-16">
         <section className="max-w-lg text-center">
           <h1 className="text-2xl font-semibold text-[#17191D]">
             Katalog belum dapat dimuat
@@ -85,7 +86,9 @@ function ProductDetailRoute() {
             dan pastikan file rekomendasi tersedia.
           </p>
           <p className="mt-2 text-xs text-[#9399A2]">
-            {error instanceof Error ? error.message : 'Kesalahan tidak diketahui.'}
+            {error instanceof Error
+              ? error.message
+              : 'Kesalahan tidak diketahui.'}
           </p>
           <Link
             to="/"
@@ -100,7 +103,7 @@ function ProductDetailRoute() {
 
   if (!product && !productsReady) {
     return (
-      <main className="min-h-[60vh] bg-white px-5 py-16">
+      <main className="product-detail-page min-h-[60vh] bg-white px-8 py-16">
         <div className="mx-auto max-w-6xl animate-pulse">
           <div className="h-5 w-36 rounded bg-[#E8ECF2]" />
           <div className="mt-10 h-10 max-w-md rounded bg-[#E8ECF2]" />
@@ -112,7 +115,7 @@ function ProductDetailRoute() {
 
   if (!product) {
     return (
-      <main className="flex min-h-[60vh] items-center justify-center bg-white px-5 py-16">
+      <main className="product-detail-page flex min-h-[60vh] items-center justify-center bg-white px-8 py-16">
         <section className="max-w-lg text-center">
           <p className="text-xs font-bold tracking-[0.16em] text-[#0142BC] rcase">
             Produk tidak ditemukan

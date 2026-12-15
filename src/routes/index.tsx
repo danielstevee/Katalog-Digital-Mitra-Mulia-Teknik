@@ -1,8 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router'
 
+import BrandShowcase from '../components/BrandShowcase'
 import HeroCarousel from '../components/HeroCarousel'
+import ProductShowcase from '../components/ProductShowcase'
 import Reveal from '../components/Reveal'
 import SearchKeywords from '../components/SearchKeywords'
+import ServiceShowcase from '../components/ServiceShowcase'
+import Testimonial from '../components/Testimonial'
 import WhyChooseUs from '../components/WhyChooseUs'
 
 export const Route = createFileRoute('/')({ component: Home })
@@ -21,35 +25,22 @@ function Home() {
       </Reveal>
 
       <Reveal delay={160}>
-        <section id="produk" className="home-section">
-          <h2>Produk</h2>
-          <p>
-            Katalog produk dan sparepart industri akan tersedia di halaman ini.
-          </p>
-        </section>
+        <ProductShowcase />
       </Reveal>
 
       <Reveal delay={200}>
-        <section id="layanan" className="home-section">
-          <h2>Layanan</h2>
-          <p>
-            Informasi layanan instalasi, perawatan, dan perbaikan peralatan
-            industri akan segera ditambahkan.
-          </p>
-        </section>
+        <ServiceShowcase />
       </Reveal>
 
       <Reveal delay={240}>
-        <section id="testimonial" className="home-section">
-          <h2>Testimonial</h2>
-          <p>
-            Pengalaman pelanggan akan ditampilkan di sini setelah sistem
-            feedback tersedia.
-          </p>
-        </section>
+        <BrandShowcase />
       </Reveal>
 
       <Reveal delay={280}>
+        <Testimonial />
+      </Reveal>
+
+      <Reveal delay={320}>
         <section id="kontak" className="home-section">
           <h2>Kontak</h2>
           <p>

@@ -1,4 +1,5 @@
 # Katalog Digital Mitra Mulia Teknik
+pnpm dev 
 
 Platform katalog digital untuk **CV. Mitra Mulia Teknik** yang menyediakan informasi produk, layanan, serta sponsor dan merek sparepart dengan dukungan teknologi Artificial Intelligence (AI).
 

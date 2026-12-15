@@ -10,7 +10,7 @@ import ProductBenefits from './components/ProductBenefits'
 import ProductContactCTA from './components/ProductContactCTA'
 import ProductImage from './components/ProductImage'
 import ProductInquiryDialog from './components/ProductInquiryDialog'
-import type {InquiryIntent} from './components/ProductInquiryDialog';
+import type { InquiryIntent } from './components/ProductInquiryDialog'
 import RelatedProductsSection from './components/RelatedProductsSection'
 import { formatRupiah, toProductTitle } from './lib/format'
 
@@ -37,8 +37,11 @@ export default function ProductDetailPage({
 
   return (
     <main className="product-detail-page min-h-screen bg-white text-[#17191D]">
-      <div className="mx-auto w-[calc(100%_-_40px)] sm:w-[calc(100%_-_56px)] lg:w-[calc(100%_-_222px)]">
-        <nav aria-label="Breadcrumb" className="pt-6 pb-3 text-xs text-[#777E88]">
+      <div className="mmt-container">
+        <nav
+          aria-label="Breadcrumb"
+          className="pt-6 pb-3 text-xs text-[#777E88]"
+        >
           <Link
             to="/"
             className="inline-flex items-center gap-1.5 text-[#626B76] no-underline transition-colors hover:text-[#0142BC]"
@@ -55,11 +58,9 @@ export default function ProductDetailPage({
           className="grid items-center gap-8 border-b border-[#ECEDEF] py-7 sm:py-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:py-12"
         >
           <div className="order-2 lg:order-1">
-            <div className="relative isolate mb-6 inline-flex min-h-11 w-full items-center gap-3 bg-transparent px-5 py-2.5 text-white before:absolute before:inset-y-0 before:right-0 before:left-[-20px] before:-z-10 before:bg-[#0142BC] sm:max-w-[520px] lg:before:left-[-111px]">
+            <div className="detail-price-bar relative isolate mb-6 inline-flex min-h-11 w-full items-center gap-3 bg-transparent px-5 py-2.5 text-white before:absolute before:inset-y-0 before:right-0 before:-z-10 before:bg-[#0142BC] sm:max-w-[520px]">
               <Tag aria-hidden="true" size={16} />
-              <span className="text-xs font-medium text-white/85">
-                Harga 
-              </span>
+              <span className="text-xs font-medium text-white/85">Harga</span>
               <span className="ml-auto text-lg font-semibold tracking-wide sm:text-xl">
                 {formatRupiah(product.price_estimate)}
               </span>
