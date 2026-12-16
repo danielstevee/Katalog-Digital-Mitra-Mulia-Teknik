@@ -4,7 +4,7 @@ import { homeSlides } from '../data/home'
 const SLIDE_DURATION = 5000
 
 const tabClass =
-  'h-[30px] w-9 cursor-pointer border-0 text-[13px] font-semibold transition-[background-color,color,transform] duration-200'
+  'h-[30px] w-9 cursor-pointer border-0 text-[13px] font-semibold transition-[background-color,color,transform] duration-200 max-[640px]:h-9 max-[640px]:w-10'
 
 export default function HeroCarousel() {
   const [activeIndex, setActiveIndex] = useState(0)

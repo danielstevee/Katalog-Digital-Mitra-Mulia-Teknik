@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
+import BottomNav from '../components/BottomNav'
 import Footer from '../components/Footer'
 import Header from '../components/Header'
 import PageIntro from '../components/PageIntro'
@@ -20,7 +21,7 @@ export const Route = createRootRoute({
       },
       {
         name: 'viewport',
-        content: 'width=device-width, initial-scale=1',
+        content: 'width=device-width, initial-scale=1, viewport-fit=cover',
       },
       {
         title: 'Katalog Digital - CV. Mitra Mulia Teknik',
@@ -47,6 +48,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <Header />
         <PageTransition>{children}</PageTransition>
         <Footer />
+        <BottomNav />
         <TanStackDevtools
           config={{
             position: 'bottom-right',

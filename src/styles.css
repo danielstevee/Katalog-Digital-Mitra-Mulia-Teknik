@@ -142,6 +142,7 @@
 
   &::-webkit-scrollbar {
     width: 6px;
+    height: 6px;
   }
 
   &::-webkit-scrollbar-track {
@@ -412,8 +413,12 @@
 }
 
 @media (max-width: 640px) {
+  :root {
+    --page-gutter: 1.25rem;
+  }
+
   .carousel-frame {
-    aspect-ratio: 1.7 / 1;
+    aspect-ratio: 1.5 / 1;
   }
 }
 

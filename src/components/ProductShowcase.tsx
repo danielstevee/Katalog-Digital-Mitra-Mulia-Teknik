@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { ArrowUpRight, Search } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Search } from 'lucide-react'
 
 import { toProductTitle } from '../features/product-detail/lib/format'
 import { useCatalogProducts } from '../features/products/lib/useCatalogProducts'
@@ -17,6 +17,15 @@ const CATEGORY_LABELS: Record<string, string> = {
 
 const chipClass =
   'cursor-pointer border px-4 py-[9px] text-sm transition-colors'
+
+const scrollAreaClass =
+  'mt-8 flex gap-4 overflow-x-auto overscroll-x-contain snap-x snap-mandatory scroll-thin mx-[calc(var(--page-gutter)*-1)] px-[max(calc((100vw_-_340px)/2),11vw)] pb-2 [scroll-padding-inline:max(calc((100vw_-_340px)/2),11vw)] min-[820px]:mx-0 min-[820px]:grid min-[820px]:grid-cols-2 min-[820px]:gap-6 min-[820px]:max-h-[624px] min-[820px]:grid-auto-rows-[300px] min-[820px]:overflow-y-auto min-[820px]:overflow-x-hidden min-[820px]:overscroll-contain min-[820px]:px-0 min-[820px]:pb-0 min-[820px]:pr-3.5 min-[820px]:snap-none min-[820px]:[scroll-padding-inline:0px]'
+
+const swipeItemClass =
+  'max-[820px]:w-[78vw] max-[820px]:max-w-[340px] max-[820px]:shrink-0 max-[820px]:snap-start'
+
+const swipeHintClass =
+  'mb-0 mt-3 flex items-center justify-between gap-3 text-[13px] text-[var(--sea-ink-soft)] min-[820px]:hidden'
 
 function toCategoryLabel(subcategory: string): string {
   return (
@@ -117,17 +126,14 @@ export default function ProductShowcase() {
       </div>
 
       {isLoading ? (
-        <div
-          className="mt-8 grid grid-cols-2 gap-6 max-[820px]:grid-cols-1 min-[821px]:max-h-[624px] min-[821px]:grid-auto-rows-[300px] min-[821px]:overflow-y-auto min-[821px]:overscroll-contain min-[821px]:pr-3.5 min-[821px]:scroll-thin"
-          aria-hidden="true"
-        >
+        <div className={scrollAreaClass} aria-hidden="true">
           {[0, 1, 2, 3].map((item) => (
             <div
               key={item}
-              className="pointer-events-none grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] overflow-hidden border border-[var(--line)] bg-white min-[821px]:h-full max-[560px]:grid-cols-1"
+              className={`pointer-events-none grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] overflow-hidden border border-[var(--line)] bg-white min-[820px]:h-full max-[820px]:grid-cols-1 ${swipeItemClass}`}
             >
               <div className="min-h-[200px] bg-[#eef2f7]" />
-              <div className="flex flex-col gap-3 border-l border-[var(--line)] p-6 [&>span]:block [&>span]:h-3 [&>span]:bg-[#eef2f7] [&>span:first-child]:h-[18px] [&>span:first-child]:w-[65%] [&>span:nth-child(2)]:w-full [&>span:last-child]:w-[80%]" />
+              <div className="flex flex-col gap-3 border-l border-[var(--line)] p-6 max-[820px]:border-l-0 max-[820px]:border-t max-[820px]:border-t-[var(--line)] [&>span]:block [&>span]:h-3 [&>span]:bg-[#eef2f7] [&>span:first-child]:h-[18px] [&>span:first-child]:w-[65%] [&>span:nth-child(2)]:w-full [&>span:last-child]:w-[80%]" />
             </div>
           ))}
         </div>
@@ -136,36 +142,56 @@ export default function ProductShowcase() {
           Produk tidak ditemukan. Coba kata kunci atau kategori lain.
         </p>
       ) : (
-        <div className="mt-8 grid grid-cols-2 gap-6 max-[820px]:grid-cols-1 min-[821px]:max-h-[624px] min-[821px]:grid-auto-rows-[300px] min-[821px]:overflow-y-auto min-[821px]:overscroll-contain min-[821px]:pr-3.5 min-[821px]:scroll-thin">
-          {filtered.map((item) => (
-            <Link
-              key={item.id}
-              to="/products/$id"
-              params={{ id: String(item.id) }}
-              className="group grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] overflow-hidden border border-[var(--line)] bg-white text-[var(--sea-ink)] no-underline transition-colors hover:border-[var(--brand-blue)] hover:bg-[var(--brand-blue)] hover:text-white max-[560px]:grid-cols-1"
-            >
-              <div className="flex items-center justify-center bg-[#f4f7fb] p-[18px] transition-colors group-hover:bg-transparent">
-                <img
-                  src={item.imageUrl}
-                  alt={item.name}
-                  loading="lazy"
-                  className="block max-h-[200px] w-full object-contain"
-                />
-              </div>
-              <div className="flex flex-col border-l border-[var(--line)] px-6 py-[22px] transition-colors group-hover:border-l-white/30 max-[560px]:border-l-0 max-[560px]:border-t max-[560px]:border-t-[var(--line)] max-[560px]:group-hover:border-t-white/30">
-                <h3 className="mb-2.5 mt-0 line-clamp-2 text-[19px] font-medium leading-[1.3]">
-                  {toProductTitle(item.name)}
-                </h3>
-                <p className="mb-4 mt-0 line-clamp-5 text-justify text-[13.5px] leading-[1.7] text-[var(--sea-ink-soft)] transition-colors group-hover:text-white/90">
-                  {item.description}
-                </p>
-                <span className="mt-auto inline-flex w-fit items-center gap-1.5 -ml-3.5 px-3.5 py-[7px] text-sm font-semibold text-[var(--sea-ink)] transition-colors group-hover:bg-white group-hover:text-[var(--brand-blue)]">
-                  Lihat Produk
-                  <ArrowUpRight size={15} aria-hidden="true" />
-                </span>
-              </div>
-            </Link>
-          ))}
+        <div>
+          <div className="relative">
+            <div className={scrollAreaClass}>
+              {filtered.map((item) => (
+                <Link
+                  key={item.id}
+                  to="/products/$id"
+                  params={{ id: String(item.id) }}
+                  className={`group grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] overflow-hidden border border-[var(--line)] bg-white text-[var(--sea-ink)] no-underline transition-colors hover:border-[var(--brand-blue)] hover:bg-[var(--brand-blue)] hover:text-white max-[820px]:grid-cols-1 ${swipeItemClass}`}
+                >
+                  <div className="flex items-center justify-center bg-[#f4f7fb] p-[18px] transition-colors group-hover:bg-transparent">
+                    <img
+                      src={item.imageUrl}
+                      alt={item.name}
+                      loading="lazy"
+                      className="block max-h-[200px] w-full object-contain max-[820px]:max-h-[160px]"
+                    />
+                  </div>
+                  <div className="flex flex-col border-l border-[var(--line)] px-6 py-[22px] transition-colors group-hover:border-l-white/30 max-[820px]:border-l-0 max-[820px]:border-t max-[820px]:border-t-[var(--line)] max-[820px]:group-hover:border-t-white/30">
+                    <h3 className="mb-2.5 mt-0 line-clamp-2 text-[19px] font-medium leading-[1.3]">
+                      {toProductTitle(item.name)}
+                    </h3>
+                    <p className="mb-4 mt-0 line-clamp-5 text-justify text-[13.5px] leading-[1.7] text-[var(--sea-ink-soft)] transition-colors group-hover:text-white/90">
+                      {item.description}
+                    </p>
+                    <span className="mt-auto inline-flex w-fit items-center gap-1.5 -ml-3.5 px-3.5 py-[7px] text-sm font-semibold text-[var(--sea-ink)] transition-colors group-hover:bg-white group-hover:text-[var(--brand-blue)]">
+                      Lihat Produk
+                      <ArrowUpRight size={15} aria-hidden="true" />
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+            <div
+              className="pointer-events-none absolute inset-y-0 right-[calc(var(--page-gutter)*-1)] w-12 bg-gradient-to-l from-white to-transparent min-[820px]:hidden"
+              aria-hidden="true"
+            />
+          </div>
+          <p className={swipeHintClass}>
+            <span>
+              <span className="font-semibold text-[var(--sea-ink)]">
+                {filtered.length}
+              </span>{' '}
+              produk
+            </span>
+            <span className="inline-flex items-center gap-1 font-medium text-[var(--brand-blue)]">
+              Geser untuk lihat lainnya
+              <ArrowRight size={14} aria-hidden="true" />
+            </span>
+          </p>
         </div>
       )}
     </section>

@@ -1,7 +1,16 @@
 import { useState } from 'react'
-import { Star } from 'lucide-react'
+import { ArrowRight, Star } from 'lucide-react'
 
 import { testimonialSummary, testimonials } from '../data/home'
+
+const scrollAreaClass =
+  'mt-[22px] flex gap-5 overflow-x-auto overscroll-x-contain snap-x snap-mandatory scroll-thin mx-[calc(var(--page-gutter)*-1)] px-[var(--page-gutter)] pb-2 md:mx-0 md:grid md:grid-cols-2 md:max-h-[620px] md:overflow-y-auto md:overscroll-contain md:px-0 md:pb-0 md:pr-3.5 md:snap-none'
+
+const swipeItemClass =
+  'max-md:w-[85vw] max-md:max-w-[340px] max-md:shrink-0 max-md:snap-start'
+
+const swipeHintClass =
+  'mb-0 mt-3 flex items-center justify-between gap-3 text-[13px] text-[var(--sea-ink-soft)] md:hidden'
 
 type RatingFilter = 'all' | 1 | 2 | 3 | 4 | 5
 
@@ -18,17 +27,26 @@ const ratingFilters: { value: RatingFilter; label: string }[] = [
 
 const ratingLevels = [5, 4, 3, 2, 1] as const
 
-function Stars({ rating, className }: { rating: number; className?: string }) {
+function getInitials(name: string) {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part.slice(0, 1).toUpperCase())
+    .join('')
+}
+
+function Stars({ rating, size = 15 }: { rating: number; size?: number }) {
   return (
     <span
-      className={`inline-flex gap-[3px] text-warning${className ? ` ${className}` : ''}`}
+      className="inline-flex items-center gap-[2px] text-warning"
       aria-label={`Rating ${rating} dari 5`}
     >
       {Array.from({ length: 5 }, (_, index) => (
         <Star
           key={index}
-          size={18}
-          strokeWidth={1.5}
+          size={size}
+          strokeWidth={1.6}
           fill={index < rating ? 'currentColor' : 'none'}
           aria-hidden="true"
         />
@@ -62,6 +80,7 @@ export default function Testimonial() {
         meningkatkan kualitas pelayanan.
       </p>
 
+      {/* Ringkasan Rating */}
       <div className="mt-11 grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.9fr)] items-center gap-14 max-[900px]:mt-9 max-[900px]:grid-cols-1 max-[900px]:gap-7">
         <div className="flex flex-col items-center text-center">
           <Star
@@ -113,6 +132,7 @@ export default function Testimonial() {
         </div>
       </div>
 
+      {/* Filter */}
       <div
         className="mt-10 flex flex-wrap gap-2.5 max-[640px]:mt-7"
         role="group"
@@ -135,22 +155,56 @@ export default function Testimonial() {
         ))}
       </div>
 
+      {/* Grid Ulasan 2 Kolom (Tinggi dibatasi + Scroll manual); swipe horizontal di mobile/tablet */}
       {filteredTestimonials.length > 0 ? (
-        <div className="mt-[22px] flex max-h-[620px] flex-col gap-[18px] overflow-y-auto overscroll-contain pr-3.5 scroll-thin max-[640px]:max-h-none max-[640px]:overflow-visible max-[640px]:pr-0">
-          {filteredTestimonials.map((item, index) => (
-            <article
-              key={`${item.name}-${index}`}
-              className="bg-[var(--brand-blue)] px-[26px] py-[22px] text-white max-[640px]:px-5 max-[640px]:py-[18px]"
-            >
-              <div className="flex items-center justify-between gap-4">
-                <h3 className="m-0 text-base font-semibold">{item.name}</h3>
-                <Stars rating={item.rating} />
-              </div>
-              <p className="mt-3 text-justify text-sm leading-[1.75]">
-                {item.message}
-              </p>
-            </article>
-          ))}
+        <div>
+          <div className="relative">
+            <div className={scrollAreaClass}>
+              {filteredTestimonials.map((item, index) => (
+                <article
+                  key={`${item.name}-${index}`}
+                  className={`group flex flex-col justify-between border border-[var(--line)] bg-white p-6 text-[var(--sea-ink)] transition-colors duration-200 hover:border-[var(--brand-blue)] hover:bg-[var(--brand-blue)] hover:text-white ${swipeItemClass}`}
+                >
+                  <p className="m-0 text-left text-[15px] leading-[1.75] text-[var(--sea-ink-soft)] transition-colors duration-200 group-hover:text-white/95">
+                    “{item.message}”
+                  </p>
+
+                  <div className="mt-6 flex items-center gap-3 border-t border-[var(--line)] pt-4 transition-colors duration-200 group-hover:border-white/20">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center bg-[#eef2f7] text-xs font-semibold text-[var(--brand-blue)] transition-colors duration-200 group-hover:bg-white/15 group-hover:text-white">
+                      {getInitials(item.name)}
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="m-0 truncate text-[15px] font-semibold">
+                        {item.name}
+                      </h3>
+                      <div className="mt-0.5 flex items-center gap-2">
+                        <Stars rating={item.rating} size={14} />
+                        <span className="text-xs text-[var(--sea-ink-soft)] transition-colors duration-200 group-hover:text-white/80">
+                          {item.rating}.0
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <div
+              className="pointer-events-none absolute inset-y-0 right-[calc(var(--page-gutter)*-1)] w-12 bg-gradient-to-l from-white to-transparent md:hidden"
+              aria-hidden="true"
+            />
+          </div>
+          <p className={swipeHintClass}>
+            <span>
+              <span className="font-semibold text-[var(--sea-ink)]">
+                {filteredTestimonials.length}
+              </span>{' '}
+              ulasan
+            </span>
+            <span className="inline-flex items-center gap-1 font-medium text-[var(--brand-blue)]">
+              Geser untuk lihat lainnya
+              <ArrowRight size={14} aria-hidden="true" />
+            </span>
+          </p>
         </div>
       ) : (
         <p className="mt-[22px] py-9 text-center text-[var(--sea-ink-soft)]">
