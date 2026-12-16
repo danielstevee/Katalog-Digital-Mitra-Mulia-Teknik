@@ -3,6 +3,9 @@ import { homeSlides } from '../data/home'
 
 const SLIDE_DURATION = 5000
 
+const tabClass =
+  'h-[30px] w-9 cursor-pointer border-0 text-[13px] font-semibold transition-[background-color,color,transform] duration-200'
+
 export default function HeroCarousel() {
   const [activeIndex, setActiveIndex] = useState(0)
   const frameRef = useRef<HTMLDivElement>(null)
@@ -44,30 +47,29 @@ export default function HeroCarousel() {
   }, [])
 
   return (
-    <section
-      className="hero-carousel rise-in"
-      aria-label="Solusi Mitra Mulia Teknik"
-    >
-      <div className="hero-text-mask">
+    <section className="rise-in" aria-label="Solusi Mitra Mulia Teknik">
+      <div className="overflow-hidden">
         <h1
           key={activeSlide.title}
-          className="hero-title slide-enter"
+          className="slide-enter mb-4 mt-0 text-[clamp(2rem,3.6vw,3rem)] font-normal leading-[1.15] tracking-[-0.02em] text-[var(--sea-ink)]"
           aria-live="polite"
         >
           {activeSlide.title}
         </h1>
       </div>
 
-      <div className="carousel-tabs" aria-label="Pilih slide">
+      <div className="flex justify-end" aria-label="Pilih slide">
         {homeSlides.map((slide, index) => (
           <button
             key={slide.title}
             type="button"
             aria-label={`Slide ${index + 1}: ${slide.title}`}
             aria-current={index === activeIndex}
-            className={
-              index === activeIndex ? 'carousel-tab is-active' : 'carousel-tab'
-            }
+            className={`${tabClass} ${
+              index === activeIndex
+                ? 'scale-[1.18] bg-[var(--brand-blue)] text-white hover:-translate-y-px hover:scale-[1.18] active:scale-110'
+                : 'bg-[#d9d9d9] text-black hover:-translate-y-px hover:bg-[#c4c4c4] active:translate-y-0 active:scale-95'
+            }`}
             onClick={() => setActiveIndex(index)}
           >
             {index + 1}
@@ -93,10 +95,10 @@ export default function HeroCarousel() {
         </div>
       </div>
 
-      <div className="hero-text-mask">
+      <div className="overflow-hidden">
         <p
           key={activeSlide.description}
-          className="hero-description slide-enter slide-enter-delay"
+          className="slide-enter slide-enter-delay ml-auto mt-[22px] max-w-[540px] text-justify text-base leading-[1.65] text-[var(--sea-ink)] max-[640px]:mt-4"
         >
           {activeSlide.description}
         </p>

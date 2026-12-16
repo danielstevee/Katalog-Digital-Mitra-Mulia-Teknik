@@ -162,7 +162,7 @@ export default function RelatedProducts({
                 <span className="text-xs font-medium text-ink-2">
                   {r.item_type === 'service' ? 'Jasa' : 'Produk'}
                 </span>
-                <span className="tabular flex h-6 w-6 items-center justify-center rounded-full bg-page text-xs font-semibold text-navy">
+                <span className="tabular-nums flex h-6 w-6 items-center justify-center rounded-full bg-page text-xs font-semibold text-navy">
                   {r.rank}
                 </span>
               </div>

@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import BrandShowcase from '../components/BrandShowcase'
+import Contact from '../components/Contact'
 import HeroCarousel from '../components/HeroCarousel'
 import ProductShowcase from '../components/ProductShowcase'
 import Reveal from '../components/Reveal'
@@ -13,7 +14,7 @@ export const Route = createFileRoute('/')({ component: Home })
 
 function Home() {
   return (
-    <main className="mmt-container home-main">
+    <main className="mmt-container pt-12">
       <HeroCarousel />
 
       <Reveal delay={80}>
@@ -41,13 +42,7 @@ function Home() {
       </Reveal>
 
       <Reveal delay={320}>
-        <section id="kontak" className="home-section">
-          <h2>Kontak</h2>
-          <p>
-            Untuk pertanyaan produk dan layanan, silakan hubungi tim CV. Mitra
-            Mulia Teknik melalui tombol Contact di bagian atas halaman.
-          </p>
-        </section>
+        <Contact />
       </Reveal>
     </main>
   )

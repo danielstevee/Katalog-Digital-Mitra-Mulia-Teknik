@@ -40,7 +40,7 @@ export default function ProductDetailPage({
       <div className="mmt-container">
         <nav
           aria-label="Breadcrumb"
-          className="pt-6 pb-3 text-xs text-[#777E88]"
+          className="pt-6 pb-1 text-xs text-[#777E88]"
         >
           <Link
             to="/"
@@ -55,9 +55,9 @@ export default function ProductDetailPage({
 
         <section
           aria-labelledby="product-title"
-          className="grid items-center gap-8 border-b border-[#ECEDEF] py-7 sm:py-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:py-12"
+          className="grid items-center gap-8 border-b border-[#ECEDEF] pt-2 pb-7 sm:pb-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:pb-12"
         >
-          <div className="order-2 lg:order-1">
+          <div className="order-1">
             <div className="detail-price-bar relative isolate mb-6 inline-flex min-h-11 w-full items-center gap-3 bg-transparent px-5 py-2.5 text-white before:absolute before:inset-y-0 before:right-0 before:-z-10 before:bg-[#0142BC] sm:max-w-[520px]">
               <Tag aria-hidden="true" size={16} />
               <span className="text-xs font-medium text-white/85">Harga</span>
@@ -95,7 +95,7 @@ export default function ProductDetailPage({
             <ProductActions onAction={setInquiryIntent} />
           </div>
 
-          <div className="order-1 lg:order-2">
+          <div className="order-2">
             <ProductImage productId={product.id} productName={productName} />
           </div>
         </section>

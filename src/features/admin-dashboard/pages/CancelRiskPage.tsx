@@ -86,7 +86,7 @@ export default function CancelRiskPage() {
             <label className="block text-[13px] font-medium text-ink-2">
               <span className="flex justify-between">
                 Jam masuk{' '}
-                <span className="tabular text-sm font-semibold text-navy">
+                <span className="tabular-nums text-sm font-semibold text-navy">
                   {String(hour).padStart(2, '0')}.00
                 </span>
               </span>
@@ -102,7 +102,7 @@ export default function CancelRiskPage() {
             <label className="block text-[13px] font-medium text-ink-2">
               <span className="flex justify-between">
                 Dibalas setelah{' '}
-                <span className="tabular text-sm font-semibold text-navy">
+                <span className="tabular-nums text-sm font-semibold text-navy">
                   {dec(data.response_hours[respIdx])} jam
                 </span>
               </span>
@@ -236,19 +236,19 @@ export default function CancelRiskPage() {
                     key={r.order_id}
                     className="border-b border-line/70 last:border-0"
                   >
-                    <td className="tabular py-2.5 pr-3 pl-2 font-semibold text-navy">
+                    <td className="tabular-nums py-2.5 pr-3 pl-2 font-semibold text-navy">
                       {r.order_id}
                     </td>
-                    <td className="py-2 pr-3 tabular">{r.date}</td>
+                    <td className="py-2 pr-3 tabular-nums">{r.date}</td>
                     <td className="py-2 pr-3">{r.scenario}</td>
                     <td className="py-2 pr-3 text-ink-2">
                       {r.sector}, {r.city}
                     </td>
-                    <td className="py-2 pr-3 text-right tabular">
+                    <td className="py-2 pr-3 text-right tabular-nums">
                       {dec(r.response_hours)}
                     </td>
                     <td className="py-2 pr-3 text-right">
-                      <span className={`font-medium tabular ${lv.text}`}>
+                      <span className={`font-medium tabular-nums ${lv.text}`}>
                         {pct(r.risk)}
                       </span>
                     </td>

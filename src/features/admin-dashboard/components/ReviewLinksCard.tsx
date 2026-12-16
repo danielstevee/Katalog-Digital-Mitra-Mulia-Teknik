@@ -68,7 +68,7 @@ export default function ReviewLinksCard() {
                 }`}
               >
                 {option.label}
-                <span className="ml-1.5 tabular text-ink-2">
+                <span className="ml-1.5 tabular-nums text-ink-2">
                   {counts[option.value]}
                 </span>
               </button>

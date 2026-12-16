@@ -52,7 +52,7 @@ export function StatStrip({ items }: { items: StatItem[] }) {
         <div key={s.label} className="bg-white p-4 sm:p-5">
           <p className="text-[13px] text-ink-2">{s.label}</p>
           <p
-            className={`tabular mt-1 text-[26px] font-bold leading-tight tracking-tight ${
+            className={`tabular-nums mt-1 text-[26px] font-bold leading-tight tracking-tight ${
               s.emphasis ? 'text-brand' : 'text-navy'
             }`}
           >

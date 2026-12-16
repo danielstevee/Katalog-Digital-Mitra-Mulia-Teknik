@@ -2,21 +2,10 @@ import { useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { ArrowUpRight, Search } from 'lucide-react'
 
-import type { RecommendationsData } from '../features/admin-dashboard/lib/types'
-import { useJson } from '../features/admin-dashboard/lib/useJson'
 import { toProductTitle } from '../features/product-detail/lib/format'
-import { useProducts } from '../features/products/lib/store'
+import { useCatalogProducts } from '../features/products/lib/useCatalogProducts'
 
-const PRODUCT_IMAGE = '/PREFILTER AFTERFILTER ECOAIR-Photoroom 1.png'
 const ALL_CATEGORIES = 'all'
-
-type ShowcaseProduct = {
-  id: number
-  name: string
-  subcategory: string
-  description: string
-  imageUrl: string
-}
 
 const CATEGORY_LABELS: Record<string, string> = {
   'PREFILTER AFTERFILTER': 'Prefilter',
@@ -26,6 +15,9 @@ const CATEGORY_LABELS: Record<string, string> = {
   'UNIT KOMPRESOR': 'Unit Kompresor',
 }
 
+const chipClass =
+  'cursor-pointer border px-4 py-[9px] text-sm transition-colors'
+
 function toCategoryLabel(subcategory: string): string {
   return (
     CATEGORY_LABELS[subcategory] ??
@@ -34,37 +26,9 @@ function toCategoryLabel(subcategory: string): string {
 }
 
 export default function ProductShowcase() {
-  const { status, data } = useJson<RecommendationsData>('recommendations.json')
-  const { products: storedProducts, ready: storeReady } = useProducts()
+  const { products, isLoading } = useCatalogProducts()
   const [query, setQuery] = useState('')
   const [subcategory, setSubcategory] = useState(ALL_CATEGORIES)
-
-  const products = useMemo<ShowcaseProduct[]>(() => {
-    const fromJson: ShowcaseProduct[] = (data?.products ?? []).map((item) => ({
-      id: item.id,
-      name: item.name,
-      subcategory: item.subcategory,
-      description: item.description,
-      imageUrl: PRODUCT_IMAGE,
-    }))
-
-    const knownIds = new Set(fromJson.map((item) => item.id))
-    const fromStore: ShowcaseProduct[] = storeReady
-      ? storedProducts
-          .filter(
-            (item) => item.status === 'published' && !knownIds.has(item.id),
-          )
-          .map((item) => ({
-            id: item.id,
-            name: item.name,
-            subcategory: item.specifications['Subkategori'] ?? item.category,
-            description: item.description,
-            imageUrl: item.image_url ?? PRODUCT_IMAGE,
-          }))
-      : []
-
-    return [...fromJson, ...fromStore]
-  }, [data, storeReady, storedProducts])
 
   const categories = useMemo(
     () =>
@@ -86,23 +50,24 @@ export default function ProductShowcase() {
     )
   }, [products, query, subcategory])
 
-  const isLoading = status === 'loading' && !storeReady
-
   return (
     <section
       id="produk"
-      className="showcase"
+      className="pt-[72px] max-[820px]:pt-14"
       aria-labelledby="produk-kami-title"
     >
-      <h2 id="produk-kami-title" className="showcase-heading">
+      <h2
+        id="produk-kami-title"
+        className="mb-3.5 mt-0 text-center text-[clamp(2rem,4vw,3rem)] font-normal leading-[1.1] tracking-[-0.02em] text-[var(--sea-ink)] max-[820px]:text-[30px]"
+      >
         Produk Kami
       </h2>
-      <p className="showcase-subheading">
+      <p className="mx-auto max-w-[560px] text-center text-[15px] leading-[1.7] text-[var(--sea-ink)]">
         Temukan berbagai pilihan komponen dan perlengkapan kompresor untuk
         memenuhi kebutuhan industri Anda.
       </p>
 
-      <label className="showcase-search">
+      <label className="mt-7 flex h-[52px] items-center gap-3 border border-[rgba(17,24,39,0.35)] bg-white px-[18px] text-[#6b7280] transition-[border-color,box-shadow] focus-within:border-[var(--brand-blue)] focus-within:shadow-[0_0_0_3px_rgba(1,66,188,0.12)]">
         <Search size={20} aria-hidden="true" />
         <input
           type="search"
@@ -110,18 +75,27 @@ export default function ProductShowcase() {
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Cari produk yang Anda butuhkan..."
           aria-label="Cari produk"
+          className="w-full border-0 bg-transparent text-base text-[var(--sea-ink)] outline-none placeholder:text-[#9aa1ab]"
         />
       </label>
 
-      <p className="showcase-label">Kategori Produk</p>
-      <div className="showcase-chips" role="group" aria-label="Kategori produk">
+      <p className="mb-3 mt-7 text-[15px] text-[var(--sea-ink)]">
+        Kategori Produk
+      </p>
+      <div
+        className="flex flex-wrap gap-2.5"
+        role="group"
+        aria-label="Kategori produk"
+      >
         <button
           type="button"
-          className={`showcase-chip${
-            subcategory === ALL_CATEGORIES ? ' is-active' : ''
-          }`}
           aria-pressed={subcategory === ALL_CATEGORIES}
           onClick={() => setSubcategory(ALL_CATEGORIES)}
+          className={`${chipClass} ${
+            subcategory === ALL_CATEGORIES
+              ? 'border-[var(--brand-blue)] bg-[var(--brand-blue)] text-white'
+              : 'border-[rgba(17,24,39,0.3)] bg-white text-[var(--sea-ink)] hover:border-[var(--brand-blue)] hover:text-[var(--brand-blue)]'
+          }`}
         >
           Semua Produk
         </button>
@@ -129,11 +103,13 @@ export default function ProductShowcase() {
           <button
             key={item}
             type="button"
-            className={`showcase-chip${
-              subcategory === item ? ' is-active' : ''
-            }`}
             aria-pressed={subcategory === item}
             onClick={() => setSubcategory(item)}
+            className={`${chipClass} ${
+              subcategory === item
+                ? 'border-[var(--brand-blue)] bg-[var(--brand-blue)] text-white'
+                : 'border-[rgba(17,24,39,0.3)] bg-white text-[var(--sea-ink)] hover:border-[var(--brand-blue)] hover:text-[var(--brand-blue)]'
+            }`}
           >
             {toCategoryLabel(item)}
           </button>
@@ -141,40 +117,49 @@ export default function ProductShowcase() {
       </div>
 
       {isLoading ? (
-        <div className="showcase-grid" aria-hidden="true">
+        <div
+          className="mt-8 grid grid-cols-2 gap-6 max-[820px]:grid-cols-1 min-[821px]:max-h-[624px] min-[821px]:grid-auto-rows-[300px] min-[821px]:overflow-y-auto min-[821px]:overscroll-contain min-[821px]:pr-3.5 min-[821px]:scroll-thin"
+          aria-hidden="true"
+        >
           {[0, 1, 2, 3].map((item) => (
-            <div key={item} className="showcase-card is-skeleton">
-              <div className="showcase-skeleton-media" />
-              <div className="showcase-skeleton-body">
-                <span />
-                <span />
-                <span />
-              </div>
+            <div
+              key={item}
+              className="pointer-events-none grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] overflow-hidden border border-[var(--line)] bg-white min-[821px]:h-full max-[560px]:grid-cols-1"
+            >
+              <div className="min-h-[200px] bg-[#eef2f7]" />
+              <div className="flex flex-col gap-3 border-l border-[var(--line)] p-6 [&>span]:block [&>span]:h-3 [&>span]:bg-[#eef2f7] [&>span:first-child]:h-[18px] [&>span:first-child]:w-[65%] [&>span:nth-child(2)]:w-full [&>span:last-child]:w-[80%]" />
             </div>
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <p className="showcase-empty">
+        <p className="mt-8 py-9 text-center text-[var(--sea-ink-soft)]">
           Produk tidak ditemukan. Coba kata kunci atau kategori lain.
         </p>
       ) : (
-        <div className="showcase-grid">
+        <div className="mt-8 grid grid-cols-2 gap-6 max-[820px]:grid-cols-1 min-[821px]:max-h-[624px] min-[821px]:grid-auto-rows-[300px] min-[821px]:overflow-y-auto min-[821px]:overscroll-contain min-[821px]:pr-3.5 min-[821px]:scroll-thin">
           {filtered.map((item) => (
             <Link
               key={item.id}
               to="/products/$id"
               params={{ id: String(item.id) }}
-              className="showcase-card"
+              className="group grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] overflow-hidden border border-[var(--line)] bg-white text-[var(--sea-ink)] no-underline transition-colors hover:border-[var(--brand-blue)] hover:bg-[var(--brand-blue)] hover:text-white max-[560px]:grid-cols-1"
             >
-              <div className="showcase-card-media">
-                <img src={item.imageUrl} alt={item.name} loading="lazy" />
+              <div className="flex items-center justify-center bg-[#f4f7fb] p-[18px] transition-colors group-hover:bg-transparent">
+                <img
+                  src={item.imageUrl}
+                  alt={item.name}
+                  loading="lazy"
+                  className="block max-h-[200px] w-full object-contain"
+                />
               </div>
-              <div className="showcase-card-body">
-                <h3 className="showcase-card-title">
+              <div className="flex flex-col border-l border-[var(--line)] px-6 py-[22px] transition-colors group-hover:border-l-white/30 max-[560px]:border-l-0 max-[560px]:border-t max-[560px]:border-t-[var(--line)] max-[560px]:group-hover:border-t-white/30">
+                <h3 className="mb-2.5 mt-0 line-clamp-2 text-[19px] font-medium leading-[1.3]">
                   {toProductTitle(item.name)}
                 </h3>
-                <p className="showcase-card-description">{item.description}</p>
-                <span className="showcase-card-cta">
+                <p className="mb-4 mt-0 line-clamp-5 text-justify text-[13.5px] leading-[1.7] text-[var(--sea-ink-soft)] transition-colors group-hover:text-white/90">
+                  {item.description}
+                </p>
+                <span className="mt-auto inline-flex w-fit items-center gap-1.5 -ml-3.5 px-3.5 py-[7px] text-sm font-semibold text-[var(--sea-ink)] transition-colors group-hover:bg-white group-hover:text-[var(--brand-blue)]">
                   Lihat Produk
                   <ArrowUpRight size={15} aria-hidden="true" />
                 </span>

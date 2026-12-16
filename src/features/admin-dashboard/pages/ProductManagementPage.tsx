@@ -587,7 +587,7 @@ export default function ProductManagementPage() {
                     <p className="text-xs text-ink-2">ID {product.id}</p>
                   </td>
                   <td className="py-2.5 pr-3 text-ink-2">{product.category}</td>
-                  <td className="py-2.5 pr-3 text-right tabular text-ink">
+                  <td className="py-2.5 pr-3 text-right tabular-nums text-ink">
                     {rupiah(product.price)}
                   </td>
                   <td className="py-2.5 pr-3">

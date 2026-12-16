@@ -118,7 +118,7 @@ export default function RecommendationPage() {
               onChange={(e) => setLimit(Number(e.target.value))}
               className="accent-brand"
             />
-            <span className="tabular font-semibold text-navy">
+            <span className="tabular-nums font-semibold text-navy">
               {limit} item
             </span>
           </div>

@@ -35,6 +35,29 @@ export type TestimonialSummary = {
   distribution: Record<1 | 2 | 3 | 4 | 5, number>
 }
 
+export type ContactInfo = {
+  company: string
+  address: string
+  phoneDisplay: string
+  phoneHref: string
+  whatsappUrl: string
+  mapsUrl: string
+  mapsEmbedUrl: string
+}
+
+export const contactInfo: ContactInfo = {
+  company: 'CV. Mitra Mulia Teknik',
+  address:
+    'Pd. Benowo Indah Blok WW No.11, Babat Jerawat, Kec. Pakal, Surabaya, Jawa Timur 60197',
+  phoneDisplay: '0821-3941-9010',
+  phoneHref: 'tel:+6282139419010',
+  whatsappUrl: 'https://wa.me/6282139419010',
+  mapsUrl:
+    'https://www.google.com/maps/place/CV.+Mitra+Mulia+Teknik,+Pd.+Benowo+Indah+Blok+WW+No.11,+Babat+Jerawat,+Kec.+Pakal,+Surabaya,+Jawa+Timur+60197/data=!4m2!3m1!1s0x2dd7ffe4be7d6133:0x528754d8b3efcafb!18m1!1e1?utm_source=mstt_1&entry=gps&coh=192189&g_ep=CAESBzI2LjQ5LjEYACDXggMqWSw5NDIwNzM5NCwxMDA4NDgxMDIsMTAwODM4NTU0LDEwMDgyNTAyNSwxMDA4Mjc5NzUsMTAwODM4MzU5LDEyMTgxNjQ2MSwxMDA4NDU5MzgsMTAwODQ3NDQ1QgJJRA%3D%3D&skid=e31a73fb-f40b-474c-a79d-19c1d1c875a6',
+  mapsEmbedUrl:
+    'https://www.google.com/maps?q=CV.%20Mitra%20Mulia%20Teknik%2C%20Pd.%20Benowo%20Indah%20Blok%20WW%20No.11%2C%20Babat%20Jerawat%2C%20Kec.%20Pakal%2C%20Surabaya%2C%20Jawa%20Timur%2060197&output=embed',
+}
+
 export const homeSlides: HomeSlide[] = [
   {
     image: '/slide1.png',
