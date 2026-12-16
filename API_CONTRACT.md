@@ -3,7 +3,7 @@
 Dokumen ini berisi kesepakatan komunikasi API antara Frontend, AI, dan Data Science dalam pengembangan Katalog Digital Mitra Mulia Teknik.
 
 **Status:** Draft  
-**Versi:** 1.2
+**Versi:** 1.3
 **Catatan:** Endpoint mengikuti roadmap di `README.md` dan schema di `src/db/schema.ts`. Endpoint yang belum diimplementasi bersifat **proposed** dan masih dapat disesuaikan lewat kesepakatan tim.
 
 ---
@@ -13,6 +13,7 @@ Dokumen ini berisi kesepakatan komunikasi API antara Frontend, AI, dan Data Scie
 - Katalog publik dan endpoint feedback dijalankan di dalam TanStack Start.
 - Endpoint AI dan webhook WhatsApp dijalankan di layanan FastAPI (`AI_BASE_URL`).
 - Dashboard Streamlit memanggil endpoint yang sama untuk membuat link feedback dan melihat analitik.
+- Endpoint Magic Link Review (bagian 5) berjalan di TanStack Start; endpoint admin dipanggil dashboard dan endpoint publik dipakai halaman review.
 - Komunikasi menggunakan REST dengan format JSON dan penamaan field `snake_case`.
 
 ### 1.1 Base URL
@@ -22,6 +23,10 @@ http://localhost:<PORT>/api/v1
 ```
 
 `PORT` untuk TanStack Start dan FastAPI ditentukan bersama saat integrasi.
+
+Khusus **Magic Link Review** (bagian 5), path lengkap ditulis persis
+`/api/admin/review-links` dan `/api/public/review-links/{token}` sehingga
+keduanya **tidak** digabung dengan prefix `/api/v1` di atas.
 
 ### 1.2 Format Data
 
@@ -34,6 +39,12 @@ http://localhost:<PORT>/api/v1
 
 - Menambah endpoint manajemen produk (admin): `POST /products` dan `GET /admin/products`, ditambah unggah foto `POST /uploads/product-image` (proposed); lihat bagian 3.3–3.5.
 - Frontend dashboard admin (`/admin/dashboard`, tab "Kelola produk") dan halaman etalase `/products` saat ini berjalan dengan mock `localStorage`. Kontrak di bagian 3.3–3.5 adalah acuan backend, bukan implementasi yang sudah hidup.
+
+### 1.4 Perubahan v1.3
+
+- Menambah empat endpoint Magic Link Review: `POST /api/admin/review-links`, `GET /api/admin/review-links`, `GET /api/public/review-links/{token}`, dan `POST /api/public/review-links/{token}/submit`; lihat bagian 5.
+- Frontend dashboard admin (`/admin/dashboard`, tab "Kelola produk") menambah tombol/modal **Generate Magic Link** dan kartu riwayat status `Active` / `Used` / `Expired` dengan mock `localStorage` di `src/features/review-links/`.
+- Halaman publik `/review/{token}` belum dibuat; endpoint publik pada bagian 5.3–5.4 masih bersifat **proposed** untuk backend nanti.
 
 ---
 
@@ -161,7 +172,7 @@ Menambah produk baru ke katalog. Dipanggil form **Kelola produk** pada dashboard
 Catatan backend:
 
 - `id` diisi otomatis dari sequence `products.id`. Seed awal memakai nomor urut UMKM **1–80** (lihat `docs/SCHEMA_CONTRACT.md`), jadi produk baru diharapkan mulai dari **81** dan tidak boleh menimpa nomor tersebut.
-- Setelah produk dibuat, diubah, atau dihapus, backend **wajib** memanggil `POST /ai/reindex` (bagian 5.3) agar pencarian dan rekomendasi ikut diperbarui.
+- Setelah produk dibuat, diubah, atau dihapus, backend **wajib** memanggil `POST /ai/reindex` (bagian 6.3) agar pencarian dan rekomendasi ikut diperbarui.
 - Produk `draft` tidak boleh muncul di `GET /products` maupun `GET /products/:id`.
 
 **Error**
@@ -281,7 +292,259 @@ Mengembalikan `409` jika `order_ref` sudah memiliki feedback.
 
 ---
 
-## 5. AI Service
+## 5. Magic Link Review
+
+Endpoint untuk membuat dan memakai **link ulasan sekali pakai**. Token bersifat rahasia, tidak dapat ditebak, dan hanya boleh berhasil dipakai satu kali.
+
+**Status implementasi:** dashboard admin sudah memakai mock `localStorage` untuk dua endpoint admin (5.1–5.2). Halaman publik `/review/{token}` belum dibuat, sehingga endpoint 5.3–5.4 masih **proposed** dan menjadi acuan backend.
+
+### 5.0 Ringkasan endpoint dan aturan
+
+| Method | Endpoint                                  | Autentikasi      | Fungsi                                         |
+| ------ | ----------------------------------------- | ---------------- | ---------------------------------------------- |
+| POST   | `/api/admin/review-links`                 | `X-Admin-Secret` | Membuat token dan magic URL                    |
+| GET    | `/api/admin/review-links`                 | `X-Admin-Secret` | Riwayat link beserta status                    |
+| GET    | `/api/public/review-links/{token}`        | tanpa auth       | Memvalidasi token dan mengambil data produk    |
+| POST   | `/api/public/review-links/{token}/submit` | tanpa auth       | Mengirim rating/ulasan dan menghanguskan token |
+
+**Aturan status**
+
+| Status    | Kondisi                                                           |
+| --------- | ----------------------------------------------------------------- |
+| `active`  | Token belum dipakai dan `expires_at` masih setelah waktu sekarang |
+| `used`    | `used_at` terisi; status ini didahulukan meski belum kedaluwarsa  |
+| `expired` | Token belum dipakai tetapi `expires_at` sudah lewat               |
+
+**Aturan umum**
+
+- `magic_url` selalu berformat `https://<host>/review/{token}`.
+- Token dibuat acak, bersifat URL-safe, dan tidak boleh berurutan.
+- `expires_in_days` berlaku 1–90 hari, default **7 hari** jika tidak dikirim.
+- `customer_name` bersifat opsional saat generate, maksimal 80 karakter.
+- Semua timestamp memakai format ISO 8601 UTC, mis. `2026-12-22T09:00:00.000Z`.
+- Endpoint admin wajib memakai header `X-Admin-Secret: <FEEDBACK_ADMIN_SECRET>`.
+
+### 5.1 POST `/api/admin/review-links`
+
+Membuat link ulasan baru untuk satu produk.
+
+**Request body**
+
+```json
+{
+  "product_id": 1,
+  "customer_name": "Ibu Sari",
+  "expires_in_days": 7
+}
+```
+
+| Field             | Wajib | Aturan                                        |
+| ----------------- | ----- | --------------------------------------------- |
+| `product_id`      | ya    | Bilangan bulat, harus ada di tabel `products` |
+| `customer_name`   | tidak | Teks maksimal 80 karakter, `null` jika kosong |
+| `expires_in_days` | tidak | Bilangan bulat 1–90, default `7`              |
+
+**Response `201`**
+
+```json
+{
+  "success": true,
+  "message": "Review link created successfully",
+  "data": {
+    "id": 4,
+    "token": "a91f3c82d7e04b6f915c2d8a07be3f11",
+    "magic_url": "https://katalog.example.com/review/a91f3c82d7e04b6f915c2d8a07be3f11",
+    "product_id": 1,
+    "product_name": "AUTO DRAIN VALVE FILTER SELENOID LISTRIK",
+    "customer_name": "Ibu Sari",
+    "status": "active",
+    "expires_at": "2026-12-22T09:00:00.000Z",
+    "used_at": null,
+    "created_at": "2026-12-15T09:00:00.000Z"
+  }
+}
+```
+
+**Error**
+
+| Status | Kondisi                                                             |
+| ------ | ------------------------------------------------------------------- |
+| `400`  | Body bukan JSON atau tipe field tidak sesuai                        |
+| `401`  | Header `X-Admin-Secret` salah atau tidak ada                        |
+| `404`  | `product_id` tidak ditemukan                                        |
+| `422`  | `expires_in_days` di luar 1–90 atau `customer_name` terlalu panjang |
+| `500`  | Token gagal dibuat atau gagal disimpan                              |
+
+### 5.2 GET `/api/admin/review-links`
+
+Mengambil riwayat link untuk tabel **Magic Link Review** di dashboard. Query opsional: `status` (`active` | `used` | `expired`) dan `product_id`. Hasil diurutkan link terbaru lebih dulu.
+
+**Response `200`**
+
+```json
+{
+  "success": true,
+  "message": "Review links retrieved successfully",
+  "data": [
+    {
+      "id": 4,
+      "token": "a91f3c82d7e04b6f915c2d8a07be3f11",
+      "magic_url": "https://katalog.example.com/review/a91f3c82d7e04b6f915c2d8a07be3f11",
+      "product_id": 1,
+      "product_name": "AUTO DRAIN VALVE FILTER SELENOID LISTRIK",
+      "customer_name": "Ibu Sari",
+      "status": "active",
+      "expires_at": "2026-12-22T09:00:00.000Z",
+      "used_at": null,
+      "created_at": "2026-12-15T09:00:00.000Z"
+    },
+    {
+      "id": 3,
+      "token": "91b5f0c3e2aa4d17b8e60c91f4a2d550",
+      "magic_url": "https://katalog.example.com/review/91b5f0c3e2aa4d17b8e60c91f4a2d550",
+      "product_id": 3,
+      "product_name": "AUTO DRAIN VALVE FILTER TANGKI",
+      "customer_name": null,
+      "status": "expired",
+      "expires_at": "2026-12-08T09:00:00.000Z",
+      "used_at": null,
+      "created_at": "2026-12-01T09:00:00.000Z"
+    }
+  ]
+}
+```
+
+**Error**
+
+| Status | Kondisi                                      |
+| ------ | -------------------------------------------- |
+| `400`  | Query `status` atau `product_id` tidak valid |
+| `401`  | Header `X-Admin-Secret` salah/tidak ada      |
+
+### 5.3 GET `/api/public/review-links/{token}`
+
+Memvalidasi token saat halaman review dibuka. Endpoint ini tidak memerlukan autentikasi karena kepemilikan token menjadi izin aksesnya.
+
+**Response `200` — token aktif**
+
+```json
+{
+  "success": true,
+  "message": "Review link validated successfully",
+  "data": {
+    "status": "active",
+    "expires_at": "2026-12-22T09:00:00.000Z",
+    "customer_name": "Ibu Sari",
+    "product": {
+      "id": 1,
+      "name": "AUTO DRAIN VALVE FILTER SELENOID LISTRIK",
+      "description": "Katup pembuangan kondensat otomatis untuk sistem kompresor udara.",
+      "category": "Pengadaan Spareparts",
+      "price": 1030000,
+      "image_url": null
+    }
+  }
+}
+```
+
+`customer_name` dipakai sebagai prefill form customer. Bila `null`, field nama customer dikosongkan dan wajib diisi customer.
+
+**Error — token tidak ditemukan (`404`)**
+
+```json
+{
+  "success": false,
+  "message": "Review link not found",
+  "errors": {
+    "code": "REVIEW_LINK_NOT_FOUND"
+  }
+}
+```
+
+Token salah format, tidak ada, atau sudah dihapus menghasilkan `404` yang sama.
+
+**Error — token kedaluwarsa (`410`)**
+
+```json
+{
+  "success": false,
+  "message": "Review link expired",
+  "errors": {
+    "code": "REVIEW_LINK_EXPIRED"
+  }
+}
+```
+
+**Error — token sudah terpakai (`410`)**
+
+```json
+{
+  "success": false,
+  "message": "Review link already used",
+  "errors": {
+    "code": "REVIEW_LINK_USED"
+  }
+}
+```
+
+### 5.4 POST `/api/public/review-links/{token}/submit`
+
+Mengirim rating dan ulasan. Server **wajib** memvalidasi ulang token, menyimpan review, lalu menetapkan `used_at` secara atomik sehingga token tidak dapat dipakai kedua kali.
+
+**Request body**
+
+```json
+{
+  "customer_name": "Ibu Sari",
+  "rating": 5,
+  "comment": "Pelayanan cepat dan produk berfungsi dengan baik."
+}
+```
+
+| Field           | Wajib | Aturan                                                                                                          |
+| --------------- | ----- | --------------------------------------------------------------------------------------------------------------- |
+| `customer_name` | tidak | Teks maksimal 80 karakter; bila kosong, server memakai `customer_name` dari token; bila keduanya kosong → `422` |
+| `rating`        | ya    | Bilangan bulat, minimal 1, maksimal 5                                                                           |
+| `comment`       | ya    | Teks setelah trim, minimal 3, maksimal 1000 karakter                                                            |
+
+**Response `201`**
+
+```json
+{
+  "success": true,
+  "message": "Review submitted successfully",
+  "data": {
+    "id": 12,
+    "product_id": 1,
+    "customer_name": "Ibu Sari",
+    "rating": 5,
+    "comment": "Pelayanan cepat dan produk berfungsi dengan baik.",
+    "created_at": "2026-12-15T10:15:00.000Z",
+    "link": {
+      "status": "used",
+      "used_at": "2026-12-15T10:15:00.000Z"
+    }
+  }
+}
+```
+
+Setelah `201`, permintaan GET maupun submit berikutnya untuk token yang sama menghasilkan `410` dengan `REVIEW_LINK_USED`.
+
+**Error**
+
+| Status | Kondisi                                                                                |
+| ------ | -------------------------------------------------------------------------------------- |
+| `400`  | Body bukan JSON atau tipe field tidak sesuai                                           |
+| `404`  | Token tidak ditemukan (`REVIEW_LINK_NOT_FOUND`)                                        |
+| `410`  | Token kedaluwarsa (`REVIEW_LINK_EXPIRED`) atau sudah terpakai (`REVIEW_LINK_USED`)     |
+| `422`  | Rating di luar 1–5, komentar kosong/terlalu panjang, atau nama customer tidak tersedia |
+| `500`  | Review gagal disimpan                                                                  |
+
+Untuk submit bersamaan pada token yang sama, hanya satu request yang mendapat `201`; request lainnya mendapat `410` `REVIEW_LINK_USED`.
+
+---
+
+## 6. AI Service
 
 Dijalankan di FastAPI. Validasi request mengikuti Pydantic.
 
@@ -292,20 +555,20 @@ Dijalankan di FastAPI. Validasi request mengikuti Pydantic.
 | POST   | `/ai/reindex`                     | Sinkron data produk ke OpenSearch |
 | GET    | `/ai/search/semantic`             | Pencarian produk bahasa alami     |
 
-### 5.1 POST `/ai/sentiment`
+### 6.1 POST `/ai/sentiment`
 
 Request: `{ "message": "Pelayanan sangat baik" }`
 Response `data`: `{ "label": "positive", "score": 0.98 }`.
 
-### 5.2 GET `/ai/recommendations/:product_id`
+### 6.2 GET `/ai/recommendations/:product_id`
 
 Berdasarkan event `click` (popularitas dan co-click). Produk saat ini dikecualikan. Response `data`: array produk sesuai format katalog.
 
-### 5.3 POST `/ai/reindex`
+### 6.3 POST `/ai/reindex`
 
 Response `data`: `{ "indexed_count": 42 }`. Dipanggil dashboard setelah produk ditambah, diubah, atau dihapus.
 
-### 5.4 GET `/ai/search/semantic`
+### 6.4 GET `/ai/search/semantic`
 
 Query: `q` (wajib), `limit` (opsional, default 10). Response `data`:
 
@@ -323,7 +586,7 @@ Query: `q` (wajib), `limit` (opsional, default 10). Response `data`:
 
 ---
 
-## 6. Webhook WhatsApp
+## 7. Webhook WhatsApp
 
 Dijalankan di FastAPI.
 
@@ -336,7 +599,7 @@ Verifikasi memakai `hub.verify_token` (`WHATSAPP_VERIFY_TOKEN`) dan mengembalika
 
 ---
 
-## 7. Perubahan dari Draft v1.0
+## 8. Perubahan dari Draft v1.0
 
 | Endpoint lama                                    | Keputusan                                     |
 | ------------------------------------------------ | --------------------------------------------- |
@@ -346,11 +609,11 @@ Verifikasi memakai `hub.verify_token` (`WHATSAPP_VERIFY_TOKEN`) dan mengembalika
 | `POST /search/semantic`                          | Diganti `GET /ai/search/semantic`             |
 | `GET /products/:id/recommendations`              | Diganti `GET /ai/recommendations/:product_id` |
 | `GET /products/:id/sentiment`, `/review-summary` | Dihapus; analitik tampil di dashboard         |
-| `POST /chat`                                     | Diganti webhook WhatsApp di bagian 6          |
+| `POST /chat`                                     | Diganti webhook WhatsApp di bagian 7          |
 
 ---
 
-## 8. HTTP Status Codes
+## 9. HTTP Status Codes
 
 | Status Code | Keterangan                                      |
 | ----------- | ----------------------------------------------- |
@@ -367,7 +630,7 @@ Verifikasi memakai `hub.verify_token` (`WHATSAPP_VERIFY_TOKEN`) dan mengembalika
 
 ---
 
-## 9. Ketentuan Integrasi
+## 10. Ketentuan Integrasi
 
 1. Frontend memanggil endpoint katalog dan feedback yang disediakan TanStack Start.
 2. Endpoint AI dan WhatsApp dipanggil melalui `AI_BASE_URL`.
@@ -376,10 +639,12 @@ Verifikasi memakai `hub.verify_token` (`WHATSAPP_VERIFY_TOKEN`) dan mengembalika
 5. Semua perubahan endpoint atau struktur response harus dikomunikasikan kepada anggota terkait.
 6. Endpoint yang belum tersedia dapat menggunakan mock data selama pengembangan frontend. Untuk produk, mock ada di `src/features/products/lib/store.ts` (`localStorage`) dan harus diganti dengan `POST /products` (bagian 3.3) begitu endpoint siap.
 7. Endpoint manajemen produk (bagian 3.3–3.5) wajib memeriksa `X-Admin-Secret`. Foto produk disimpan di Supabase Storage dan hanya `image_url` yang masuk ke tabel `products`.
-8. Setiap tambah, ubah, atau hapus produk memicu `POST /ai/reindex` (bagian 5.3) supaya katalog, pencarian, dan rekomendasi tetap sinkron.
+8. Setiap tambah, ubah, atau hapus produk memicu `POST /ai/reindex` (bagian 6.3) supaya katalog, pencarian, dan rekomendasi tetap sinkron.
+9. Endpoint Magic Link Review (bagian 5) mengikuti aturan `X-Admin-Secret`, status single-use, dan penggunaan `errors.code` pada 404/410.
+10. Mock Magic Link Review ada di `src/features/review-links/` (`localStorage`) dan baru memakai dua endpoint admin (5.1–5.2). Endpoint publik (5.3–5.4) menunggu halaman `/review/{token}` dan backend.
 
 ---
 
-## 10. Catatan Pengembangan
+## 11. Catatan Pengembangan
 
 Dokumen ini adalah draft yang diselaraskan dengan schema dan roadmap saat ini. Endpoint yang masih proposed akan ditandai `[x]` di README setelah diimplementasi dan diuji bersama.
