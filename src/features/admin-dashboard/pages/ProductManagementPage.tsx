@@ -1,6 +1,10 @@
 import { useMemo, useState } from 'react'
 
+import { Link2 } from 'lucide-react'
+
 import { Badge, Card, Select } from '../components/ui'
+import ReviewLinkModal from '../components/ReviewLinkModal'
+import ReviewLinksCard from '../components/ReviewLinksCard'
 import { rupiah, shortDate } from '../../products/lib/format'
 import { fileToDataUrl } from '../../products/lib/image'
 import {
@@ -9,6 +13,7 @@ import {
   useProducts,
 } from '../../products/lib/store'
 import type {
+  Product,
   ProductInput,
   ProductInputErrors,
   ProductStatus,
@@ -72,6 +77,7 @@ export default function ProductManagementPage() {
 
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
+  const [magicLinkProduct, setMagicLinkProduct] = useState<Product | null>(null)
 
   const categories = useMemo(
     () => [...new Set(products.map((p) => p.category))].sort(),
@@ -227,7 +233,7 @@ export default function ProductManagementPage() {
         <b>Data demo (front-end only).</b> Produk disimpan di localStorage
         browser ini, bukan di server, sehingga hanya terlihat di perangkat ini.
         Endpoint backend sudah didefinisikan di <code>API_CONTRACT.md</code>{' '}
-        v1.2 (POST /api/v1/products).
+        v1.3 (POST /api/v1/products).
       </div>
 
       {notice && (
@@ -545,7 +551,7 @@ export default function ProductManagementPage() {
         }
       >
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] border-collapse text-sm">
+          <table className="w-full min-w-[720px] border-collapse text-sm">
             <thead>
               <tr className="border-b border-line text-left text-[13px] text-ink-2">
                 <th className="py-2 pr-3 font-semibold">Foto</th>
@@ -553,7 +559,8 @@ export default function ProductManagementPage() {
                 <th className="py-2 pr-3 font-semibold">Kategori</th>
                 <th className="py-2 pr-3 text-right font-semibold">Harga</th>
                 <th className="py-2 pr-3 font-semibold">Status</th>
-                <th className="py-2 font-semibold">Dibuat</th>
+                <th className="py-2 pr-3 font-semibold">Dibuat</th>
+                <th className="py-2 font-semibold">Magic link</th>
               </tr>
             </thead>
             <tbody>
@@ -597,11 +604,22 @@ export default function ProductManagementPage() {
                   <td className="py-2.5 text-ink-2">
                     {shortDate(product.created_at)}
                   </td>
+                  <td className="py-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setMagicLinkProduct(product)}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-2.5 py-1.5 text-xs font-semibold text-brand transition hover:bg-brand-soft"
+                      title={`Buat magic link review untuk ${product.name}`}
+                    >
+                      <Link2 size={13} aria-hidden="true" />
+                      Magic Link
+                    </button>
+                  </td>
                 </tr>
               ))}
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-ink-2">
+                  <td colSpan={7} className="py-8 text-center text-ink-2">
                     Tidak ada produk untuk filter ini.
                   </td>
                 </tr>
@@ -610,6 +628,15 @@ export default function ProductManagementPage() {
           </table>
         </div>
       </Card>
+
+      <ReviewLinksCard />
+
+      {magicLinkProduct && (
+        <ReviewLinkModal
+          product={magicLinkProduct}
+          onClose={() => setMagicLinkProduct(null)}
+        />
+      )}
     </div>
   )
 }
