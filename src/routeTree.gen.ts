@@ -17,6 +17,7 @@ import { Route as ReviewTokenRouteImport } from './routes/review.$token'
 import { Route as ApiV1ProductsRouteImport } from './routes/api/v1/products'
 import { Route as ApiV1ProductsIdRouteImport } from './routes/api/v1/products.$id'
 import { Route as ApiV1UploadsProductImageRouteImport } from './routes/api/v1/uploads.product-image'
+import { Route as ApiV1ProductsIdFeedbacksRouteImport } from './routes/api/v1/products.$id.feedbacks'
 import { Route as ApiV1ProductsIdRecommendationsRouteImport } from './routes/api/v1/products.$id.recommendations'
 
 const IndexRoute = IndexRouteImport.update({
@@ -60,6 +61,12 @@ const ApiV1UploadsProductImageRoute =
     path: '/api/v1/uploads/product-image',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiV1ProductsIdFeedbacksRoute =
+  ApiV1ProductsIdFeedbacksRouteImport.update({
+    id: '/feedbacks',
+    path: '/feedbacks',
+    getParentRoute: () => ApiV1ProductsIdRoute,
+  } as any)
 const ApiV1ProductsIdRecommendationsRoute =
   ApiV1ProductsIdRecommendationsRouteImport.update({
     id: '/recommendations',
@@ -76,6 +83,7 @@ export interface FileRoutesByFullPath {
   '/api/v1/products': typeof ApiV1ProductsRouteWithChildren
   '/api/v1/products/$id': typeof ApiV1ProductsIdRouteWithChildren
   '/api/v1/uploads/product-image': typeof ApiV1UploadsProductImageRoute
+  '/api/v1/products/$id/feedbacks': typeof ApiV1ProductsIdFeedbacksRoute
   '/api/v1/products/$id/recommendations': typeof ApiV1ProductsIdRecommendationsRoute
 }
 export interface FileRoutesByTo {
@@ -87,6 +95,7 @@ export interface FileRoutesByTo {
   '/api/v1/products': typeof ApiV1ProductsRouteWithChildren
   '/api/v1/products/$id': typeof ApiV1ProductsIdRouteWithChildren
   '/api/v1/uploads/product-image': typeof ApiV1UploadsProductImageRoute
+  '/api/v1/products/$id/feedbacks': typeof ApiV1ProductsIdFeedbacksRoute
   '/api/v1/products/$id/recommendations': typeof ApiV1ProductsIdRecommendationsRoute
 }
 export interface FileRoutesById {
@@ -99,6 +108,7 @@ export interface FileRoutesById {
   '/api/v1/products': typeof ApiV1ProductsRouteWithChildren
   '/api/v1/products/$id': typeof ApiV1ProductsIdRouteWithChildren
   '/api/v1/uploads/product-image': typeof ApiV1UploadsProductImageRoute
+  '/api/v1/products/$id/feedbacks': typeof ApiV1ProductsIdFeedbacksRoute
   '/api/v1/products/$id/recommendations': typeof ApiV1ProductsIdRecommendationsRoute
 }
 export interface FileRouteTypes {
@@ -112,6 +122,7 @@ export interface FileRouteTypes {
     | '/api/v1/products'
     | '/api/v1/products/$id'
     | '/api/v1/uploads/product-image'
+    | '/api/v1/products/$id/feedbacks'
     | '/api/v1/products/$id/recommendations'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -123,6 +134,7 @@ export interface FileRouteTypes {
     | '/api/v1/products'
     | '/api/v1/products/$id'
     | '/api/v1/uploads/product-image'
+    | '/api/v1/products/$id/feedbacks'
     | '/api/v1/products/$id/recommendations'
   id:
     | '__root__'
@@ -134,6 +146,7 @@ export interface FileRouteTypes {
     | '/api/v1/products'
     | '/api/v1/products/$id'
     | '/api/v1/uploads/product-image'
+    | '/api/v1/products/$id/feedbacks'
     | '/api/v1/products/$id/recommendations'
   fileRoutesById: FileRoutesById
 }
@@ -205,6 +218,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiV1UploadsProductImageRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/v1/products/$id/feedbacks': {
+      id: '/api/v1/products/$id/feedbacks'
+      path: '/feedbacks'
+      fullPath: '/api/v1/products/$id/feedbacks'
+      preLoaderRoute: typeof ApiV1ProductsIdFeedbacksRouteImport
+      parentRoute: typeof ApiV1ProductsIdRoute
+    }
     '/api/v1/products/$id/recommendations': {
       id: '/api/v1/products/$id/recommendations'
       path: '/recommendations'
@@ -216,10 +236,12 @@ declare module '@tanstack/react-router' {
 }
 
 interface ApiV1ProductsIdRouteChildren {
+  ApiV1ProductsIdFeedbacksRoute: typeof ApiV1ProductsIdFeedbacksRoute
   ApiV1ProductsIdRecommendationsRoute: typeof ApiV1ProductsIdRecommendationsRoute
 }
 
 const ApiV1ProductsIdRouteChildren: ApiV1ProductsIdRouteChildren = {
+  ApiV1ProductsIdFeedbacksRoute: ApiV1ProductsIdFeedbacksRoute,
   ApiV1ProductsIdRecommendationsRoute: ApiV1ProductsIdRecommendationsRoute,
 }
 

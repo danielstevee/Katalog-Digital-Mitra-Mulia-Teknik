@@ -25,6 +25,17 @@ export interface RecommendedProduct extends Product {
   reason: string
 }
 
+export type ProductFeedbackCategory = 'service' | 'purchase' | 'rental'
+
+export interface ProductFeedback {
+  id: number
+  customer_name: string
+  category: ProductFeedbackCategory
+  rating: number
+  message: string
+  created_at: string
+}
+
 export interface ApiEnvelope<T> {
   success: boolean
   message: string

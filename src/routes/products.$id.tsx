@@ -3,11 +3,13 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import ProductDetailPage from '@/features/product-detail/ProductDetailPage'
 import {
   fetchProduct,
+  fetchProductFeedbacks,
   fetchProductRecommendations,
   ProductApiError,
 } from '@/features/products/lib/api'
 import type {
   Product,
+  ProductFeedback,
   RecommendedProduct,
 } from '@/features/products/lib/types'
 
@@ -25,9 +27,27 @@ export const Route = createFileRoute('/products/$id')({
 })
 
 type DetailState =
-  | { status: 'loading'; product: null; recommendations: []; error: null }
-  | { status: 'ready'; product: Product; recommendations: RecommendedProduct[]; error: null }
-  | { status: 'error'; product: null; recommendations: []; error: Error }
+  | {
+      status: 'loading'
+      product: null
+      recommendations: []
+      feedbacks: []
+      error: null
+    }
+  | {
+      status: 'ready'
+      product: Product
+      recommendations: RecommendedProduct[]
+      feedbacks: ProductFeedback[]
+      error: null
+    }
+  | {
+      status: 'error'
+      product: null
+      recommendations: []
+      feedbacks: []
+      error: Error
+    }
 
 function ProductDetailRoute() {
   const { id } = Route.useParams()
@@ -35,6 +55,7 @@ function ProductDetailRoute() {
     status: 'loading',
     product: null,
     recommendations: [],
+    feedbacks: [],
     error: null,
   })
 
@@ -47,6 +68,7 @@ function ProductDetailRoute() {
         status: 'error',
         product: null,
         recommendations: [],
+        feedbacks: [],
         error: new Error('ID produk tidak valid.'),
       })
       return () => {
@@ -54,27 +76,61 @@ function ProductDetailRoute() {
       }
     }
 
-    setState({ status: 'loading', product: null, recommendations: [], error: null })
+    setState({
+      status: 'loading',
+      product: null,
+      recommendations: [],
+      feedbacks: [],
+      error: null,
+    })
     async function loadProduct() {
       try {
         const product = await fetchProduct(productId)
-        let recommendations: RecommendedProduct[] = []
 
-        // Recommendations are supplementary; a recommendation failure should
-        // not hide a product detail page that loaded successfully.
-        try {
-          recommendations = await fetchProductRecommendations(productId)
-        } catch (recommendationError) {
-          console.warn('[product-detail] Gagal memuat rekomendasi:', recommendationError)
+        // Recommendations and feedbacks are supplementary; a failure in either
+        // should not hide a product detail page that loaded successfully.
+        const [recommendationsResult, feedbacksResult] =
+          await Promise.allSettled([
+            fetchProductRecommendations(productId),
+            fetchProductFeedbacks(productId),
+          ])
+
+        const recommendations =
+          recommendationsResult.status === 'fulfilled'
+            ? recommendationsResult.value
+            : []
+        if (recommendationsResult.status === 'rejected') {
+          console.warn(
+            '[product-detail] Gagal memuat rekomendasi:',
+            recommendationsResult.reason,
+          )
         }
 
-        if (active) setState({ status: 'ready', product, recommendations, error: null })
+        const feedbacks =
+          feedbacksResult.status === 'fulfilled' ? feedbacksResult.value : []
+        if (feedbacksResult.status === 'rejected') {
+          console.warn(
+            '[product-detail] Gagal memuat ulasan:',
+            feedbacksResult.reason,
+          )
+        }
+
+        if (active) {
+          setState({
+            status: 'ready',
+            product,
+            recommendations,
+            feedbacks,
+            error: null,
+          })
+        }
       } catch (error) {
         if (!active) return
         setState({
           status: 'error',
           product: null,
           recommendations: [],
+          feedbacks: [],
           error: error instanceof Error ? error : new Error('Gagal memuat detail produk.'),
         })
       }
@@ -128,5 +184,11 @@ function ProductDetailRoute() {
     )
   }
 
-  return <ProductDetailPage product={state.product} recommendations={state.recommendations} />
+  return (
+    <ProductDetailPage
+      product={state.product}
+      recommendations={state.recommendations}
+      feedbacks={state.feedbacks}
+    />
+  )
 }

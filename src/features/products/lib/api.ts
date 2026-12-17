@@ -1,6 +1,7 @@
 import type {
   ApiEnvelope,
   Product,
+  ProductFeedback,
   ProductInput,
   RecommendedProduct,
 } from './types'
@@ -69,6 +70,10 @@ export function fetchProductRecommendations(
   return request<RecommendedProduct[]>(
     `/api/v1/products/${id}/recommendations`,
   )
+}
+
+export function fetchProductFeedbacks(id: number): Promise<ProductFeedback[]> {
+  return request<ProductFeedback[]>(`/api/v1/products/${id}/feedbacks`)
 }
 
 export function createProduct(

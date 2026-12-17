@@ -116,8 +116,8 @@ _Developed as part of the Capstone Asah 2026 Program._
 - [ ] Pastikan katalog hanya menampilkan produk dengan `status = 'published'`.
 - [ ] Catat event `click` saat kartu produk dibuka dan event `rent` / `buy` saat tombol Sewa / Beli ditekan (event `rent` / `buy` = niat/lead, bukan transaksi selesai).
 - [ ] Tombol Pesan / Sewa / Beli mengarah ke WhatsApp dengan pesan berisi konteks produk.
-- [ ] Form feedback hanya melalui link token setelah transaksi selesai; kategori dan nama barang terisi otomatis dari order.
-- [ ] Verifikasi `pnpm build`, `pnpm lint`, dan `pnpm check` lolos.
+- [x] Form feedback hanya melalui link token setelah transaksi selesai; kategori dan nama barang terisi otomatis dari order.
+- [x] Verifikasi `pnpm build`, `pnpm lint`, dan `pnpm check` lolos.
 
 ### Step 2 — Dashboard Admin & CRUD Produk (Data Science) `[ ]`
 

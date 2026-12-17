@@ -3,11 +3,13 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { ArrowLeft, Tag } from 'lucide-react'
 import type {
   Product,
+  ProductFeedback,
   RecommendedProduct,
 } from '@/features/products/lib/types'
 import ProductActions from './components/ProductActions'
 import ProductBenefits from './components/ProductBenefits'
 import ProductContactCTA from './components/ProductContactCTA'
+import ProductFeedbacksSection from './components/ProductFeedbacksSection'
 import ProductImage from './components/ProductImage'
 import ProductInquiryDialog from './components/ProductInquiryDialog'
 import type { InquiryIntent } from './components/ProductInquiryDialog'
@@ -17,13 +19,19 @@ import { formatRupiah, toProductTitle } from './lib/format'
 interface ProductDetailPageProps {
   product: Product
   recommendations: RecommendedProduct[]
+  feedbacks: ProductFeedback[]
 }
 
-export default function ProductDetailPage({ product, recommendations }: ProductDetailPageProps) {
+export default function ProductDetailPage({
+  product,
+  recommendations,
+  feedbacks,
+}: ProductDetailPageProps) {
   const navigate = useNavigate()
   const [inquiryIntent, setInquiryIntent] = useState<InquiryIntent | null>(null)
   const productName = toProductTitle(product.name)
   const safeRecommendations = Array.isArray(recommendations) ? recommendations : []
+  const safeFeedbacks = Array.isArray(feedbacks) ? feedbacks : []
 
   function handleRelatedProductSelect(item: RecommendedProduct) {
     void navigate({ to: '/products/$id', params: { id: String(item.id) } })
@@ -72,6 +80,7 @@ export default function ProductDetailPage({ product, recommendations }: ProductD
         </section>
 
         <ProductContactCTA productName={productName} onContact={() => setInquiryIntent('contact')} />
+        <ProductFeedbacksSection feedbacks={safeFeedbacks} />
         <RelatedProductsSection products={safeRecommendations} onSelect={handleRelatedProductSelect} />
         <ProductBenefits />
       </div>
