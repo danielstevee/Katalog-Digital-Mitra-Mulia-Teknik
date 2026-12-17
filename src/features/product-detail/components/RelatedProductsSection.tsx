@@ -6,14 +6,12 @@ import type {
 } from '@/features/admin-dashboard/lib/types'
 
 interface RelatedProductsSectionProps {
-  productId: number
-  data: RecommendationsData
-  onSelect: (item: CatalogItem | null) => void
+  products: RecommendedProduct[]
+  onSelect: (item: RecommendedProduct) => void
 }
 
 export default function RelatedProductsSection({
-  productId,
-  data,
+  products,
   onSelect,
 }: RelatedProductsSectionProps) {
   return (
@@ -38,10 +36,11 @@ export default function RelatedProductsSection({
       </div>
 
       <RelatedProducts
-        productId={productId}
-        data={data}
+        products={products}
         limit={6}
-        onSelect={onSelect}
+        onSelect={(item) => {
+          if (item) onSelect(item)
+        }}
         variant="catalog"
       />
     </section>

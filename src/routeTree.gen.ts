@@ -13,6 +13,10 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as FeedbackRouteImport } from './routes/feedback'
 import { Route as AdminDashboardRouteImport } from './routes/admin/dashboard'
 import { Route as ProductsIdRouteImport } from './routes/products.$id'
+import { Route as ApiV1ProductsRouteImport } from './routes/api/v1/products'
+import { Route as ApiV1ProductsIdRouteImport } from './routes/api/v1/products.$id'
+import { Route as ApiV1UploadsProductImageRouteImport } from './routes/api/v1/uploads.product-image'
+import { Route as ApiV1ProductsIdRecommendationsRouteImport } from './routes/api/v1/products.$id.recommendations'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,18 +38,48 @@ const ProductsIdRoute = ProductsIdRouteImport.update({
   path: '/products/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiV1ProductsRoute = ApiV1ProductsRouteImport.update({
+  id: '/api/v1/products',
+  path: '/api/v1/products',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1ProductsIdRoute = ApiV1ProductsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiV1ProductsRoute,
+} as any)
+const ApiV1UploadsProductImageRoute =
+  ApiV1UploadsProductImageRouteImport.update({
+    id: '/api/v1/uploads/product-image',
+    path: '/api/v1/uploads/product-image',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiV1ProductsIdRecommendationsRoute =
+  ApiV1ProductsIdRecommendationsRouteImport.update({
+    id: '/recommendations',
+    path: '/recommendations',
+    getParentRoute: () => ApiV1ProductsIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/feedback': typeof FeedbackRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/products/$id': typeof ProductsIdRoute
+  '/api/v1/products': typeof ApiV1ProductsRouteWithChildren
+  '/api/v1/products/$id': typeof ApiV1ProductsIdRouteWithChildren
+  '/api/v1/uploads/product-image': typeof ApiV1UploadsProductImageRoute
+  '/api/v1/products/$id/recommendations': typeof ApiV1ProductsIdRecommendationsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/feedback': typeof FeedbackRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/products/$id': typeof ProductsIdRoute
+  '/api/v1/products': typeof ApiV1ProductsRouteWithChildren
+  '/api/v1/products/$id': typeof ApiV1ProductsIdRouteWithChildren
+  '/api/v1/uploads/product-image': typeof ApiV1UploadsProductImageRoute
+  '/api/v1/products/$id/recommendations': typeof ApiV1ProductsIdRecommendationsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -53,13 +87,42 @@ export interface FileRoutesById {
   '/feedback': typeof FeedbackRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/products/$id': typeof ProductsIdRoute
+  '/api/v1/products': typeof ApiV1ProductsRouteWithChildren
+  '/api/v1/products/$id': typeof ApiV1ProductsIdRouteWithChildren
+  '/api/v1/uploads/product-image': typeof ApiV1UploadsProductImageRoute
+  '/api/v1/products/$id/recommendations': typeof ApiV1ProductsIdRecommendationsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/feedback' | '/admin/dashboard' | '/products/$id'
+  fullPaths:
+    | '/'
+    | '/feedback'
+    | '/admin/dashboard'
+    | '/products/$id'
+    | '/api/v1/products'
+    | '/api/v1/products/$id'
+    | '/api/v1/uploads/product-image'
+    | '/api/v1/products/$id/recommendations'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/feedback' | '/admin/dashboard' | '/products/$id'
-  id: '__root__' | '/' | '/feedback' | '/admin/dashboard' | '/products/$id'
+  to:
+    | '/'
+    | '/feedback'
+    | '/admin/dashboard'
+    | '/products/$id'
+    | '/api/v1/products'
+    | '/api/v1/products/$id'
+    | '/api/v1/uploads/product-image'
+    | '/api/v1/products/$id/recommendations'
+  id:
+    | '__root__'
+    | '/'
+    | '/feedback'
+    | '/admin/dashboard'
+    | '/products/$id'
+    | '/api/v1/products'
+    | '/api/v1/products/$id'
+    | '/api/v1/uploads/product-image'
+    | '/api/v1/products/$id/recommendations'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -67,6 +130,8 @@ export interface RootRouteChildren {
   FeedbackRoute: typeof FeedbackRoute
   AdminDashboardRoute: typeof AdminDashboardRoute
   ProductsIdRoute: typeof ProductsIdRoute
+  ApiV1ProductsRoute: typeof ApiV1ProductsRouteWithChildren
+  ApiV1UploadsProductImageRoute: typeof ApiV1UploadsProductImageRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -99,14 +164,68 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/v1/products': {
+      id: '/api/v1/products'
+      path: '/api/v1/products'
+      fullPath: '/api/v1/products'
+      preLoaderRoute: typeof ApiV1ProductsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/products/$id': {
+      id: '/api/v1/products/$id'
+      path: '/$id'
+      fullPath: '/api/v1/products/$id'
+      preLoaderRoute: typeof ApiV1ProductsIdRouteImport
+      parentRoute: typeof ApiV1ProductsRoute
+    }
+    '/api/v1/uploads/product-image': {
+      id: '/api/v1/uploads/product-image'
+      path: '/api/v1/uploads/product-image'
+      fullPath: '/api/v1/uploads/product-image'
+      preLoaderRoute: typeof ApiV1UploadsProductImageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/products/$id/recommendations': {
+      id: '/api/v1/products/$id/recommendations'
+      path: '/recommendations'
+      fullPath: '/api/v1/products/$id/recommendations'
+      preLoaderRoute: typeof ApiV1ProductsIdRecommendationsRouteImport
+      parentRoute: typeof ApiV1ProductsIdRoute
+    }
   }
 }
+
+interface ApiV1ProductsIdRouteChildren {
+  ApiV1ProductsIdRecommendationsRoute: typeof ApiV1ProductsIdRecommendationsRoute
+}
+
+const ApiV1ProductsIdRouteChildren: ApiV1ProductsIdRouteChildren = {
+  ApiV1ProductsIdRecommendationsRoute: ApiV1ProductsIdRecommendationsRoute,
+}
+
+const ApiV1ProductsIdRouteWithChildren = ApiV1ProductsIdRoute._addFileChildren(
+  ApiV1ProductsIdRouteChildren,
+)
+
+interface ApiV1ProductsRouteChildren {
+  ApiV1ProductsIdRoute: typeof ApiV1ProductsIdRouteWithChildren
+}
+
+const ApiV1ProductsRouteChildren: ApiV1ProductsRouteChildren = {
+  ApiV1ProductsIdRoute: ApiV1ProductsIdRouteWithChildren,
+}
+
+const ApiV1ProductsRouteWithChildren = ApiV1ProductsRoute._addFileChildren(
+  ApiV1ProductsRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   FeedbackRoute: FeedbackRoute,
   AdminDashboardRoute: AdminDashboardRoute,
   ProductsIdRoute: ProductsIdRoute,
+  ApiV1ProductsRoute: ApiV1ProductsRouteWithChildren,
+  ApiV1UploadsProductImageRoute: ApiV1UploadsProductImageRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

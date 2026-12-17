@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { Link2, Pencil, Plus, RefreshCw, Trash2, Upload, X } from 'lucide-react'
 
 import { Link2 } from 'lucide-react'
 
@@ -22,7 +23,7 @@ import { hasErrors, validateProductInput } from '@/features/products/lib/validat
 
 const INPUT =
   'w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm font-normal text-ink shadow-[0_1px_2px_rgba(12,45,87,0.04)] focus:border-brand focus:outline-none'
-const INPUT_ERROR = `${INPUT} border-critical`
+const ADMIN_SECRET_STORAGE_KEY = 'mmt-admin-secret-session'
 
 interface FieldProps {
   label: string
@@ -34,7 +35,7 @@ interface FieldProps {
 
 function Field({ label, hint, error, required, children }: FieldProps) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <label className="flex flex-col gap-1.5">
       <span className="text-[13px] font-medium text-ink-2">
         {label}
         {required && <span className="text-critical"> *</span>}
@@ -45,13 +46,8 @@ function Field({ label, hint, error, required, children }: FieldProps) {
       ) : hint ? (
         <span className="text-xs font-normal text-ink-2">{hint}</span>
       ) : null}
-    </div>
+    </label>
   )
-}
-
-interface SpecRow {
-  key: string
-  value: string
 }
 
 interface Notice {
@@ -60,181 +56,242 @@ interface Notice {
 }
 
 export default function ProductManagementPage() {
-  const { products, ready } = useProducts()
+  const { products, ready, error: loadError, refresh } = useProducts()
 
+  const [adminSecret, setAdminSecret] = useState('')
+  const [secretSaved, setSecretSaved] = useState(false)
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [priceText, setPriceText] = useState('')
   const [category, setCategory] = useState('')
-  const [specs, setSpecs] = useState<SpecRow[]>([])
-  const [compatibility, setCompatibility] = useState('')
   const [imageUrl, setImageUrl] = useState('')
   const [imageBusy, setImageBusy] = useState(false)
-  const [imageError, setImageError] = useState<string | null>(null)
-  const [status, setStatus] = useState<ProductStatus>('draft')
+  const [saving, setSaving] = useState(false)
   const [errors, setErrors] = useState<ProductInputErrors>({})
   const [notice, setNotice] = useState<Notice | null>(null)
-
   const [query, setQuery] = useState('')
-  const [statusFilter, setStatusFilter] = useState('all')
+  const [editingId, setEditingId] = useState<number | null>(null)
   const [magicLinkProduct, setMagicLinkProduct] = useState<Product | null>(null)
 
+  useEffect(() => {
+    const saved = window.sessionStorage.getItem(ADMIN_SECRET_STORAGE_KEY)
+    if (saved) {
+      setAdminSecret(saved)
+      setSecretSaved(true)
+    }
+  }, [])
+
+  const rows = useMemo(() => {
+    const q = query.trim().toLocaleLowerCase('id-ID')
+    return products
+      .filter(
+        (product) =>
+          !q ||
+          product.name.toLocaleLowerCase('id-ID').includes(q) ||
+          product.category.toLocaleLowerCase('id-ID').includes(q) ||
+          String(product.id).includes(q),
+      )
+      .slice()
+      .sort((a, b) => b.id - a.id)
+  }, [products, query])
+
   const categories = useMemo(
-    () => [...new Set(products.map((p) => p.category))].sort(),
+    () => [...new Set(products.map((product) => product.category))].sort(),
     [products],
   )
 
-  const price = Number(priceText.replace(/\D/g, ''))
+  const parsedPrice = priceText.trim() === ''
+    ? null
+    : Number(priceText.replace(/\D/g, ''))
 
-  const rows = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    return products
-      .filter((p) => statusFilter === 'all' || p.status === statusFilter)
-      .filter(
-        (p) =>
-          !q ||
-          p.name.toLowerCase().includes(q) ||
-          p.category.toLowerCase().includes(q),
-      )
-      .slice()
-      .reverse()
-  }, [products, query, statusFilter])
+  function saveAdminSecret() {
+    const value = adminSecret.trim()
+    if (!value) {
+      setNotice({ type: 'error', text: 'Masukkan X-Admin-Secret terlebih dahulu.' })
+      return
+    }
+    window.sessionStorage.setItem(ADMIN_SECRET_STORAGE_KEY, value)
+    setAdminSecret(value)
+    setSecretSaved(true)
+    setNotice({ type: 'success', text: 'Kunci admin disimpan sementara di sesi tab ini.' })
+  }
 
-  const publishedCount = products.filter((p) => p.status === 'published').length
+  function clearAdminSecret() {
+    window.sessionStorage.removeItem(ADMIN_SECRET_STORAGE_KEY)
+    setAdminSecret('')
+    setSecretSaved(false)
+    setNotice({ type: 'success', text: 'Kunci admin dihapus dari sesi browser.' })
+  }
+
+  function clearForm() {
+    setEditingId(null)
+    setName('')
+    setDescription('')
+    setPriceText('')
+    setCategory('')
+    setImageUrl('')
+    setErrors({})
+  }
+
+  function beginEdit(product: Product) {
+    setEditingId(product.id)
+    setName(product.name)
+    setDescription(product.description)
+    setPriceText(product.price === null ? '' : String(product.price))
+    setCategory(product.category)
+    setImageUrl(product.image_url ?? '')
+    setErrors({})
+    setNotice({ type: 'success', text: `Mengubah produk ID ${product.id}.` })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   async function onPickImage(file: File | undefined) {
     if (!file) return
+    if (!adminSecret.trim()) {
+      setNotice({ type: 'error', text: 'Simpan X-Admin-Secret sebelum mengunggah foto.' })
+      return
+    }
     setImageBusy(true)
-    setImageError(null)
+    setNotice(null)
     try {
-      setImageUrl(await fileToDataUrl(file))
-    } catch (error) {
-      setImageError(
-        error instanceof Error ? error.message : 'Foto gagal diproses.',
-      )
+      const uploadedUrl = await uploadProductImage(file, adminSecret.trim())
+      setImageUrl(uploadedUrl)
+      setNotice({ type: 'success', text: 'Foto berhasil diunggah ke Supabase Storage.' })
+    } catch (uploadError) {
+      setNotice({
+        type: 'error',
+        text: uploadError instanceof Error ? uploadError.message : 'Foto gagal diunggah.',
+      })
     } finally {
       setImageBusy(false)
     }
   }
 
-  function clearForm() {
-    setName('')
-    setDescription('')
-    setPriceText('')
-    setSpecs([])
-    setCompatibility('')
-    setImageUrl('')
-    setImageError(null)
-    setErrors({})
-  }
-
-  function onSubmit(event: React.FormEvent) {
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (!adminSecret.trim()) {
+      setNotice({ type: 'error', text: 'Masukkan dan simpan X-Admin-Secret sebelum menyimpan produk.' })
+      return
+    }
 
     const input: ProductInput = {
       name: name.trim(),
       description: description.trim(),
-      price: Number.isFinite(price) ? price : Number.NaN,
       category: category.trim(),
-      specifications: Object.fromEntries(
-        specs
-          .filter((row) => row.key.trim() && row.value.trim())
-          .map((row) => [row.key.trim(), row.value.trim()]),
-      ),
-      compatibility: compatibility
-        .split(/[\n,]/)
-        .map((item) => item.trim())
-        .filter(Boolean),
-      image_url: imageUrl || null,
-      status,
+      price: parsedPrice,
+      image_url: imageUrl.trim() || null,
     }
 
     const validation = validateProductInput(input)
     setErrors(validation)
     if (hasErrors(validation)) {
-      setNotice({
-        type: 'error',
-        text: 'Lengkapi dulu field yang ditandai merah.',
-      })
+      setNotice({ type: 'error', text: 'Periksa kembali field yang ditandai.' })
       return
     }
 
+    setSaving(true)
+    setNotice(null)
     try {
-      const created = addProduct(input)
+      const saved = editingId === null
+        ? await createProduct(input, adminSecret.trim())
+        : await updateProduct(editingId, input, adminSecret.trim())
+      await refresh()
       setNotice({
         type: 'success',
-        text:
-          created.status === 'published'
-            ? `“${created.name}” ditambahkan dan langsung tampil di etalase /products.`
-            : `“${created.name}” disimpan sebagai draft (belum tampil di etalase).`,
+        text: editingId === null
+          ? `“${saved.name}” berhasil ditambahkan ke PostgreSQL (ID ${saved.id}).`
+          : `“${saved.name}” berhasil diperbarui di PostgreSQL.`,
       })
       clearForm()
-      // Kategori dan status terakhir dipertahankan untuk entri berikutnya.
-      setCategory(input.category)
-      setStatus(input.status)
-    } catch (error) {
+    } catch (saveError) {
       setNotice({
         type: 'error',
-        text:
-          error instanceof Error
-            ? error.message
-            : 'Produk gagal disimpan ke browser.',
+        text: saveError instanceof Error ? saveError.message : 'Produk gagal disimpan.',
       })
+    } finally {
+      setSaving(false)
     }
   }
 
-  function onResetDemo() {
-    if (
-      !window.confirm(
-        'Hapus semua produk buatan admin dan kembali ke data awal?',
-      )
-    )
+  async function onDelete(product: Product) {
+    if (!adminSecret.trim()) {
+      setNotice({ type: 'error', text: 'Masukkan X-Admin-Secret untuk menghapus produk.' })
       return
-    resetProducts()
-    setNotice({
-      type: 'success',
-      text: 'Data demo dikembalikan ke kondisi awal.',
-    })
-    setQuery('')
-    setStatusFilter('all')
+    }
+    const confirmed = window.confirm(
+      `Hapus “${product.name}” (ID ${product.id}) secara permanen? Relasi rekomendasi dan event produk terkait juga akan terhapus otomatis.`,
+    )
+    if (!confirmed) return
+
+    try {
+      await deleteProduct(product.id, adminSecret.trim())
+      if (editingId === product.id) clearForm()
+      await refresh()
+      setNotice({ type: 'success', text: `Produk ID ${product.id} berhasil dihapus.` })
+    } catch (deleteError) {
+      setNotice({
+        type: 'error',
+        text: deleteError instanceof Error ? deleteError.message : 'Produk gagal dihapus.',
+      })
+    }
   }
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-lg font-bold text-navy">Kelola produk etalase</h2>
+          <h2 className="text-lg font-bold text-navy">Kelola produk katalog</h2>
           <p className="text-sm text-ink-2">
-            Produk baru langsung muncul di halaman publik{' '}
-            <code className="rounded bg-brand-soft px-1 py-0.5 text-xs">
-              /products
-            </code>{' '}
-            jika statusnya published
+            Data produk dibaca dan dikelola langsung melalui PostgreSQL.
           </p>
         </div>
         <div className="flex items-center gap-3 text-sm text-ink-2">
-          <span>
-            {ready ? products.length : '—'} produk · {publishedCount} tayang
-          </span>
+          <span>{ready ? products.length : '—'} produk tersimpan</span>
           <button
             type="button"
-            onClick={onResetDemo}
-            className="rounded-lg border border-line px-3 py-1.5 font-semibold text-ink-2 transition hover:bg-page"
+            onClick={() => void refresh().catch((refreshError: unknown) => setNotice({ type: 'error', text: refreshError instanceof Error ? refreshError.message : 'Gagal memuat ulang produk.' }))}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 font-semibold text-ink-2 transition hover:bg-page"
           >
-            Reset data demo
+            <RefreshCw size={14} /> Muat ulang
           </button>
         </div>
       </div>
 
-      <div
-        role="note"
-        className="rounded-2xl border border-warning/40 bg-[#fff8e6] px-4 py-3 text-[13px] text-ink"
-      >
-        <b>Data demo (front-end only).</b> Produk disimpan di localStorage
-        browser ini, bukan di server, sehingga hanya terlihat di perangkat ini.
-        Endpoint backend sudah didefinisikan di <code>API_CONTRACT.md</code>{' '}
-        v1.3 (POST /api/v1/products).
-      </div>
+      <Card title="Autentikasi admin" subtitle="Kunci ini hanya disimpan dalam sessionStorage tab browser saat ini.">
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <input
+            className={INPUT}
+            type="password"
+            autoComplete="off"
+            value={adminSecret}
+            onChange={(event) => {
+              setAdminSecret(event.target.value)
+              setSecretSaved(false)
+            }}
+            placeholder="Masukkan nilai FEEDBACK_ADMIN_SECRET"
+            aria-label="X-Admin-Secret"
+          />
+          <button
+            type="button"
+            onClick={saveAdminSecret}
+            className="rounded-xl bg-navy px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-navy-2"
+          >
+            Simpan kunci
+          </button>
+          {secretSaved && (
+            <button
+              type="button"
+              onClick={clearAdminSecret}
+              className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold text-ink-2 transition hover:bg-page"
+            >
+              Hapus kunci
+            </button>
+          )}
+        </div>
+        <p className="mt-2 text-xs text-ink-2">
+          Server memvalidasi kunci melalui header <code>X-Admin-Secret</code>. Jangan masukkan secret ke source code atau commit ke Git.
+        </p>
+      </Card>
 
       {notice && (
         <div
@@ -245,384 +302,143 @@ export default function ProductManagementPage() {
               : 'border-critical/40 bg-critical/5 text-ink'
           }`}
         >
-          <b
-            className={
-              notice.type === 'success' ? 'text-good' : 'text-critical'
-            }
-          >
+          <b className={notice.type === 'success' ? 'text-good' : 'text-critical'}>
             {notice.type === 'success' ? 'Berhasil. ' : 'Gagal. '}
           </b>
           {notice.text}
         </div>
       )}
 
+      {loadError && (
+        <div role="alert" className="rounded-2xl border border-critical/30 bg-critical/5 p-4 text-sm text-critical">
+          Gagal memuat produk dari backend: {loadError.message}
+        </div>
+      )}
+
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
-        <Card title="Tambah produk" subtitle="Field bertanda * wajib diisi">
+        <Card
+          title={editingId === null ? 'Tambah produk' : `Edit produk ID ${editingId}`}
+          subtitle="Nama, kategori, dan deskripsi wajib diisi. Harga dan foto boleh dikosongkan."
+          action={editingId !== null ? (
+            <button type="button" onClick={clearForm} className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-ink-2 hover:bg-page">
+              <X size={13} /> Batal edit
+            </button>
+          ) : undefined}
+        >
           <form onSubmit={onSubmit} className="space-y-4" noValidate>
             <Field label="Nama produk" required error={errors.name}>
-              <input
-                className={errors.name ? INPUT_ERROR : INPUT}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="mis. Kompresor Angin 5 HP"
-                maxLength={140}
-              />
-            </Field>
-
-            <Field label="Deskripsi" required error={errors.description}>
-              <textarea
-                className={`${errors.description ? INPUT_ERROR : INPUT} min-h-28 resize-y`}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Jelaskan fungsi, kondisi, dan keunggulan produk."
-              />
+              <input className={INPUT} value={name} onChange={(event) => setName(event.target.value)} maxLength={120} placeholder="Contoh: AUTO DRAIN VALVE FILTER" />
             </Field>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field
-                label="Harga (Rp)"
-                required
-                error={errors.price}
-                hint={
-                  Number.isFinite(price)
-                    ? `Terisi ${rupiah(price)}`
-                    : 'Bilangan bulat, minimal 0'
-                }
-              >
-                <input
-                  className={errors.price ? INPUT_ERROR : INPUT}
-                  value={priceText}
-                  onChange={(e) => setPriceText(e.target.value)}
-                  inputMode="numeric"
-                  placeholder="mis. 2500000"
-                />
-              </Field>
-
               <Field label="Kategori" required error={errors.category}>
-                <input
-                  className={errors.category ? INPUT_ERROR : INPUT}
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  placeholder="mis. Penjualan Unit"
-                  list="product-categories"
-                />
+                <input className={INPUT} list="product-categories" value={category} onChange={(event) => setCategory(event.target.value)} placeholder="Pilih atau ketik kategori" />
                 <datalist id="product-categories">
-                  {categories.map((c) => (
-                    <option key={c} value={c} />
-                  ))}
+                  {categories.map((item) => <option key={item} value={item} />)}
                 </datalist>
+              </Field>
+              <Field label="Harga (Rupiah)" error={errors.price} hint="Kosongkan bila harga berdasarkan penawaran.">
+                <input className={INPUT} inputMode="numeric" value={priceText} onChange={(event) => setPriceText(event.target.value.replace(/\D/g, ''))} placeholder="Contoh: 1250000" />
               </Field>
             </div>
 
-            <Field
-              label="Spesifikasi"
-              hint="Kosongkan jika tidak ada. Contoh: Merek, Daya, Kapasitas."
-            >
-              <div className="space-y-2">
-                {specs.map((row, index) => (
-                  <div key={index} className="flex gap-2">
-                    <input
-                      className={`${INPUT} sm:w-40`}
-                      value={row.key}
-                      placeholder="Nama spesifikasi"
-                      onChange={(e) =>
-                        setSpecs((prev) =>
-                          prev.map((r, i) =>
-                            i === index ? { ...r, key: e.target.value } : r,
-                          ),
-                        )
-                      }
-                    />
-                    <input
-                      className={INPUT}
-                      value={row.value}
-                      placeholder="Nilai"
-                      onChange={(e) =>
-                        setSpecs((prev) =>
-                          prev.map((r, i) =>
-                            i === index ? { ...r, value: e.target.value } : r,
-                          ),
-                        )
-                      }
-                    />
-                    <button
-                      type="button"
-                      aria-label="Hapus baris spesifikasi"
-                      className="shrink-0 rounded-xl border border-line px-3 text-sm text-ink-2 transition hover:bg-page"
-                      onClick={() =>
-                        setSpecs((prev) => prev.filter((_, i) => i !== index))
-                      }
-                    >
-                      ✕
-                    </button>
-                  </div>
-                ))}
-                <button
-                  type="button"
-                  className="rounded-xl border border-dashed border-line px-3 py-2 text-[13px] font-semibold text-brand transition hover:bg-brand-soft"
-                  onClick={() =>
-                    setSpecs((prev) => [...prev, { key: '', value: '' }])
-                  }
-                >
-                  + Tambah spesifikasi
-                </button>
-              </div>
+            <Field label="Deskripsi" required error={errors.description}>
+              <textarea className={`${INPUT} min-h-28 resize-y`} value={description} onChange={(event) => setDescription(event.target.value)} maxLength={3000} placeholder="Jelaskan fungsi dan informasi produk." />
             </Field>
 
-            <Field
-              label="Kompatibilitas"
-              hint="Satu nama produk per baris atau dipisah koma."
-            >
-              <textarea
-                className={`${INPUT} min-h-20 resize-y`}
-                value={compatibility}
-                onChange={(e) => setCompatibility(e.target.value)}
-                placeholder={'Filter Udara\nOli 10W-30'}
-              />
-            </Field>
-
-            <Field
-              label="Foto produk"
-              error={imageError ?? errors.image_url ?? undefined}
-              hint="JPG/PNG/WebP, maksimal 5 MB. Foto dipadatkan otomatis; versi produksi memakai Supabase Storage."
-            >
+            <Field label="Foto produk" error={errors.image_url} hint="Unggah ke Supabase Storage (JPG/PNG/WebP maks. 5 MB) atau masukkan URL gambar. Bucket harus publik.">
               <div className="flex flex-wrap items-center gap-3">
                 {imageUrl ? (
-                  <img
-                    src={imageUrl}
-                    alt="Pratinjau foto produk"
-                    className="h-20 w-20 rounded-xl border border-line object-cover"
-                  />
+                  <img src={imageUrl} alt="Pratinjau foto produk" className="h-20 w-20 rounded-xl border border-line object-cover" />
                 ) : (
-                  <div className="flex h-20 w-20 items-center justify-center rounded-xl border border-dashed border-line text-xs text-ink-2">
-                    Tanpa foto
-                  </div>
+                  <div className="flex h-20 w-20 items-center justify-center rounded-xl border border-dashed border-line text-xs text-ink-2">Tanpa foto</div>
                 )}
-                <label className="cursor-pointer rounded-xl border border-line bg-white px-3 py-2 text-sm font-semibold text-ink shadow-[0_1px_2px_rgba(12,45,87,0.04)] transition hover:bg-page">
-                  {imageBusy ? 'Memproses…' : 'Pilih file'}
+                <label className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-white px-3 py-2 text-sm font-semibold text-ink transition hover:bg-page ${imageBusy ? 'opacity-60' : ''}`}>
+                  <Upload size={15} /> {imageBusy ? 'Mengunggah…' : 'Unggah foto'}
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     className="hidden"
                     disabled={imageBusy}
-                    onChange={(e) => {
-                      void onPickImage(e.target.files?.[0])
-                      e.target.value = ''
+                    onChange={(event) => {
+                      void onPickImage(event.target.files?.[0])
+                      event.target.value = ''
                     }}
                   />
                 </label>
-                <input
-                  className={`${INPUT} max-w-72 flex-1`}
-                  value={imageUrl}
-                  onChange={(e) => setImageUrl(e.target.value)}
-                  placeholder="atau tempel URL foto"
-                />
+                <input className={`${INPUT} min-w-[220px] flex-1`} value={imageUrl} onChange={(event) => setImageUrl(event.target.value)} placeholder="https://.../foto-produk.jpg" />
                 {imageUrl && (
-                  <button
-                    type="button"
-                    className="rounded-xl border border-line px-3 py-2 text-sm text-ink-2 transition hover:bg-page"
-                    onClick={() => setImageUrl('')}
-                  >
-                    Hapus foto
-                  </button>
+                  <button type="button" onClick={() => setImageUrl('')} className="rounded-xl border border-line px-3 py-2 text-sm text-ink-2 transition hover:bg-page">Hapus foto</button>
                 )}
               </div>
             </Field>
 
-            <Field label="Status tayang" required>
-              <div className="flex flex-wrap gap-2">
-                {(
-                  [
-                    {
-                      value: 'draft',
-                      label: 'Draft',
-                      hint: 'tersimpan, belum tampil',
-                    },
-                    {
-                      value: 'published',
-                      label: 'Published',
-                      hint: 'langsung di etalase',
-                    },
-                  ] as const
-                ).map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    onClick={() => setStatus(option.value)}
-                    aria-pressed={status === option.value}
-                    className={`rounded-xl border px-4 py-2 text-left text-sm transition ${
-                      status === option.value
-                        ? 'border-brand bg-brand-soft text-navy'
-                        : 'border-line bg-white text-ink-2 hover:bg-page'
-                    }`}
-                  >
-                    <b className="block font-semibold">{option.label}</b>
-                    <span className="text-xs font-normal">{option.hint}</span>
-                  </button>
-                ))}
-              </div>
-            </Field>
-
             <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
-              <button
-                type="submit"
-                disabled={imageBusy}
-                className="rounded-xl bg-navy px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-navy-2 disabled:opacity-60"
-              >
-                Simpan produk
+              <button type="submit" disabled={saving || imageBusy} className="inline-flex items-center gap-2 rounded-xl bg-navy px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-navy-2 disabled:opacity-60">
+                {editingId === null ? <Plus size={15} /> : <Pencil size={15} />}
+                {saving ? 'Menyimpan…' : editingId === null ? 'Tambah produk' : 'Simpan perubahan'}
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  clearForm()
-                  setNotice(null)
-                }}
-                className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold text-ink-2 transition hover:bg-page"
-              >
-                Kosongkan form
-              </button>
+              <button type="button" onClick={clearForm} className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold text-ink-2 transition hover:bg-page">Kosongkan form</button>
             </div>
           </form>
         </Card>
 
-        <Card title="Pratinjau kartu etalase" subtitle="Tampilan di /products">
+        <Card title="Pratinjau kartu katalog" subtitle="Data yang akan tersimpan di database.">
           <div className="rounded-2xl border border-line bg-white p-4">
             {imageUrl ? (
-              <img
-                src={imageUrl}
-                alt=""
-                className="mb-3 h-36 w-full rounded-xl object-cover"
-              />
+              <img src={imageUrl} alt="" className="mb-3 h-36 w-full rounded-xl object-contain" />
             ) : (
-              <div className="mb-3 flex h-36 w-full items-center justify-center rounded-xl bg-brand-soft text-3xl font-bold text-brand">
-                {(name.trim().charAt(0) || '?').toUpperCase()}
-              </div>
+              <div className="mb-3 flex h-36 w-full items-center justify-center rounded-xl bg-brand-soft text-3xl font-bold text-brand">{(name.trim().charAt(0) || '?').toUpperCase()}</div>
             )}
-            <p className="text-xs font-semibold uppercase tracking-wide text-ink-2">
-              {category.trim() || 'Tanpa kategori'}
-            </p>
-            <h4 className="mt-1 line-clamp-2 text-base font-bold text-ink">
-              {name.trim() || 'Nama produk'}
-            </h4>
-            <p className="mt-1 text-sm font-semibold text-brand">
-              {Number.isFinite(price) && price > 0 ? rupiah(price) : 'Harga —'}
-            </p>
-            <p className="mt-2 line-clamp-3 text-[13px] leading-5 text-ink-2">
-              {description.trim() || 'Deskripsi produk tampil di sini.'}
-            </p>
-            <span
-              className={`mt-3 inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                status === 'published'
-                  ? 'bg-good/10 text-good'
-                  : 'bg-line text-ink-2'
-              }`}
-            >
-              {status === 'published' ? 'Published' : 'Draft'}
-            </span>
+            <p className="text-xs font-semibold uppercase tracking-wide text-ink-2">{category.trim() || 'Tanpa kategori'}</p>
+            <h4 className="mt-1 line-clamp-2 text-base font-bold text-ink">{name.trim() || 'Nama produk'}</h4>
+            <p className="mt-1 text-sm font-semibold text-brand">{parsedPrice === null ? 'Hubungi untuk harga' : Number.isSafeInteger(parsedPrice) ? rupiah(parsedPrice) : 'Harga tidak valid'}</p>
+            <p className="mt-2 line-clamp-4 text-[13px] leading-5 text-ink-2">{description.trim() || 'Deskripsi produk tampil di sini.'}</p>
           </div>
         </Card>
       </div>
 
       <Card
         title="Daftar produk"
-        subtitle={`${rows.length} produk${rows.length !== products.length ? ` dari ${products.length}` : ''}`}
-        action={
-          <div className="flex flex-wrap items-end gap-3">
-            <input
-              className={`${INPUT} w-44`}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Cari nama/kategori"
-              aria-label="Cari produk"
-            />
-            <div className="w-40">
-              <Select
-                label="Status"
-                value={statusFilter}
-                onChange={setStatusFilter}
-                options={[
-                  { value: 'all', label: 'Semua status' },
-                  { value: 'published', label: 'Published' },
-                  { value: 'draft', label: 'Draft' },
-                ]}
-              />
-            </div>
-          </div>
-        }
+        subtitle={`${rows.length} produk ditampilkan${rows.length !== products.length ? ` dari ${products.length}` : ''}`}
+        action={<input className={`${INPUT} w-56`} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Cari nama, kategori, atau ID" aria-label="Cari produk" />}
       >
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] border-collapse text-sm">
+          <table className="w-full min-w-[780px] border-collapse text-sm">
             <thead>
               <tr className="border-b border-line text-left text-[13px] text-ink-2">
                 <th className="py-2 pr-3 font-semibold">Foto</th>
                 <th className="py-2 pr-3 font-semibold">Produk</th>
                 <th className="py-2 pr-3 font-semibold">Kategori</th>
                 <th className="py-2 pr-3 text-right font-semibold">Harga</th>
-                <th className="py-2 pr-3 font-semibold">Status</th>
-                <th className="py-2 pr-3 font-semibold">Dibuat</th>
-                <th className="py-2 font-semibold">Magic link</th>
+                <th className="py-2 pr-3 font-semibold">Diperbarui</th>
+                <th className="py-2 font-semibold">Aksi</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-line/70">
               {rows.map((product) => (
-                <tr
-                  key={product.id}
-                  className="border-b border-line/70 align-middle"
-                >
+                <tr key={product.id} className="align-middle">
                   <td className="py-2.5 pr-3">
-                    {product.image_url ? (
-                      <img
-                        src={product.image_url}
-                        alt=""
-                        className="h-10 w-10 rounded-lg border border-line object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-soft text-sm font-bold text-brand">
-                        {(product.name.charAt(0) || '?').toUpperCase()}
-                      </div>
-                    )}
+                    {product.image_url ? <img src={product.image_url} alt="" className="h-11 w-11 rounded-lg border border-line object-cover" /> : <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-brand-soft text-sm font-bold text-brand">{product.name.charAt(0)}</div>}
                   </td>
                   <td className="py-2.5 pr-3">
                     <p className="font-semibold text-ink">{product.name}</p>
                     <p className="text-xs text-ink-2">ID {product.id}</p>
                   </td>
                   <td className="py-2.5 pr-3 text-ink-2">{product.category}</td>
-                  <td className="py-2.5 pr-3 text-right tabular-nums text-ink">
-                    {rupiah(product.price)}
-                  </td>
-                  <td className="py-2.5 pr-3">
-                    <Badge
-                      className={
-                        product.status === 'published'
-                          ? 'bg-good/10 text-good'
-                          : 'bg-line text-ink-2'
-                      }
-                    >
-                      {product.status}
-                    </Badge>
-                  </td>
-                  <td className="py-2.5 text-ink-2">
-                    {shortDate(product.created_at)}
-                  </td>
+                  <td className="py-2.5 pr-3 text-right tabular-nums text-ink">{product.price === null ? '—' : rupiah(product.price)}</td>
+                  <td className="py-2.5 pr-3 text-ink-2">{shortDate(product.updated_at)}</td>
                   <td className="py-2.5">
-                    <button
-                      type="button"
-                      onClick={() => setMagicLinkProduct(product)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-2.5 py-1.5 text-xs font-semibold text-brand transition hover:bg-brand-soft"
-                      title={`Buat magic link review untuk ${product.name}`}
-                    >
-                      <Link2 size={13} aria-hidden="true" />
-                      Magic Link
-                    </button>
+                    <div className="flex flex-wrap gap-1.5">
+                      <button type="button" onClick={() => beginEdit(product)} className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-ink-2 transition hover:bg-page" title={`Edit ${product.name}`}><Pencil size={13} /> Edit</button>
+                      <button type="button" onClick={() => setMagicLinkProduct(product)} className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-brand transition hover:bg-brand-soft" title={`Buat magic link review untuk ${product.name}`}><Link2 size={13} /> Magic Link</button>
+                      <button type="button" onClick={() => void onDelete(product)} className="inline-flex items-center gap-1 rounded-lg border border-critical/30 px-2.5 py-1.5 text-xs font-semibold text-critical transition hover:bg-critical/5" title={`Hapus ${product.name}`}><Trash2 size={13} /> Hapus</button>
+                    </div>
                   </td>
                 </tr>
               ))}
               {rows.length === 0 && (
-                <tr>
-                  <td colSpan={7} className="py-8 text-center text-ink-2">
-                    Tidak ada produk untuk filter ini.
-                  </td>
-                </tr>
+                <tr><td colSpan={6} className="py-8 text-center text-ink-2">{ready ? 'Tidak ada produk untuk pencarian ini.' : 'Memuat produk dari PostgreSQL…'}</td></tr>
               )}
             </tbody>
           </table>
@@ -632,10 +448,7 @@ export default function ProductManagementPage() {
       <ReviewLinksCard />
 
       {magicLinkProduct && (
-        <ReviewLinkModal
-          product={magicLinkProduct}
-          onClose={() => setMagicLinkProduct(null)}
-        />
+        <ReviewLinkModal product={magicLinkProduct} onClose={() => setMagicLinkProduct(null)} />
       )}
     </div>
   )

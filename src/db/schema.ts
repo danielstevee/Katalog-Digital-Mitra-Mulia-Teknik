@@ -4,7 +4,6 @@ import {
   check,
   index,
   integer,
-  jsonb,
   pgEnum,
   pgTable,
   real,
@@ -12,9 +11,8 @@ import {
   smallint,
   text,
   timestamp,
+  uniqueIndex,
 } from 'drizzle-orm/pg-core'
-
-export const productStatus = pgEnum('product_status', ['draft', 'published'])
 
 export const productEventType = pgEnum('product_event_type', [
   'click',
@@ -33,21 +31,21 @@ export const sentimentLabel = pgEnum('sentiment_label', [
   'negative',
 ])
 
+/**
+ * Sumber data utama katalog produk.
+ * category menggunakan nilai mentah dari kolom Kategori pada XLSX MMT.
+ * price berasal dari nilai pada seed frontend lama; tetap nullable untuk produk
+ * baru yang belum memiliki harga. imageUrl nullable sampai foto diunggah.
+ */
 export const products = pgTable(
   'products',
   {
     id: serial().primaryKey(),
+    category: text().notNull(),
     name: text().notNull(),
     description: text().notNull(),
-    price: bigint({ mode: 'number' }).notNull(),
-    category: text().notNull(),
-    specifications: jsonb()
-      .$type<Record<string, string>>()
-      .notNull()
-      .default({}),
-    compatibility: jsonb().$type<string[]>().notNull().default([]),
+    price: bigint({ mode: 'number' }),
     imageUrl: text('image_url'),
-    status: productStatus().notNull().default('draft'),
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -56,9 +54,56 @@ export const products = pgTable(
       .defaultNow(),
   },
   (table) => [
-    check('products_price_check', sql`${table.price} >= 0`),
-    index('products_status_category_idx').on(table.status, table.category),
+    check(
+      'products_price_check',
+      sql`${table.price} >= 0`,
+    ),
     index('products_category_idx').on(table.category),
+  ],
+)
+
+/**
+ * Hasil model Data Science untuk halaman "Produk Relevan".
+ * Hanya rekomendasi bertipe product yang dimasukkan ke tabel ini.
+ */
+export const productRecommendations = pgTable(
+  'product_recommendations',
+  {
+    id: serial().primaryKey(),
+    productId: integer('product_id')
+      .notNull()
+      .references(() => products.id, { onDelete: 'cascade' }),
+    recommendedProductId: integer('recommended_product_id')
+      .notNull()
+      .references(() => products.id, { onDelete: 'cascade' }),
+    rank: smallint().notNull(),
+    score: real().notNull(),
+    reason: text().notNull(),
+    generatedAt: timestamp('generated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check('product_recommendations_rank_check', sql`${table.rank} between 1 and 10`),
+    check(
+      'product_recommendations_score_check',
+      sql`${table.score} between 0 and 1`,
+    ),
+    check(
+      'product_recommendations_not_self_check',
+      sql`${table.productId} <> ${table.recommendedProductId}`,
+    ),
+    uniqueIndex('product_recommendations_product_rank_uidx').on(
+      table.productId,
+      table.rank,
+    ),
+    uniqueIndex('product_recommendations_pair_uidx').on(
+      table.productId,
+      table.recommendedProductId,
+    ),
+    index('product_recommendations_recommended_id_idx').on(
+      table.recommendedProductId,
+    ),
   ],
 )
 
@@ -136,7 +181,29 @@ export const feedback = pgTable(
 
 export const productsRelations = relations(products, ({ many }) => ({
   events: many(productEvents),
+  recommendations: many(productRecommendations, {
+    relationName: 'product_recommendations_source',
+  }),
+  recommendedIn: many(productRecommendations, {
+    relationName: 'product_recommendations_target',
+  }),
 }))
+
+export const productRecommendationsRelations = relations(
+  productRecommendations,
+  ({ one }) => ({
+    product: one(products, {
+      fields: [productRecommendations.productId],
+      references: [products.id],
+      relationName: 'product_recommendations_source',
+    }),
+    recommendedProduct: one(products, {
+      fields: [productRecommendations.recommendedProductId],
+      references: [products.id],
+      relationName: 'product_recommendations_target',
+    }),
+  }),
+)
 
 export const productEventsRelations = relations(productEvents, ({ one }) => ({
   product: one(products, {

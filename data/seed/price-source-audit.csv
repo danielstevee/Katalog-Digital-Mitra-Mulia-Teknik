@@ -1,0 +1,80 @@
+﻿id,name,price,price_source
+1,AUTO DRAIN VALVE FILTER SELENOID LISTRIK,1030000,src/features/products/lib/seed-products.ts
+2,AUTO DRAIN VALVE FILTER TANGKI SELENOID LISTRIK,2030000,src/features/products/lib/seed-products.ts
+3,AUTO DRAIN VALVE FILTER TANGKI,1650000,src/features/products/lib/seed-products.ts
+4,CONTROLLER COMPRESSOR MAM 860,12870000,src/features/products/lib/seed-products.ts
+5,CONTROLLER COMPRESSOR MAM 880,12650000,src/features/products/lib/seed-products.ts
+6,SPAREPART CONTROLLER COMPRESSOR,3750000,src/features/products/lib/seed-products.ts
+7,MECH SEAL COMPRESSOR KAESER,7570000,src/features/products/lib/seed-products.ts
+8,MECH SEAL COMPRESSOR,2630000,src/features/products/lib/seed-products.ts
+9,MECHANICAL SEAL COMPRESSOR SCREW,4870000,src/features/products/lib/seed-products.ts
+10,OIL SCREW COMPRESSOR ECOOIL COOLANT 424XA,2910000,src/features/products/lib/seed-products.ts
+11,OIL SCREW COMPRESSOR ECOOIL COOLANT 426XA,5850000,src/features/products/lib/seed-products.ts
+12,OLI ATLAS COPCO NDURANCE,7060000,src/features/products/lib/seed-products.ts
+13,OLI HITACHI,5500000,src/features/products/lib/seed-products.ts
+14,OLI KAESER,6140000,src/features/products/lib/seed-products.ts
+15,"PREFILTER AFTERFILTER 0,01 0,1 1 3",2600000,src/features/products/lib/seed-products.ts
+16,PREFILTER AFTERFILTER DD145 FD145,3630000,src/features/products/lib/seed-products.ts
+17,PREFILTER AFTERFILTER ECOAIR,2380000,src/features/products/lib/seed-products.ts
+18,PREFILTER AFTERFILTER,2020000,src/features/products/lib/seed-products.ts
+19,PRESSURE SENSOR COMPRESSOR KAESER,4070000,src/features/products/lib/seed-products.ts
+20,PRESSURE SWITCH,710000,src/features/products/lib/seed-products.ts
+21,THERMOSTAT COMPRESSOR ATLAS COPCO,3810000,src/features/products/lib/seed-products.ts
+22,THERMOSTAT COMPRESSOR ECOAIR,2690000,src/features/products/lib/seed-products.ts
+23,THERMOSTAT COMPRESSOR INGERSOLL RAND,4440000,src/features/products/lib/seed-products.ts
+24,THERMOSTAT COMPRESSOR KAESER,1430000,src/features/products/lib/seed-products.ts
+25,THERMOSTAT COMPRESSOR SULLAIR,3450000,src/features/products/lib/seed-products.ts
+26,THERMOSTAT COMPRESSOR,2450000,src/features/products/lib/seed-products.ts
+27,AIRMAN SAS22,104880000,src/features/products/lib/seed-products.ts
+28,AIRMAN,3510000,src/features/products/lib/seed-products.ts
+29,ANESTIWATA,2730000,src/features/products/lib/seed-products.ts
+30,ARCOMP ELEMENT SEPARATOR,3600000,src/features/products/lib/seed-products.ts
+31,ATLAS COPCO GA 37VSD,164900000,src/features/products/lib/seed-products.ts
+32,ATLAS COPCO GA11,72680000,src/features/products/lib/seed-products.ts
+33,ATLAS COPCO GA22,124810000,src/features/products/lib/seed-products.ts
+34,ATLAS COPCO GA37P,187020000,src/features/products/lib/seed-products.ts
+35,ATLAS COPCO GA110,477180000,src/features/products/lib/seed-products.ts
+36,ATLAS COPCO OIL FILTER,1920000,src/features/products/lib/seed-products.ts
+37,ATLAS COPCO,4200000,src/features/products/lib/seed-products.ts
+38,BELLAIR AED22A,112740000,src/features/products/lib/seed-products.ts
+39,BELLAIR AED37,203380000,src/features/products/lib/seed-products.ts
+40,BOREAS,2160000,src/features/products/lib/seed-products.ts
+41,CECCATO CSB20,112050000,src/features/products/lib/seed-products.ts
+42,CHAMPION CSF30,141820000,src/features/products/lib/seed-products.ts
+43,COMPAIR,1880000,src/features/products/lib/seed-products.ts
+44,DEHAHA 30BM2X,159290000,src/features/products/lib/seed-products.ts
+45,ECOAIR A50,217900000,src/features/products/lib/seed-products.ts
+46,ECOAIR D50,237860000,src/features/products/lib/seed-products.ts
+47,EFT SC22A,117610000,src/features/products/lib/seed-products.ts
+48,EKOMAK 22,104660000,src/features/products/lib/seed-products.ts
+49,GARDNER DENVER,4180000,src/features/products/lib/seed-products.ts
+50,HITACHI OSP37,183780000,src/features/products/lib/seed-products.ts
+51,HITACHI OSP37M5AN,187840000,src/features/products/lib/seed-products.ts
+52,HYDROVANE 45,207680000,src/features/products/lib/seed-products.ts
+53,ION 100HP ELEMENT SEPARATOR,4440000,src/features/products/lib/seed-products.ts
+54,JAGUAR,3020000,src/features/products/lib/seed-products.ts
+55,JIEBAO JBV10A,61620000,src/features/products/lib/seed-products.ts
+56,JIEBAO JBV30A,158160000,src/features/products/lib/seed-products.ts
+57,KAESER AIR FILTER,1600000,src/features/products/lib/seed-products.ts
+58,KAESER BS61,279170000,src/features/products/lib/seed-products.ts
+59,KAESER DSD238,888540000,src/features/products/lib/seed-products.ts
+60,KAESER SK25,139250000,src/features/products/lib/seed-products.ts
+61,KOBELCO KST75,350750000,src/features/products/lib/seed-products.ts
+62,KOBELCO SG37A,171420000,src/features/products/lib/seed-products.ts
+63,KOINTEC,3050000,src/features/products/lib/seed-products.ts
+64,LINGHEIN L22D,101500000,src/features/products/lib/seed-products.ts
+65,LINGHEIN L75,394240000,src/features/products/lib/seed-products.ts
+66,LUX AIR,5450000,src/features/products/lib/seed-products.ts
+67,MEIJI MS15010B,74150000,src/features/products/lib/seed-products.ts
+68,NAKAHARA ELEMENT SEPARATOR,4010000,src/features/products/lib/seed-products.ts
+69,OSG EA37,193890000,src/features/products/lib/seed-products.ts
+70,PISTON AIR FILTER SET,830000,src/features/products/lib/seed-products.ts
+71,PUMA,3380000,src/features/products/lib/seed-products.ts
+72,QQF,2640000,src/features/products/lib/seed-products.ts
+73,QUINCY,4390000,src/features/products/lib/seed-products.ts
+74,SHARK OIL FILTER,1550000,src/features/products/lib/seed-products.ts
+75,SHARK RCB100,517200000,src/features/products/lib/seed-products.ts
+76,SULLAIR LS10,63900000,src/features/products/lib/seed-products.ts
+78,SWAN TS37,162160000,src/features/products/lib/seed-products.ts
+79,TALVZG SPAREPART FILTER,1910000,src/features/products/lib/seed-products.ts
+80,TANABE OIL FILTER,380000,src/features/products/lib/seed-products.ts

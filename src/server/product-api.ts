@@ -1,0 +1,135 @@
+import { timingSafeEqual } from 'node:crypto'
+import { z } from 'zod'
+
+export const createProductSchema = z
+  .object({
+    name: z.string().trim().min(1).max(120),
+    description: z.string().trim().min(1).max(3000),
+    category: z.string().trim().min(1).max(100),
+    price: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).nullable(),
+    image_url: z
+      .string()
+      .url()
+      .refine((value) => ['http:', 'https:'].includes(new URL(value).protocol))
+      .nullable(),
+  })
+  .strict()
+
+export const updateProductSchema = createProductSchema
+  .partial()
+  .refine((value) => Object.keys(value).length > 0, {
+    message: 'Minimal satu field harus diubah.',
+  })
+
+export type ProductInputPayload = z.infer<typeof createProductSchema>
+export type ProductPatchPayload = z.infer<typeof updateProductSchema>
+
+export function jsonSuccess<T>(
+  data: T,
+  message: string,
+  status = 200,
+): Response {
+  return Response.json({ success: true, message, data }, { status })
+}
+
+export function jsonError(
+  message: string,
+  status: number,
+  errors: unknown = null,
+): Response {
+  return Response.json(
+    { success: false, message, errors },
+    { status },
+  )
+}
+
+/** Protect all product write operations with the server-side admin secret. */
+export function requireAdminSecret(request: Request): Response | null {
+  const expected = process.env.FEEDBACK_ADMIN_SECRET
+  if (!expected) {
+    return jsonError(
+      'FEEDBACK_ADMIN_SECRET belum dikonfigurasi pada environment server.',
+      503,
+    )
+  }
+
+  const supplied = request.headers.get('x-admin-secret') ?? ''
+  const expectedBuffer = Buffer.from(expected)
+  const suppliedBuffer = Buffer.from(supplied)
+  const valid =
+    expectedBuffer.length === suppliedBuffer.length &&
+    timingSafeEqual(expectedBuffer, suppliedBuffer)
+
+  return valid ? null : jsonError('Autentikasi admin tidak valid.', 401)
+}
+
+export function parseProductId(value: string): number | null {
+  if (!/^\d+$/.test(value)) return null
+  const id = Number(value)
+  return Number.isSafeInteger(id) && id > 0 ? id : null
+}
+
+export async function readJsonBody(
+  request: Request,
+): Promise<{ value: unknown } | { response: Response }> {
+  try {
+    return { value: await request.json() }
+  } catch {
+    return { response: jsonError('Body request harus berupa JSON yang valid.', 400) }
+  }
+}
+
+export function toProductDto(product: {
+  id: number
+  name: string
+  description: string
+  category: string
+  price: number | null
+  imageUrl: string | null
+  createdAt: Date
+  updatedAt: Date
+}) {
+  return {
+    id: product.id,
+    name: product.name,
+    description: product.description,
+    category: product.category,
+    price: product.price,
+    image_url: product.imageUrl,
+    created_at: product.createdAt.toISOString(),
+    updated_at: product.updatedAt.toISOString(),
+  }
+}
+
+/** Reindex failures must not undo a successful database write. */
+export async function notifyAiReindex(): Promise<void> {
+  const configuredBase = process.env.AI_BASE_URL?.trim()
+  if (!configuredBase) return
+
+  const base = configuredBase.replace(/\/+$/, '')
+  const endpoint = base.endsWith('/api/v1')
+    ? `${base}/ai/reindex`
+    : `${base}/api/v1/ai/reindex`
+
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(process.env.FEEDBACK_ADMIN_SECRET
+          ? { 'X-Admin-Secret': process.env.FEEDBACK_ADMIN_SECRET }
+          : {}),
+      },
+      body: JSON.stringify({ source: 'product_catalog' }),
+      signal: AbortSignal.timeout(8000),
+    })
+
+    if (!response.ok) {
+      console.warn(
+        `[product-api] AI reindex returned HTTP ${response.status}.`,
+      )
+    }
+  } catch (error) {
+    console.warn('[product-api] AI reindex could not be reached:', error)
+  }
+}

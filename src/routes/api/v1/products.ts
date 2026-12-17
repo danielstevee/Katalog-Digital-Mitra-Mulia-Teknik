@@ -1,0 +1,99 @@
+import { and, asc, eq, ilike, or, type SQL } from 'drizzle-orm'
+import { createFileRoute } from '@tanstack/react-router'
+
+import { getDb } from '../../../db'
+import { products } from '../../../db/schema'
+import {
+  createProductSchema,
+  jsonError,
+  jsonSuccess,
+  notifyAiReindex,
+  readJsonBody,
+  requireAdminSecret,
+  toProductDto,
+} from '../../../server/product-api'
+
+export const Route = createFileRoute('/api/v1/products')({
+  server: {
+    handlers: {
+      GET: async ({ request }) => {
+        try {
+          const db = getDb()
+          const url = new URL(request.url)
+          const category = url.searchParams.get('category')?.trim()
+          const query = url.searchParams.get('q')?.trim()
+          const conditions: SQL[] = []
+
+          if (category) conditions.push(eq(products.category, category))
+          if (query) {
+            const pattern = `%${query.replaceAll('%', '\\%').replaceAll('_', '\\_')}%`
+            conditions.push(
+              or(
+                ilike(products.name, pattern),
+                ilike(products.description, pattern),
+                ilike(products.category, pattern),
+              )!,
+            )
+          }
+
+          const rows = await db
+            .select()
+            .from(products)
+            .where(conditions.length ? and(...conditions) : undefined)
+            .orderBy(asc(products.id))
+
+          return jsonSuccess(
+            rows.map(toProductDto),
+            'Products retrieved successfully',
+          )
+        } catch (error) {
+          console.error('[GET /api/v1/products]', error)
+          return jsonError('Gagal mengambil data produk.', 500)
+        }
+      },
+
+      POST: async ({ request }) => {
+        const authError = requireAdminSecret(request)
+        if (authError) return authError
+
+        const body = await readJsonBody(request)
+        if ('response' in body) return body.response
+
+        const parsed = createProductSchema.safeParse(body.value)
+        if (!parsed.success) {
+          return jsonError(
+            'Data produk tidak valid.',
+            422,
+            parsed.error.flatten(),
+          )
+        }
+
+        try {
+          const db = getDb()
+          const [created] = await db
+            .insert(products)
+            .values({
+              name: parsed.data.name,
+              description: parsed.data.description,
+              category: parsed.data.category,
+              price: parsed.data.price,
+              imageUrl: parsed.data.image_url,
+            })
+            .returning()
+
+          if (!created) return jsonError('Produk gagal dibuat.', 500)
+          await notifyAiReindex()
+
+          return jsonSuccess(
+            toProductDto(created),
+            'Product created successfully',
+            201,
+          )
+        } catch (error) {
+          console.error('[POST /api/v1/products]', error)
+          return jsonError('Gagal menyimpan produk.', 500)
+        }
+      },
+    },
+  },
+})

@@ -1,0 +1,114 @@
+import { eq } from 'drizzle-orm'
+import { createFileRoute } from '@tanstack/react-router'
+
+import { getDb } from '../../../db'
+import { products } from '../../../db/schema'
+import {
+  jsonError,
+  jsonSuccess,
+  notifyAiReindex,
+  parseProductId,
+  readJsonBody,
+  requireAdminSecret,
+  toProductDto,
+  updateProductSchema,
+} from '../../../server/product-api'
+
+export const Route = createFileRoute('/api/v1/products/$id')({
+  server: {
+    handlers: {
+      GET: async ({ params }) => {
+        const id = parseProductId(params.id)
+        if (!id) return jsonError('ID produk tidak valid.', 400)
+
+        try {
+          const db = getDb()
+          const [product] = await db
+            .select()
+            .from(products)
+            .where(eq(products.id, id))
+            .limit(1)
+
+          if (!product) return jsonError('Produk tidak ditemukan.', 404)
+          return jsonSuccess(toProductDto(product), 'Product retrieved successfully')
+        } catch (error) {
+          console.error('[GET /api/v1/products/:id]', error)
+          return jsonError('Gagal mengambil detail produk.', 500)
+        }
+      },
+
+      PATCH: async ({ request, params }) => {
+        const authError = requireAdminSecret(request)
+        if (authError) return authError
+
+        const id = parseProductId(params.id)
+        if (!id) return jsonError('ID produk tidak valid.', 400)
+
+        const body = await readJsonBody(request)
+        if ('response' in body) return body.response
+
+        const parsed = updateProductSchema.safeParse(body.value)
+        if (!parsed.success) {
+          return jsonError(
+            'Data perubahan produk tidak valid.',
+            422,
+            parsed.error.flatten(),
+          )
+        }
+
+        try {
+          const db = getDb()
+          const patch = parsed.data
+          const values: Partial<typeof products.$inferInsert> = {
+            updatedAt: new Date(),
+          }
+          if (patch.name !== undefined) values.name = patch.name
+          if (patch.description !== undefined)
+            values.description = patch.description
+          if (patch.category !== undefined) values.category = patch.category
+          if (patch.price !== undefined) values.price = patch.price
+          if (patch.image_url !== undefined) values.imageUrl = patch.image_url
+
+          const [updated] = await db
+            .update(products)
+            .set(values)
+            .where(eq(products.id, id))
+            .returning()
+
+          if (!updated) return jsonError('Produk tidak ditemukan.', 404)
+          await notifyAiReindex()
+
+          return jsonSuccess(toProductDto(updated), 'Product updated successfully')
+        } catch (error) {
+          console.error('[PATCH /api/v1/products/:id]', error)
+          return jsonError('Gagal memperbarui produk.', 500)
+        }
+      },
+
+      DELETE: async ({ request, params }) => {
+        const authError = requireAdminSecret(request)
+        if (authError) return authError
+
+        const id = parseProductId(params.id)
+        if (!id) return jsonError('ID produk tidak valid.', 400)
+
+        try {
+          const db = getDb()
+          const [deleted] = await db
+            .delete(products)
+            .where(eq(products.id, id))
+            .returning({ id: products.id })
+
+          if (!deleted) return jsonError('Produk tidak ditemukan.', 404)
+          // Recommendations and product events are removed by FK ON DELETE CASCADE.
+          await notifyAiReindex()
+
+          return jsonSuccess(deleted, 'Product deleted successfully')
+        } catch (error) {
+          console.error('[DELETE /api/v1/products/:id]', error)
+          return jsonError('Gagal menghapus produk.', 500)
+        }
+      },
+    },
+  },
+})

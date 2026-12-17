@@ -1,20 +1,11 @@
 import { ImageOff, Package } from 'lucide-react'
 
 interface ProductImageProps {
-  productId: number
   productName: string
+  imageUrl: string | null
 }
 
-const PRODUCT_IMAGES: Record<number, string> = {
-  17: '/images/products/prefilter-afterfilter-ecoair.png',
-}
-
-export default function ProductImage({
-  productId,
-  productName,
-}: ProductImageProps) {
-  const imageUrl = PRODUCT_IMAGES[productId]
-
+export default function ProductImage({ productName, imageUrl }: ProductImageProps) {
   return (
     <div className="relative flex min-h-[300px] items-center justify-center overflow-hidden bg-white px-5 py-8 sm:min-h-[390px]">
       <div className="pointer-events-none absolute inset-8 rounded-full bg-[radial-gradient(circle,rgba(1,66,188,0.07),transparent_68%)]" />
