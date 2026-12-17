@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as FeedbackRouteImport } from './routes/feedback'
+import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminDashboardRouteImport } from './routes/admin/dashboard'
 import { Route as ProductsIdRouteImport } from './routes/products.$id'
 import { Route as ReviewTokenRouteImport } from './routes/review.$token'
@@ -28,6 +29,11 @@ const IndexRoute = IndexRouteImport.update({
 const FeedbackRoute = FeedbackRouteImport.update({
   id: '/feedback',
   path: '/feedback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminDashboardRoute = AdminDashboardRouteImport.update({
@@ -80,6 +86,7 @@ export interface FileRoutesByFullPath {
   '/admin/dashboard': typeof AdminDashboardRoute
   '/products/$id': typeof ProductsIdRoute
   '/review/$token': typeof ReviewTokenRoute
+  '/admin/': typeof AdminIndexRoute
   '/api/v1/products': typeof ApiV1ProductsRouteWithChildren
   '/api/v1/products/$id': typeof ApiV1ProductsIdRouteWithChildren
   '/api/v1/uploads/product-image': typeof ApiV1UploadsProductImageRoute
@@ -92,6 +99,7 @@ export interface FileRoutesByTo {
   '/admin/dashboard': typeof AdminDashboardRoute
   '/products/$id': typeof ProductsIdRoute
   '/review/$token': typeof ReviewTokenRoute
+  '/admin': typeof AdminIndexRoute
   '/api/v1/products': typeof ApiV1ProductsRouteWithChildren
   '/api/v1/products/$id': typeof ApiV1ProductsIdRouteWithChildren
   '/api/v1/uploads/product-image': typeof ApiV1UploadsProductImageRoute
@@ -105,6 +113,7 @@ export interface FileRoutesById {
   '/admin/dashboard': typeof AdminDashboardRoute
   '/products/$id': typeof ProductsIdRoute
   '/review/$token': typeof ReviewTokenRoute
+  '/admin/': typeof AdminIndexRoute
   '/api/v1/products': typeof ApiV1ProductsRouteWithChildren
   '/api/v1/products/$id': typeof ApiV1ProductsIdRouteWithChildren
   '/api/v1/uploads/product-image': typeof ApiV1UploadsProductImageRoute
@@ -119,6 +128,7 @@ export interface FileRouteTypes {
     | '/admin/dashboard'
     | '/products/$id'
     | '/review/$token'
+    | '/admin/'
     | '/api/v1/products'
     | '/api/v1/products/$id'
     | '/api/v1/uploads/product-image'
@@ -131,6 +141,7 @@ export interface FileRouteTypes {
     | '/admin/dashboard'
     | '/products/$id'
     | '/review/$token'
+    | '/admin'
     | '/api/v1/products'
     | '/api/v1/products/$id'
     | '/api/v1/uploads/product-image'
@@ -143,6 +154,7 @@ export interface FileRouteTypes {
     | '/admin/dashboard'
     | '/products/$id'
     | '/review/$token'
+    | '/admin/'
     | '/api/v1/products'
     | '/api/v1/products/$id'
     | '/api/v1/uploads/product-image'
@@ -156,6 +168,7 @@ export interface RootRouteChildren {
   AdminDashboardRoute: typeof AdminDashboardRoute
   ProductsIdRoute: typeof ProductsIdRoute
   ReviewTokenRoute: typeof ReviewTokenRoute
+  AdminIndexRoute: typeof AdminIndexRoute
   ApiV1ProductsRoute: typeof ApiV1ProductsRouteWithChildren
   ApiV1UploadsProductImageRoute: typeof ApiV1UploadsProductImageRoute
 }
@@ -174,6 +187,13 @@ declare module '@tanstack/react-router' {
       path: '/feedback'
       fullPath: '/feedback'
       preLoaderRoute: typeof FeedbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/dashboard': {
@@ -267,6 +287,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminDashboardRoute: AdminDashboardRoute,
   ProductsIdRoute: ProductsIdRoute,
   ReviewTokenRoute: ReviewTokenRoute,
+  AdminIndexRoute: AdminIndexRoute,
   ApiV1ProductsRoute: ApiV1ProductsRouteWithChildren,
   ApiV1UploadsProductImageRoute: ApiV1UploadsProductImageRoute,
 }
