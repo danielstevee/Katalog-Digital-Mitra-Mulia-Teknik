@@ -13,7 +13,11 @@ function isImageUrl(value: string): boolean {
   )
 }
 
-export function validateProductInput(input: ProductInput): ProductInputErrors {
+export function validateProductInput(
+  input: ProductInput,
+  options: { requireImage?: boolean } = {},
+): ProductInputErrors {
+  const { requireImage = true } = options
   const errors: ProductInputErrors = {}
 
   const name = input.name.trim()
@@ -33,7 +37,11 @@ export function validateProductInput(input: ProductInput): ProductInputErrors {
 
   if (!input.category.trim()) errors.category = 'Kategori wajib diisi.'
 
-  if (input.image_url && !isImageUrl(input.image_url))
+  const imageUrl = input.image_url?.trim() ?? ''
+  if (!imageUrl) {
+    if (requireImage)
+      errors.image_url = 'Foto produk wajib diunggah atau diisi URL.'
+  } else if (!isImageUrl(imageUrl))
     errors.image_url =
       'URL foto harus diawali http://, https://, atau data:image/.'
 

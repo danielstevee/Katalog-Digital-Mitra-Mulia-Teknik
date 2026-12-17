@@ -1,21 +1,32 @@
 import { timingSafeEqual } from 'node:crypto'
 import { z } from 'zod'
 
+const imageUrlSchema = z
+  .string()
+  .trim()
+  .url()
+  .refine((value) => {
+    try {
+      return ['http:', 'https:'].includes(new URL(value).protocol)
+    } catch {
+      return false
+    }
+  })
+
 export const createProductSchema = z
   .object({
     name: z.string().trim().min(1).max(120),
     description: z.string().trim().min(1).max(3000),
     category: z.string().trim().min(1).max(100),
     price: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).nullable(),
-    image_url: z
-      .string()
-      .url()
-      .refine((value) => ['http:', 'https:'].includes(new URL(value).protocol))
-      .nullable(),
+    image_url: imageUrlSchema,
   })
   .strict()
 
 export const updateProductSchema = createProductSchema
+  .extend({
+    image_url: imageUrlSchema.nullable(),
+  })
   .partial()
   .refine((value) => Object.keys(value).length > 0, {
     message: 'Minimal satu field harus diubah.',

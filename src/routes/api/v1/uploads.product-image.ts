@@ -21,13 +21,17 @@ export const Route = createFileRoute('/api/v1/uploads/product-image')({
         const authError = requireAdminSecret(request)
         if (authError) return authError
 
-        const supabaseUrl = process.env.SUPABASE_URL?.replace(/\/+$/, '')
-        const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
-        const bucket = process.env.SUPABASE_STORAGE_BUCKET || 'products'
+        const supabaseUrl = process.env.SUPABASE_URL?.trim().replace(/\/+$/, '')
+        const supabaseKey = (
+          process.env.SUPABASE_SECRET_KEY ||
+          process.env.SUPABASE_SERVICE_ROLE_KEY
+        )?.trim()
+        const bucket =
+          process.env.SUPABASE_STORAGE_BUCKET?.trim() || 'Gambar Produk'
 
-        if (!supabaseUrl || !serviceRoleKey) {
+        if (!supabaseUrl || !supabaseKey) {
           return jsonError(
-            'Upload foto membutuhkan SUPABASE_URL dan SUPABASE_SERVICE_ROLE_KEY.',
+            'Upload foto membutuhkan SUPABASE_URL dan SUPABASE_SECRET_KEY (atau SUPABASE_SERVICE_ROLE_KEY).',
             503,
           )
         }
@@ -80,16 +84,20 @@ export const Route = createFileRoute('/api/v1/uploads/product-image')({
           .join('/')
 
         try {
+          const uploadHeaders: Record<string, string> = {
+            apikey: supabaseKey,
+            'Content-Type': file.type,
+            'x-upsert': 'false',
+          }
+          if (!supabaseKey.startsWith('sb_')) {
+            uploadHeaders.Authorization = `Bearer ${supabaseKey}`
+          }
+
           const uploadResponse = await fetch(
             `${supabaseUrl}/storage/v1/object/${encodeURIComponent(bucket)}/${encodedPath}`,
             {
               method: 'POST',
-              headers: {
-                apikey: serviceRoleKey,
-                Authorization: `Bearer ${serviceRoleKey}`,
-                'Content-Type': file.type,
-                'x-upsert': 'false',
-              },
+              headers: uploadHeaders,
               body: await file.arrayBuffer(),
             },
           )

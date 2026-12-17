@@ -15,7 +15,7 @@ export default function ProductContactCTA({
         <h2 className="max-w-2xl text-xl leading-relaxed font-medium text-[#17191D] sm:text-2xl">
           Butuh jasa servis &amp; pemasangan{' '}
           <span className="font-semibold text-[#0142BC]">{productName}</span>{' '}
-          yang andal?
+          yang handal?
         </h2>
         <p className="mt-2 text-sm leading-6 text-[#5F6368]">
           Hubungi tim ahli kami untuk kebutuhan servis dan pemasangan

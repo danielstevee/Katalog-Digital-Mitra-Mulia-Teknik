@@ -154,6 +154,7 @@ export default function ProductManagementPage() {
     try {
       const uploadedUrl = await uploadProductImage(file, adminSecret.trim())
       setImageUrl(uploadedUrl)
+      setErrors((prev) => ({ ...prev, image_url: undefined }))
       setNotice({ type: 'success', text: 'Foto berhasil diunggah ke Supabase Storage.' })
     } catch (uploadError) {
       setNotice({
@@ -180,7 +181,9 @@ export default function ProductManagementPage() {
       image_url: imageUrl.trim() || null,
     }
 
-    const validation = validateProductInput(input)
+    const validation = validateProductInput(input, {
+      requireImage: editingId === null,
+    })
     setErrors(validation)
     if (hasErrors(validation)) {
       setNotice({ type: 'error', text: 'Periksa kembali field yang ditandai.' })
@@ -316,7 +319,11 @@ export default function ProductManagementPage() {
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
         <Card
           title={editingId === null ? 'Tambah produk' : `Edit produk ID ${editingId}`}
-          subtitle="Nama, kategori, dan deskripsi wajib diisi. Harga dan foto boleh dikosongkan."
+          subtitle={
+            editingId === null
+              ? 'Nama, kategori, deskripsi, dan foto produk wajib diisi. Harga boleh dikosongkan.'
+              : 'Nama, kategori, dan deskripsi wajib diisi. Harga dan foto boleh dikosongkan.'
+          }
           action={editingId !== null ? (
             <button type="button" onClick={clearForm} className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-ink-2 hover:bg-page">
               <X size={13} /> Batal edit
@@ -344,7 +351,7 @@ export default function ProductManagementPage() {
               <textarea className={`${INPUT} min-h-28 resize-y`} value={description} onChange={(event) => setDescription(event.target.value)} maxLength={3000} placeholder="Jelaskan fungsi dan informasi produk." />
             </Field>
 
-            <Field label="Foto produk" error={errors.image_url} hint="Unggah ke Supabase Storage (JPG/PNG/WebP maks. 5 MB) atau masukkan URL gambar. Bucket harus publik.">
+            <Field label="Foto produk" required={editingId === null} error={errors.image_url} hint="Unggah ke Supabase Storage (JPG/PNG/WebP maks. 5 MB) atau masukkan URL gambar. Bucket harus publik.">
               <div className="flex flex-wrap items-center gap-3">
                 {imageUrl ? (
                   <img src={imageUrl} alt="Pratinjau foto produk" className="h-20 w-20 rounded-xl border border-line object-cover" />
