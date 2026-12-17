@@ -23,11 +23,12 @@ export const Route = createFileRoute('/api/v1/products/$id')({
 
         try {
           const db = getDb()
-          const [product] = await db
+          const productRows = await db
             .select()
             .from(products)
             .where(eq(products.id, id))
             .limit(1)
+          const product = productRows.at(0)
 
           if (!product) return jsonError('Produk tidak ditemukan.', 404)
           return jsonSuccess(toProductDto(product), 'Product retrieved successfully')
@@ -69,11 +70,12 @@ export const Route = createFileRoute('/api/v1/products/$id')({
           if (patch.price !== undefined) values.price = patch.price
           if (patch.image_url !== undefined) values.imageUrl = patch.image_url
 
-          const [updated] = await db
+          const updatedRows = await db
             .update(products)
             .set(values)
             .where(eq(products.id, id))
             .returning()
+          const updated = updatedRows.at(0)
 
           if (!updated) return jsonError('Produk tidak ditemukan.', 404)
           await notifyAiReindex()
@@ -94,10 +96,11 @@ export const Route = createFileRoute('/api/v1/products/$id')({
 
         try {
           const db = getDb()
-          const [deleted] = await db
+          const deletedRows = await db
             .delete(products)
             .where(eq(products.id, id))
             .returning({ id: products.id })
+          const deleted = deletedRows.at(0)
 
           if (!deleted) return jsonError('Produk tidak ditemukan.', 404)
           // Recommendations and product events are removed by FK ON DELETE CASCADE.

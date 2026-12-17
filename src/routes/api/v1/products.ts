@@ -1,4 +1,5 @@
-import { and, asc, eq, ilike, or, type SQL } from 'drizzle-orm'
+import { and, asc, eq, ilike, or } from 'drizzle-orm'
+import type { SQL } from 'drizzle-orm'
 import { createFileRoute } from '@tanstack/react-router'
 
 import { getDb } from '@/db'
@@ -70,7 +71,7 @@ export const Route = createFileRoute('/api/v1/products')({
 
         try {
           const db = getDb()
-          const [created] = await db
+          const createdRows = await db
             .insert(products)
             .values({
               name: parsed.data.name,
@@ -80,6 +81,7 @@ export const Route = createFileRoute('/api/v1/products')({
               imageUrl: parsed.data.image_url,
             })
             .returning()
+          const created = createdRows.at(0)
 
           if (!created) return jsonError('Produk gagal dibuat.', 500)
           await notifyAiReindex()

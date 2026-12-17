@@ -12,11 +12,6 @@ function updateCache(products: Product[]): void {
   for (const listener of listeners) listener(products)
 }
 
-/** Dipertahankan untuk mock Magic Link Review yang masih membaca nama produk. */
-export function readProducts(): Product[] {
-  return productCache
-}
-
 export interface ProductsState {
   products: Product[]
   ready: boolean

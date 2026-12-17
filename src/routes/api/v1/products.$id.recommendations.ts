@@ -19,11 +19,12 @@ export const Route = createFileRoute('/api/v1/products/$id/recommendations')({
 
         try {
           const db = getDb()
-          const [source] = await db
+          const sourceRows = await db
             .select({ id: products.id })
             .from(products)
             .where(eq(products.id, productId))
             .limit(1)
+          const source = sourceRows.at(0)
 
           if (!source) return jsonError('Produk tidak ditemukan.', 404)
 
