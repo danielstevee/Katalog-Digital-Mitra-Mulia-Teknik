@@ -2,23 +2,23 @@ import { useMemo, useState } from 'react'
 
 import { Link2 } from 'lucide-react'
 
-import { Badge, Card, Select } from '../components/ui'
-import ReviewLinkModal from '../components/ReviewLinkModal'
-import ReviewLinksCard from '../components/ReviewLinksCard'
-import { rupiah, shortDate } from '../../products/lib/format'
-import { fileToDataUrl } from '../../products/lib/image'
+import { Badge, Card, Select } from '@/features/admin-dashboard/components/ui'
+import ReviewLinkModal from '@/features/admin-dashboard/components/ReviewLinkModal'
+import ReviewLinksCard from '@/features/admin-dashboard/components/ReviewLinksCard'
+import { rupiah, shortDate } from '@/features/products/lib/format'
+import { fileToDataUrl } from '@/features/products/lib/image'
 import {
   addProduct,
   resetProducts,
   useProducts,
-} from '../../products/lib/store'
+} from '@/features/products/lib/store'
 import type {
   Product,
   ProductInput,
   ProductInputErrors,
   ProductStatus,
-} from '../../products/lib/types'
-import { hasErrors, validateProductInput } from '../../products/lib/validate'
+} from '@/features/products/lib/types'
+import { hasErrors, validateProductInput } from '@/features/products/lib/validate'
 
 const INPUT =
   'w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm font-normal text-ink shadow-[0_1px_2px_rgba(12,45,87,0.04)] focus:border-brand focus:outline-none'

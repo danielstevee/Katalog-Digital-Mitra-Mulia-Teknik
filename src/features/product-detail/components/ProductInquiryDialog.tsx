@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Check, Copy, ExternalLink, X } from 'lucide-react'
-import type { CatalogItem } from '../../admin-dashboard/lib/types'
-import { formatRupiah } from '../lib/format'
+import type { CatalogItem } from '@/features/admin-dashboard/lib/types'
+import { formatRupiah } from '@/features/product-detail/lib/format'
 
 export type InquiryIntent = 'buy' | 'rent' | 'contact'
 

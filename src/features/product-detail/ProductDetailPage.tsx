@@ -4,7 +4,7 @@ import { ArrowLeft, CheckCircle2, Tag } from 'lucide-react'
 import type {
   CatalogItem,
   RecommendationsData,
-} from '../admin-dashboard/lib/types'
+} from '@/features/admin-dashboard/lib/types'
 import ProductActions from './components/ProductActions'
 import ProductBenefits from './components/ProductBenefits'
 import ProductContactCTA from './components/ProductContactCTA'

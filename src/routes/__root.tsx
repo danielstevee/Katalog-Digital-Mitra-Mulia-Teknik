@@ -6,12 +6,12 @@ import {
 } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
-import BottomNav from '../components/BottomNav'
-import Footer from '../components/Footer'
-import Header from '../components/Header'
-import PageIntro from '../components/PageIntro'
+import BottomNav from '@/components/BottomNav'
+import Footer from '@/components/Footer'
+import Header from '@/components/Header'
+import PageIntro from '@/components/PageIntro'
 
-import appCss from '../styles.css?url'
+import appCss from '@/styles.css?url'
 
 export const Route = createRootRoute({
   head: () => ({

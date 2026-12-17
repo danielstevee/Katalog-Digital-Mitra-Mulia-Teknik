@@ -3,10 +3,10 @@
 
 import { useState } from 'react'
 
-import { useReviewLinks } from '../../review-links/lib/useReviewLinks'
-import { REVIEW_LINK_STATUS_LABEL } from '../../review-links/lib/types'
-import type { ReviewLink, ReviewLinkStatus } from '../../review-links/lib/types'
-import { dateTime, shortToken } from '../../review-links/lib/format'
+import { useReviewLinks } from '@/features/review-links/lib/useReviewLinks'
+import { REVIEW_LINK_STATUS_LABEL } from '@/features/review-links/lib/types'
+import type { ReviewLink, ReviewLinkStatus } from '@/features/review-links/lib/types'
+import { dateTime, shortToken } from '@/features/review-links/lib/format'
 import { Card, Loading, ErrorBox } from './ui'
 import ReviewLinkActions from './ReviewLinkActions'
 

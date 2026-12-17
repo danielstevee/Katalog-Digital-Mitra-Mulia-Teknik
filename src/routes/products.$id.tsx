@@ -1,9 +1,9 @@
 ﻿import { createFileRoute, Link } from '@tanstack/react-router'
-import { useJson } from '../features/admin-dashboard/lib/useJson'
-import type { RecommendationsData } from '../features/admin-dashboard/lib/types'
-import ProductDetailPage from '../features/product-detail/ProductDetailPage'
-import { useProducts } from '../features/products/lib/store'
-import { isServiceCategory } from '../features/products/lib/category'
+import { useJson } from '@/features/admin-dashboard/lib/useJson'
+import type { RecommendationsData } from '@/features/admin-dashboard/lib/types'
+import ProductDetailPage from '@/features/product-detail/ProductDetailPage'
+import { useProducts } from '@/features/products/lib/store'
+import { isServiceCategory } from '@/features/products/lib/category'
 
 export const Route = createFileRoute('/products/$id')({
   component: ProductDetailRoute,

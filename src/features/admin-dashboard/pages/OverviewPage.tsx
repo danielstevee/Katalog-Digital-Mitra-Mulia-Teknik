@@ -14,10 +14,10 @@ import {
   YAxis,
 } from 'recharts'
 
-import { Card, ErrorBox, Loading, Select, StatStrip } from '../components/ui'
-import { dec, monthLabel, num, pct, rupiah } from '../lib/format'
-import type { DashboardData } from '../lib/types'
-import { useJson } from '../lib/useJson'
+import { Card, ErrorBox, Loading, Select, StatStrip } from '@/features/admin-dashboard/components/ui'
+import { dec, monthLabel, num, pct, rupiah } from '@/features/admin-dashboard/lib/format'
+import type { DashboardData } from '@/features/admin-dashboard/lib/types'
+import { useJson } from '@/features/admin-dashboard/lib/useJson'
 
 const AXIS = { fontSize: 12, fill: '#666666' }
 const BUCKETS = [

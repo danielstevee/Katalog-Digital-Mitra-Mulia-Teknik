@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { ArrowUpRight, Search } from 'lucide-react'
 
-import { toProductTitle } from '../features/product-detail/lib/format'
-import { useCatalogProducts } from '../features/products/lib/useCatalogProducts'
+import { toProductTitle } from '@/features/product-detail/lib/format'
+import { useCatalogProducts } from '@/features/products/lib/useCatalogProducts'
 
 const MAX_RESULTS = 8
 

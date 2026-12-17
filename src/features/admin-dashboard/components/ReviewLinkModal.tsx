@@ -4,10 +4,10 @@
 import { useEffect, useState } from 'react'
 import { CheckCircle2, Link2, X } from 'lucide-react'
 
-import { generateReviewLink } from '../../review-links/lib/api'
-import { dateTime } from '../../review-links/lib/format'
-import type { Product } from '../../products/lib/types'
-import type { ReviewLink } from '../../review-links/lib/types'
+import { generateReviewLink } from '@/features/review-links/lib/api'
+import { dateTime } from '@/features/review-links/lib/format'
+import type { Product } from '@/features/products/lib/types'
+import type { ReviewLink } from '@/features/review-links/lib/types'
 import ReviewLinkActions from './ReviewLinkActions'
 
 interface ReviewLinkModalProps {

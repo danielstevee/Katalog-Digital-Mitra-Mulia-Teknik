@@ -1,4 +1,4 @@
-import { pct } from '../lib/format'
+import { pct } from '@/features/admin-dashboard/lib/format'
 
 const MAX = 0.6 // skala pengukur 0–60%
 const CX = 120

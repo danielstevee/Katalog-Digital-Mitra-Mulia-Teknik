@@ -1,7 +1,7 @@
 import type { FormEvent } from 'react'
 import { MessageCircle } from 'lucide-react'
 
-import { contactInfo } from '../data/home'
+import { contactInfo } from '@/data/home'
 
 export default function Contact() {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {

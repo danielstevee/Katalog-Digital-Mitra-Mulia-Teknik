@@ -11,11 +11,11 @@ import {
   YAxis,
 } from 'recharts'
 
-import RiskGauge from '../components/RiskGauge'
-import { Badge, Card, ErrorBox, Loading, Select } from '../components/ui'
-import { dec, pct, riskLevel } from '../lib/format'
-import type { CancelRiskData } from '../lib/types'
-import { useJson } from '../lib/useJson'
+import RiskGauge from '@/features/admin-dashboard/components/RiskGauge'
+import { Badge, Card, ErrorBox, Loading, Select } from '@/features/admin-dashboard/components/ui'
+import { dec, pct, riskLevel } from '@/features/admin-dashboard/lib/format'
+import type { CancelRiskData } from '@/features/admin-dashboard/lib/types'
+import { useJson } from '@/features/admin-dashboard/lib/useJson'
 
 const PREP_HINT =
   'Jalankan `python data-science/scripts/prep_dashboard.py` untuk membuat file data, lalu muat ulang halaman.'

@@ -2,11 +2,11 @@ import { useState } from 'react'
 
 import { createFileRoute } from '@tanstack/react-router'
 
-import Logo from '../../features/admin-dashboard/components/Logo'
-import CancelRiskPage from '../../features/admin-dashboard/pages/CancelRiskPage'
-import OverviewPage from '../../features/admin-dashboard/pages/OverviewPage'
-import ProductManagementPage from '../../features/admin-dashboard/pages/ProductManagementPage'
-import RecommendationPage from '../../features/admin-dashboard/pages/RecommendationPage'
+import Logo from '@/features/admin-dashboard/components/Logo'
+import CancelRiskPage from '@/features/admin-dashboard/pages/CancelRiskPage'
+import OverviewPage from '@/features/admin-dashboard/pages/OverviewPage'
+import ProductManagementPage from '@/features/admin-dashboard/pages/ProductManagementPage'
+import RecommendationPage from '@/features/admin-dashboard/pages/RecommendationPage'
 
 export const Route = createFileRoute('/admin/dashboard')({
   component: DashboardPage,

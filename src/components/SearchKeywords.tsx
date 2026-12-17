@@ -1,4 +1,4 @@
-import { searchKeywordRows } from '../data/home'
+import { searchKeywordRows } from '@/data/home'
 
 const keywordSizeClass: Record<'lg' | 'sm', string> = {
   lg: 'text-[clamp(20px,2.4vw,30px)]',

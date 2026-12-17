@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { ArrowRight, ArrowUpRight, Search } from 'lucide-react'
 
-import { toProductTitle } from '../features/product-detail/lib/format'
-import { useCatalogProducts } from '../features/products/lib/useCatalogProducts'
+import { toProductTitle } from '@/features/product-detail/lib/format'
+import { useCatalogProducts } from '@/features/products/lib/useCatalogProducts'
 
 const ALL_CATEGORIES = 'all'
 

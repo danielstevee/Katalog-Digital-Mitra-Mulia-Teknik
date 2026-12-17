@@ -1,14 +1,14 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import BrandShowcase from '../components/BrandShowcase'
-import Contact from '../components/Contact'
-import HeroCarousel from '../components/HeroCarousel'
-import ProductShowcase from '../components/ProductShowcase'
-import Reveal from '../components/Reveal'
-import SearchKeywords from '../components/SearchKeywords'
-import ServiceShowcase from '../components/ServiceShowcase'
-import Testimonial from '../components/Testimonial'
-import WhyChooseUs from '../components/WhyChooseUs'
+import BrandShowcase from '@/components/BrandShowcase'
+import Contact from '@/components/Contact'
+import HeroCarousel from '@/components/HeroCarousel'
+import ProductShowcase from '@/components/ProductShowcase'
+import Reveal from '@/components/Reveal'
+import SearchKeywords from '@/components/SearchKeywords'
+import ServiceShowcase from '@/components/ServiceShowcase'
+import Testimonial from '@/components/Testimonial'
+import WhyChooseUs from '@/components/WhyChooseUs'
 
 export const Route = createFileRoute('/')({ component: Home })
 

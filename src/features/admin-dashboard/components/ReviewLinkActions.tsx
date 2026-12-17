@@ -4,9 +4,9 @@
 import { Check, Copy, MessageCircle } from 'lucide-react'
 import { useState } from 'react'
 
-import { copyText } from '../../review-links/lib/clipboard'
-import type { ReviewLink } from '../../review-links/lib/types'
-import { openReviewShareUrl } from '../../review-links/lib/whatsapp'
+import { copyText } from '@/features/review-links/lib/clipboard'
+import type { ReviewLink } from '@/features/review-links/lib/types'
+import { openReviewShareUrl } from '@/features/review-links/lib/whatsapp'
 
 interface ReviewLinkActionsProps {
   link: ReviewLink

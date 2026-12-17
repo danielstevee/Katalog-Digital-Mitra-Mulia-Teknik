@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ArrowRight, Star } from 'lucide-react'
 
-import { testimonialSummary, testimonials } from '../data/home'
+import { testimonialSummary, testimonials } from '@/data/home'
 
 const scrollAreaClass =
   'mt-[22px] flex gap-5 overflow-x-auto overscroll-x-contain snap-x snap-mandatory scroll-thin mx-[calc(var(--page-gutter)*-1)] px-[var(--page-gutter)] pb-2 md:mx-0 md:grid md:grid-cols-2 md:max-h-[620px] md:overflow-y-auto md:overscroll-contain md:px-0 md:pb-0 md:pr-3.5 md:snap-none'

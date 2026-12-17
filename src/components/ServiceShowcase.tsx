@@ -1,6 +1,6 @@
 import { ArrowUpRight } from 'lucide-react'
 
-import { serviceItems } from '../data/home'
+import { serviceItems } from '@/data/home'
 
 export default function ServiceShowcase() {
   return (

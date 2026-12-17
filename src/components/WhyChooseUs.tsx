@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { whyUsItems } from '../data/home'
+import { whyUsItems } from '@/data/home'
 
 export default function WhyChooseUs() {
   const [activeIndex, setActiveIndex] = useState(0)

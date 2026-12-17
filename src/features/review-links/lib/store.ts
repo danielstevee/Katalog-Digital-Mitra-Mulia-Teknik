@@ -6,7 +6,7 @@
 // POST/GET /api/admin/review-links (API_CONTRACT.md v1.3). Hook dan komponen
 // tidak perlu berubah karena tipe datanya mengikuti kontrak tersebut.
 
-import { readProducts } from '../../products/lib/store'
+import { readProducts } from '@/features/products/lib/store'
 
 import type { ReviewLink, ReviewLinkStatus } from './types'
 

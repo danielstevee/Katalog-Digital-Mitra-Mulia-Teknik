@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { homeSlides } from '../data/home'
+import { homeSlides } from '@/data/home'
 
 const SLIDE_DURATION = 5000
 

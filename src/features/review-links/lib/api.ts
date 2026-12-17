@@ -4,7 +4,7 @@
 // Penyimpanan memakai localStorage; ketika backend siap, ganti fungsi di
 // bawah dengan fetch tanpa mengubah komponen dashboard.
 
-import { readProducts } from '../../products/lib/store'
+import { readProducts } from '@/features/products/lib/store'
 
 import { insertReviewLink, readReviewLinks } from './store'
 import { ReviewLinkApiError } from './types'
