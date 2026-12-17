@@ -1,8 +1,8 @@
 import { eq } from 'drizzle-orm'
 import { createFileRoute } from '@tanstack/react-router'
 
-import { getDb } from '../../../db'
-import { products } from '../../../db/schema'
+import { getDb } from '@/db'
+import { products } from '@/db/schema'
 import {
   jsonError,
   jsonSuccess,
@@ -12,7 +12,7 @@ import {
   requireAdminSecret,
   toProductDto,
   updateProductSchema,
-} from '../../../server/product-api'
+} from '@/server/product-api'
 
 export const Route = createFileRoute('/api/v1/products/$id')({
   server: {
