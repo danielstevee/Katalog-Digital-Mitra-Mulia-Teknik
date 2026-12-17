@@ -7,14 +7,6 @@ import { useCatalogProducts } from '@/features/products/lib/useCatalogProducts'
 
 const ALL_CATEGORIES = 'all'
 
-const CATEGORY_LABELS: Record<string, string> = {
-  'PREFILTER AFTERFILTER': 'Prefilter',
-  'OIL FILTER': 'Oil Filter',
-  'SPAREPART MEREK': 'Sparepart Merek',
-  'SPAREPART CONTROLLER': 'Sparepart Controller',
-  'UNIT KOMPRESOR': 'Unit Kompresor',
-}
-
 const chipClass =
   'cursor-pointer border px-4 py-[9px] text-sm transition-colors'
 
@@ -27,21 +19,18 @@ const swipeItemClass =
 const swipeHintClass =
   'mb-0 mt-3 flex items-center justify-between gap-3 text-[13px] text-[var(--sea-ink-soft)] min-[820px]:hidden'
 
-function toCategoryLabel(subcategory: string): string {
-  return (
-    CATEGORY_LABELS[subcategory] ??
-    toProductTitle(subcategory.replaceAll('_', ' '))
-  )
+function toCategoryLabel(category: string): string {
+  return toProductTitle(category.replaceAll('_', ' '))
 }
 
 export default function ProductShowcase() {
   const { products, isLoading } = useCatalogProducts()
   const [query, setQuery] = useState('')
-  const [subcategory, setSubcategory] = useState(ALL_CATEGORIES)
+  const [category, setCategory] = useState(ALL_CATEGORIES)
 
   const categories = useMemo(
     () =>
-      Array.from(new Set(products.map((item) => item.subcategory))).sort(
+      Array.from(new Set(products.map((item) => item.category))).sort(
         (a, b) => a.localeCompare(b, 'id'),
       ),
     [products],
@@ -52,12 +41,13 @@ export default function ProductShowcase() {
 
     return products.filter(
       (item) =>
-        (subcategory === ALL_CATEGORIES || item.subcategory === subcategory) &&
+        (category === ALL_CATEGORIES || item.category === category) &&
         (!q ||
           item.name.toLowerCase().includes(q) ||
-          item.description.toLowerCase().includes(q)),
+          item.description.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q)),
     )
-  }, [products, query, subcategory])
+  }, [products, query, category])
 
   return (
     <section
@@ -98,10 +88,10 @@ export default function ProductShowcase() {
       >
         <button
           type="button"
-          aria-pressed={subcategory === ALL_CATEGORIES}
-          onClick={() => setSubcategory(ALL_CATEGORIES)}
+          aria-pressed={category === ALL_CATEGORIES}
+          onClick={() => setCategory(ALL_CATEGORIES)}
           className={`${chipClass} ${
-            subcategory === ALL_CATEGORIES
+            category === ALL_CATEGORIES
               ? 'border-[var(--brand-blue)] bg-[var(--brand-blue)] text-white'
               : 'border-[rgba(17,24,39,0.3)] bg-white text-[var(--sea-ink)] hover:border-[var(--brand-blue)] hover:text-[var(--brand-blue)]'
           }`}
@@ -112,10 +102,10 @@ export default function ProductShowcase() {
           <button
             key={item}
             type="button"
-            aria-pressed={subcategory === item}
-            onClick={() => setSubcategory(item)}
+            aria-pressed={category === item}
+            onClick={() => setCategory(item)}
             className={`${chipClass} ${
-              subcategory === item
+              category === item
                 ? 'border-[var(--brand-blue)] bg-[var(--brand-blue)] text-white'
                 : 'border-[rgba(17,24,39,0.3)] bg-white text-[var(--sea-ink)] hover:border-[var(--brand-blue)] hover:text-[var(--brand-blue)]'
             }`}

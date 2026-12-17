@@ -23,7 +23,7 @@ export default function ProductSearch() {
       (item) =>
         item.name.toLowerCase().includes(q) ||
         item.description.toLowerCase().includes(q) ||
-        item.subcategory.toLowerCase().includes(q),
+        item.category.toLowerCase().includes(q),
     )
 
     matches.sort(
@@ -123,7 +123,7 @@ export default function ProductSearch() {
                     {toProductTitle(item.name)}
                   </span>
                   <span className="truncate text-xs text-[var(--sea-ink-soft)]">
-                    {toProductTitle(item.subcategory)}
+                    {toProductTitle(item.category)}
                   </span>
                 </span>
                 <ArrowUpRight
