@@ -107,43 +107,53 @@ export const productRecommendations = pgTable(
   ],
 )
 
-export const productEvents = pgTable(
-  'product_events',
+// export const productEvents = pgTable(
+//   'product_events',
+//   {
+//     id: serial().primaryKey(),
+//     productId: integer('product_id')
+//       .notNull()
+//       .references(() => products.id, { onDelete: 'cascade' }),
+//     eventType: productEventType('event_type').notNull(),
+//     sessionId: text('session_id'),
+//     createdAt: timestamp('created_at', { withTimezone: true })
+//       .notNull()
+//       .defaultNow(),
+//   },
+//   (table) => [
+//     index('product_events_product_id_idx').on(table.productId),
+//     index('product_events_event_type_idx').on(table.eventType),
+//     index('product_events_session_created_idx').on(
+//       table.sessionId,
+//       table.createdAt,
+//     ),
+//     index('product_events_created_at_idx').on(table.createdAt),
+//   ],
+// )
+
+export const feedbackInvites = pgTable(
+  'feedback_invites',
   {
     id: serial().primaryKey(),
+    token: text().notNull().unique(),
     productId: integer('product_id')
       .notNull()
       .references(() => products.id, { onDelete: 'cascade' }),
-    eventType: productEventType('event_type').notNull(),
-    sessionId: text('session_id'),
+    orderRef: text('order_ref').notNull().unique(),
+    category: feedbackCategory().notNull(),
+    itemName: text('item_name').notNull(),
+    customerName: text('customer_name').notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    usedAt: timestamp('used_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()
       .defaultNow(),
   },
   (table) => [
-    index('product_events_product_id_idx').on(table.productId),
-    index('product_events_event_type_idx').on(table.eventType),
-    index('product_events_session_created_idx').on(
-      table.sessionId,
-      table.createdAt,
-    ),
-    index('product_events_created_at_idx').on(table.createdAt),
+    index('feedback_invites_product_id_idx').on(table.productId),
+    index('feedback_invites_created_at_idx').on(table.createdAt),
   ],
 )
-
-export const feedbackInvites = pgTable('feedback_invites', {
-  id: serial().primaryKey(),
-  token: text().notNull().unique(),
-  orderRef: text('order_ref').notNull().unique(),
-  category: feedbackCategory().notNull(),
-  itemName: text('item_name').notNull(),
-  customerName: text('customer_name').notNull(),
-  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
-  usedAt: timestamp('used_at', { withTimezone: true }),
-  createdAt: timestamp('created_at', { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-})
 
 export const feedback = pgTable(
   'feedback',
@@ -180,7 +190,8 @@ export const feedback = pgTable(
 )
 
 export const productsRelations = relations(products, ({ many }) => ({
-  events: many(productEvents),
+  // events: many(productEvents),
+  feedbackInvites: many(feedbackInvites),
   recommendations: many(productRecommendations, {
     relationName: 'product_recommendations_source',
   }),
@@ -205,16 +216,20 @@ export const productRecommendationsRelations = relations(
   }),
 )
 
-export const productEventsRelations = relations(productEvents, ({ one }) => ({
-  product: one(products, {
-    fields: [productEvents.productId],
-    references: [products.id],
-  }),
-}))
+// export const productEventsRelations = relations(productEvents, ({ one }) => ({
+//   product: one(products, {
+//     fields: [productEvents.productId],
+//     references: [products.id],
+//   }),
+// }))
 
 export const feedbackInvitesRelations = relations(
   feedbackInvites,
   ({ one }) => ({
+    product: one(products, {
+      fields: [feedbackInvites.productId],
+      references: [products.id],
+    }),
     feedback: one(feedback, {
       fields: [feedbackInvites.id],
       references: [feedback.inviteId],

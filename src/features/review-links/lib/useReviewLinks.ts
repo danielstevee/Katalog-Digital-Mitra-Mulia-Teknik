@@ -1,27 +1,16 @@
-// Hook daftar Magic Link Review. Memulai dari state kosong lalu memuat
-// dari mock API di client sehingga aman dipakai saat render server.
-
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { listReviewLinks } from './api'
-import { REVIEW_LINKS_STORAGE_KEY, subscribeReviewLinks } from './store'
 import { ReviewLinkApiError } from './types'
 import type { ReviewLink } from './types'
 
 export interface ReviewLinksState {
   links: ReviewLink[]
-  /** false selama render server / sebelum mock API selesai dibaca. */
+  /** false sebelum data pertama kali selesai dimuat. */
   ready: boolean
   error: string | null
-  /** Muat ulang data (mis. setelah generate link). */
+  /** Muat ulang data dari database. */
   refresh: () => Promise<void>
-}
-
-function errorMessage(error: unknown): string {
-  if (error instanceof ReviewLinkApiError || error instanceof Error) {
-    return error.message
-  }
-  return 'Daftar link gagal dimuat.'
 }
 
 export function useReviewLinks(): ReviewLinksState {
@@ -41,7 +30,11 @@ export function useReviewLinks(): ReviewLinksState {
       }
     } catch (error) {
       if (sequence === sequenceRef.current) {
-        setState({ links: [], ready: true, error: errorMessage(error) })
+        const apiError = ReviewLinkApiError.from(
+          error,
+          'Daftar link gagal dimuat.',
+        )
+        setState({ links: [], ready: true, error: apiError.message })
       }
     }
   }, [])
@@ -49,29 +42,18 @@ export function useReviewLinks(): ReviewLinksState {
   useEffect(() => {
     void refresh()
 
-    const unsubscribe = subscribeReviewLinks(() => {
-      void refresh()
-    })
-    const onStorage = (event: StorageEvent) => {
-      if (event.key === null || event.key === REVIEW_LINKS_STORAGE_KEY) {
-        void refresh()
-      }
-    }
     const onFocus = () => {
       void refresh()
     }
-    // Perbarui status expiry tanpa perlu reload halaman.
+    // Perbarui status expiry secara berkala tanpa reload halaman.
     const timer = window.setInterval(() => {
       void refresh()
     }, 30_000)
 
-    window.addEventListener('storage', onStorage)
     window.addEventListener('focus', onFocus)
 
     return () => {
       sequenceRef.current += 1
-      unsubscribe()
-      window.removeEventListener('storage', onStorage)
       window.removeEventListener('focus', onFocus)
       window.clearInterval(timer)
     }

@@ -1,18 +1,28 @@
-// Bentuk data Magic Link Review. Penamaan mengikuti API_CONTRACT.md v1.3
-// (snake_case) agar mock frontend mudah diganti dengan fetch ke endpoint
-// /api/admin/review-links tanpa mengubah komponen yang memakainya.
-
 export type ReviewLinkStatus = 'active' | 'used' | 'expired'
 
-/** Link yang sudah dibuat, diterima API admin dan ditampilkan di dashboard. */
+export type FeedbackCategory = 'service' | 'purchase' | 'rental'
+
+export type ReviewLinkErrorCode =
+  | 'INVALID_PRODUCT_ID'
+  | 'PRODUCT_NOT_FOUND'
+  | 'INVALID_ORDER_REF'
+  | 'DUPLICATE_ORDER_REF'
+  | 'INVALID_CATEGORY'
+  | 'INVALID_CUSTOMER_NAME'
+  | 'INVALID_EXPIRY'
+  | 'DATABASE_ERROR'
+  | 'NETWORK_ERROR'
+
+/** Link ulasan yang tersimpan di database dan ditampilkan di dashboard admin. */
 export interface ReviewLink {
   id: number
   token: string
   magic_url: string
   product_id: number
   product_name: string
-  /** Nama customer pada saat link dibuat; null bila tidak diisi. */
-  customer_name: string | null
+  order_ref: string
+  category: FeedbackCategory
+  customer_name: string
   status: ReviewLinkStatus
   /** ISO timestamp UTC. */
   expires_at: string
@@ -20,26 +30,44 @@ export interface ReviewLink {
   created_at: string
 }
 
-/** Payload generate untuk POST /api/admin/review-links. */
+/** Payload untuk membuat magic link review baru. */
 export interface CreateReviewLinkInput {
   product_id: number
-  /** Opsional, maksimal 80 karakter setelah dipangkas. */
-  customer_name?: string | null
+  order_ref: string
+  category: FeedbackCategory
+  customer_name: string
   /** Opsional, 1–90 hari; default 7. */
   expires_in_days?: number
 }
 
-/** Error mock yang meniru format error server (404 / 410 / 422). */
 export class ReviewLinkApiError extends Error {
-  readonly status: number
-  readonly code: string
+  override readonly name = 'ReviewLinkApiError'
 
-  constructor(status: number, code: string, message: string) {
-    super(message)
-    this.name = 'ReviewLinkApiError'
-    this.status = status
-    this.code = code
+  constructor(
+    readonly status: number,
+    readonly code: ReviewLinkErrorCode,
+    message: string,
+    options?: ErrorOptions,
+  ) {
+    super(message, options)
   }
+
+  static from(
+    error: unknown,
+    fallbackMessage = 'Terjadi kesalahan pada layanan link ulasan.',
+  ): ReviewLinkApiError {
+    if (error instanceof ReviewLinkApiError) return error
+    const message = error instanceof Error ? error.message : fallbackMessage
+    return new ReviewLinkApiError(500, 'DATABASE_ERROR', message, {
+      cause: error,
+    })
+  }
+}
+
+export const FEEDBACK_CATEGORY_LABEL: Record<FeedbackCategory, string> = {
+  purchase: 'Pembelian',
+  rental: 'Sewa',
+  service: 'Servis',
 }
 
 export const REVIEW_LINK_STATUS_LABEL: Record<ReviewLinkStatus, string> = {

@@ -1,7 +1,5 @@
 import { useMemo } from 'react'
 
-import type { RecommendationsData } from '@/features/admin-dashboard/lib/types'
-import { useJson } from '@/features/admin-dashboard/lib/useJson'
 import { useProducts } from './store'
 
 const PRODUCT_IMAGE = '/PREFILTER AFTERFILTER ECOAIR-Photoroom 1.png'

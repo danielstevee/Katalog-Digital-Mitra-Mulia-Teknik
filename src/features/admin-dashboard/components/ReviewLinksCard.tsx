@@ -4,7 +4,10 @@
 import { useState } from 'react'
 
 import { useReviewLinks } from '@/features/review-links/lib/useReviewLinks'
-import { REVIEW_LINK_STATUS_LABEL } from '@/features/review-links/lib/types'
+import {
+  FEEDBACK_CATEGORY_LABEL,
+  REVIEW_LINK_STATUS_LABEL,
+} from '@/features/review-links/lib/types'
 import type { ReviewLink, ReviewLinkStatus } from '@/features/review-links/lib/types'
 import { dateTime, shortToken } from '@/features/review-links/lib/format'
 import { Card, Loading, ErrorBox } from './ui'
@@ -46,7 +49,7 @@ export default function ReviewLinksCard() {
   return (
     <Card
       title="Magic Link Review"
-      subtitle="Riwayat link ulasan produk · data demo front-end"
+      subtitle="Riwayat link ulasan produk tersimpan di database"
       action={
         <div
           className="flex flex-wrap gap-2"
@@ -120,14 +123,15 @@ export default function ReviewLinksCard() {
                       {link.product_name}
                     </p>
                     <p className="text-xs text-ink-2">
-                      Produk #{link.product_id} ·{' '}
+                      {link.order_ref} · {FEEDBACK_CATEGORY_LABEL[link.category]}{' '}
+                      ·{' '}
                       <code className="text-[11px]">
                         {shortToken(link.token)}
                       </code>
                     </p>
                   </td>
                   <td className="py-2.5 pr-3 text-ink-2">
-                    {link.customer_name ?? '—'}
+                    {link.customer_name}
                   </td>
                   <td className="py-2.5 pr-3">
                     <span
@@ -162,10 +166,10 @@ export default function ReviewLinksCard() {
       )}
 
       <p className="mt-3 text-xs text-ink-2">
-        Status Active/Used/Expired dihitung dari masa berlaku pada mock. Link
-        hasil generate belum dapat dibuka karena halaman{' '}
+        Status Active/Used/Expired dihitung dari masa berlaku dan status
+        penggunaan token di database. Halaman{' '}
         <code className="rounded bg-page px-1 py-0.5">/review/[token]</code>{' '}
-        belum termasuk lingkup.
+        belum tersedia.
       </p>
     </Card>
   )

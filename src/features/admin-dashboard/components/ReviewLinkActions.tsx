@@ -4,7 +4,6 @@
 import { Check, Copy, MessageCircle } from 'lucide-react'
 import { useState } from 'react'
 
-import { copyText } from '@/features/review-links/lib/clipboard'
 import type { ReviewLink } from '@/features/review-links/lib/types'
 import { openReviewShareUrl } from '@/features/review-links/lib/whatsapp'
 
@@ -26,7 +25,7 @@ export default function ReviewLinkActions({
 
   async function onCopy() {
     try {
-      await copyText(link.magic_url)
+      await navigator.clipboard.writeText(link.magic_url)
       setCopied(true)
       setCopyFailed(false)
     } catch {

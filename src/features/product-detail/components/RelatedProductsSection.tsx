@@ -1,9 +1,6 @@
 import { ArrowRight } from 'lucide-react'
 import RelatedProducts from '@/features/admin-dashboard/components/RelatedProducts'
-import type {
-  CatalogItem,
-  RecommendationsData,
-} from '@/features/admin-dashboard/lib/types'
+import type { RecommendedProduct } from '@/features/products/lib/types'
 
 interface RelatedProductsSectionProps {
   products: RecommendedProduct[]

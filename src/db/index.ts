@@ -1,14 +1,15 @@
 
-import { drizzle } from 'drizzle-orm/node-postgres'
+import { drizzle } from 'drizzle-orm/postgres-js'
+import postgres from 'postgres'
 
 import * as schema from './schema.ts'
 
-type Database = ReturnType<typeof drizzle>
+type Database = ReturnType<typeof drizzle<typeof schema>>
 
-let database: Database | undefined
+let instance: Database | undefined
 
 export function getDb(): Database {
-  if (database) return database
+  if (instance) return instance
 
   const connectionString = process.env.DATABASE_URL
 
@@ -18,7 +19,9 @@ export function getDb(): Database {
     )
   }
 
-  database = drizzle(connectionString, { schema })
+  // Supabase transaction-mode pooler does not support prepared statements.
+  const client = postgres(connectionString, { prepare: false })
+  instance = drizzle(client, { schema })
 
-  return database
+  return instance
 }

@@ -5,11 +5,11 @@
 import type { ReviewLink } from './types'
 
 export function buildReviewShareUrl(link: ReviewLink): string {
-  const greeting = link.customer_name ? `Halo ${link.customer_name},` : 'Halo,'
   const message = [
-    greeting,
+    `Halo ${link.customer_name},`,
     'terima kasih telah menggunakan produk kami.',
     `Produk: ${link.product_name}`,
+    `Referensi pesanan: ${link.order_ref}`,
     'Mohon bantu ulas pengalaman Anda melalui tautan berikut:',
     link.magic_url,
     'Terima kasih atas ulasannya.',

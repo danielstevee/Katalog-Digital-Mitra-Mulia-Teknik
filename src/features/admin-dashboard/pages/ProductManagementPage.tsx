@@ -1,23 +1,21 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link2, Pencil, Plus, RefreshCw, Trash2, Upload, X } from 'lucide-react'
 
-import { Link2 } from 'lucide-react'
-
-import { Badge, Card, Select } from '@/features/admin-dashboard/components/ui'
+import { Card } from '@/features/admin-dashboard/components/ui'
 import ReviewLinkModal from '@/features/admin-dashboard/components/ReviewLinkModal'
 import ReviewLinksCard from '@/features/admin-dashboard/components/ReviewLinksCard'
-import { rupiah, shortDate } from '@/features/products/lib/format'
-import { fileToDataUrl } from '@/features/products/lib/image'
 import {
-  addProduct,
-  resetProducts,
-  useProducts,
-} from '@/features/products/lib/store'
+  createProduct,
+  deleteProduct,
+  updateProduct,
+  uploadProductImage,
+} from '@/features/products/lib/api'
+import { rupiah, shortDate } from '@/features/products/lib/format'
+import { useProducts } from '@/features/products/lib/store'
 import type {
   Product,
   ProductInput,
   ProductInputErrors,
-  ProductStatus,
 } from '@/features/products/lib/types'
 import { hasErrors, validateProductInput } from '@/features/products/lib/validate'
 

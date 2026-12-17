@@ -1,5 +1,4 @@
 // Modal generate Magic Link Review pada dashboard admin.
-// Front-end only: hasil link disimpan sementara di localStorage browser.
 
 import { useEffect, useState } from 'react'
 import { CheckCircle2, Link2, X } from 'lucide-react'
@@ -7,7 +6,11 @@ import { CheckCircle2, Link2, X } from 'lucide-react'
 import { generateReviewLink } from '@/features/review-links/lib/api'
 import { dateTime } from '@/features/review-links/lib/format'
 import type { Product } from '@/features/products/lib/types'
-import type { ReviewLink } from '@/features/review-links/lib/types'
+import { FEEDBACK_CATEGORY_LABEL } from '@/features/review-links/lib/types'
+import type {
+  FeedbackCategory,
+  ReviewLink,
+} from '@/features/review-links/lib/types'
 import ReviewLinkActions from './ReviewLinkActions'
 
 interface ReviewLinkModalProps {
@@ -18,6 +21,12 @@ interface ReviewLinkModalProps {
 const INPUT =
   'w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm font-normal text-ink shadow-[0_1px_2px_rgba(12,45,87,0.04)] focus:border-brand focus:outline-none'
 
+const CATEGORY_OPTIONS: { value: FeedbackCategory; label: string }[] = [
+  { value: 'purchase', label: FEEDBACK_CATEGORY_LABEL.purchase },
+  { value: 'rental', label: FEEDBACK_CATEGORY_LABEL.rental },
+  { value: 'service', label: FEEDBACK_CATEGORY_LABEL.service },
+]
+
 const EXPIRY_OPTIONS = [
   { value: '1', label: '1 hari' },
   { value: '7', label: '7 hari (default)' },
@@ -25,10 +34,26 @@ const EXPIRY_OPTIONS = [
   { value: '30', label: '30 hari' },
 ]
 
+function inferCategory(productCategory: string): FeedbackCategory {
+  const lower = productCategory.toLowerCase()
+  if (lower.includes('sewa') || lower.includes('rental')) return 'rental'
+  if (
+    lower.includes('servis') ||
+    lower.includes('service') ||
+    lower.includes('jasa')
+  ) {
+    return 'service'
+  }
+  return 'purchase'
+}
+
 export default function ReviewLinkModal({
   product,
   onClose,
 }: ReviewLinkModalProps) {
+  const defaultCategory = inferCategory(product.category)
+  const [orderRef, setOrderRef] = useState('')
+  const [category, setCategory] = useState<FeedbackCategory>(defaultCategory)
   const [customerName, setCustomerName] = useState('')
   const [expiresInDays, setExpiresInDays] = useState('7')
   const [createdLink, setCreatedLink] = useState<ReviewLink | null>(null)
@@ -45,6 +70,8 @@ export default function ReviewLinkModal({
 
   function resetForm() {
     setCreatedLink(null)
+    setOrderRef('')
+    setCategory(defaultCategory)
     setCustomerName('')
     setExpiresInDays('7')
     setBusy(false)
@@ -55,7 +82,21 @@ export default function ReviewLinkModal({
     event.preventDefault()
     if (busy) return
 
+    const ref = orderRef.trim()
+    if (!ref) {
+      setError('Referensi pesanan wajib diisi.')
+      return
+    }
+    if (ref.length > 80) {
+      setError('Referensi pesanan maksimal 80 karakter.')
+      return
+    }
+
     const name = customerName.trim()
+    if (!name) {
+      setError('Nama customer wajib diisi.')
+      return
+    }
     if (name.length > 80) {
       setError('Nama customer maksimal 80 karakter.')
       return
@@ -66,7 +107,9 @@ export default function ReviewLinkModal({
     try {
       const link = await generateReviewLink({
         product_id: product.id,
-        customer_name: name || null,
+        order_ref: ref,
+        category,
+        customer_name: name,
         expires_in_days: Number(expiresInDays),
       })
       setCreatedLink(link)
@@ -148,17 +191,6 @@ export default function ReviewLinkModal({
           </div>
         </div>
 
-        <div
-          role="note"
-          className="mt-4 rounded-xl border border-warning/40 bg-[#fff8e6] px-3 py-2.5 text-[13px] text-ink"
-        >
-          <b>Data demo front-end.</b> Link disimpan di browser ini. Halaman{' '}
-          <code className="rounded bg-white/70 px-1 py-0.5 text-xs">
-            /review/[token]
-          </code>{' '}
-          dan backend belum tersedia, sehingga link belum dapat dibuka.
-        </div>
-
         {error && (
           <p
             role="alert"
@@ -177,9 +209,21 @@ export default function ReviewLinkModal({
               </p>
               <dl className="mt-3 space-y-1.5 text-sm">
                 <div className="flex justify-between gap-3">
+                  <dt className="text-ink-2">Referensi pesanan</dt>
+                  <dd className="text-right font-medium text-ink">
+                    {createdLink.order_ref}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <dt className="text-ink-2">Kategori</dt>
+                  <dd className="text-right font-medium text-ink">
+                    {FEEDBACK_CATEGORY_LABEL[createdLink.category]}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-3">
                   <dt className="text-ink-2">Customer</dt>
                   <dd className="text-right font-medium text-ink">
-                    {createdLink.customer_name ?? 'Tanpa nama'}
+                    {createdLink.customer_name}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-3">
@@ -222,48 +266,91 @@ export default function ReviewLinkModal({
           <form onSubmit={onSubmit} className="mt-5 space-y-4" noValidate>
             <div className="flex flex-col gap-1.5">
               <label
+                htmlFor="review-order-ref"
+                className="text-[13px] font-medium text-ink-2"
+              >
+                Referensi pesanan <span className="text-critical">*</span>
+              </label>
+              <input
+                id="review-order-ref"
+                className={INPUT}
+                value={orderRef}
+                onChange={(event) => setOrderRef(event.target.value)}
+                placeholder="mis. INV-2026-001"
+                maxLength={80}
+                required
+                autoFocus
+              />
+              <span className="text-xs font-normal text-ink-2">
+                Nomor invoice atau referensi pesanan unik untuk link ini.
+              </span>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label
                 htmlFor="review-customer-name"
                 className="text-[13px] font-medium text-ink-2"
               >
-                Nama customer
+                Nama customer <span className="text-critical">*</span>
               </label>
               <input
                 id="review-customer-name"
                 className={INPUT}
                 value={customerName}
                 onChange={(event) => setCustomerName(event.target.value)}
-                placeholder="mis. Ibu Sari (opsional)"
+                placeholder="mis. Ibu Sari"
                 maxLength={80}
-                autoFocus
+                required
               />
               <span className="text-xs font-normal text-ink-2">
-                Opsional. Nama ini dapat ditampilkan sebagai prefill di halaman
-                review nanti.
+                Nama customer ditampilkan pada halaman ulasan dan pesan WhatsApp.
               </span>
             </div>
 
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="review-expiry"
-                className="text-[13px] font-medium text-ink-2"
-              >
-                Masa berlaku link
-              </label>
-              <select
-                id="review-expiry"
-                className={INPUT}
-                value={expiresInDays}
-                onChange={(event) => setExpiresInDays(event.target.value)}
-              >
-                {EXPIRY_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-              <span className="text-xs font-normal text-ink-2">
-                Link berubah menjadi Expired setelah masa berlaku habis.
-              </span>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="review-category"
+                  className="text-[13px] font-medium text-ink-2"
+                >
+                  Jenis transaksi <span className="text-critical">*</span>
+                </label>
+                <select
+                  id="review-category"
+                  className={INPUT}
+                  value={category}
+                  onChange={(event) =>
+                    setCategory(event.target.value as FeedbackCategory)
+                  }
+                >
+                  {CATEGORY_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="review-expiry"
+                  className="text-[13px] font-medium text-ink-2"
+                >
+                  Masa berlaku link
+                </label>
+                <select
+                  id="review-expiry"
+                  className={INPUT}
+                  value={expiresInDays}
+                  onChange={(event) => setExpiresInDays(event.target.value)}
+                >
+                  {EXPIRY_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">

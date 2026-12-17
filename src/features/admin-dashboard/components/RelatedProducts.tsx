@@ -1,4 +1,8 @@
-import type { CatalogItem, RecommendationsData } from '@/features/admin-dashboard/lib/types'
+import type {
+  CatalogItem,
+  RecommendationsData,
+} from '@/features/admin-dashboard/lib/types'
+import type { RecommendedProduct } from '@/features/products/lib/types'
 import { ArrowUpRight, Package, Wrench } from 'lucide-react'
 
 import { Badge } from './ui'

@@ -22,6 +22,20 @@
       "when": 1797476372547,
       "tag": "0002_omniscient_supernaut",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797492772423,
+      "tag": "0003_dashing_tusk",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797499207561,
+      "tag": "0004_feedback_invites_product_id",
+      "breakpoints": true
     }
   ]
 }

@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { ArrowLeft, CheckCircle2, Tag } from 'lucide-react'
+import { ArrowLeft, Tag } from 'lucide-react'
 import type {
-  CatalogItem,
-  RecommendationsData,
-} from '@/features/admin-dashboard/lib/types'
+  Product,
+  RecommendedProduct,
+} from '@/features/products/lib/types'
 import ProductActions from './components/ProductActions'
 import ProductBenefits from './components/ProductBenefits'
 import ProductContactCTA from './components/ProductContactCTA'
