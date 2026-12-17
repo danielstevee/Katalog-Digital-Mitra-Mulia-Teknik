@@ -17,6 +17,8 @@ interface FeedbackPageProps {
   productName?: string
   productImageSrc?: string
   companyName?: string
+  customerName?: string
+  orderRef?: string
   onSubmitFeedback?: (payload: FeedbackSubmission) => void | Promise<void>
 }
 
@@ -24,6 +26,8 @@ export default function FeedbackPengguna({
   productName = '[Nama Produk]',
   productImageSrc,
   companyName = 'Mitra Mulia Teknik',
+  customerName,
+  orderRef,
   onSubmitFeedback,
 }: FeedbackPageProps) {
   const [overallRating, setOverallRating] = useState(0)
@@ -78,8 +82,12 @@ export default function FeedbackPengguna({
       setOverallRating(0)
       setCriteriaRatings({})
       setReview('')
-    } catch {
-      setErrorMessage('Gagal mengirim ulasan. Silakan coba lagi.')
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error && error.message
+          ? error.message
+          : 'Gagal mengirim ulasan. Silakan coba lagi.',
+      )
     } finally {
       setIsSubmitting(false)
     }
@@ -94,6 +102,8 @@ export default function FeedbackPengguna({
           productName={productName}
           productImageSrc={productImageSrc}
           companyName={companyName}
+          customerName={customerName}
+          orderRef={orderRef}
         />
 
         <div className="flex flex-col gap-9">

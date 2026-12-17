@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as FeedbackRouteImport } from './routes/feedback'
 import { Route as AdminDashboardRouteImport } from './routes/admin/dashboard'
 import { Route as ProductsIdRouteImport } from './routes/products.$id'
+import { Route as ReviewTokenRouteImport } from './routes/review.$token'
 import { Route as ApiV1ProductsRouteImport } from './routes/api/v1/products'
 import { Route as ApiV1ProductsIdRouteImport } from './routes/api/v1/products.$id'
 import { Route as ApiV1UploadsProductImageRouteImport } from './routes/api/v1/uploads.product-image'
@@ -36,6 +37,11 @@ const AdminDashboardRoute = AdminDashboardRouteImport.update({
 const ProductsIdRoute = ProductsIdRouteImport.update({
   id: '/products/$id',
   path: '/products/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReviewTokenRoute = ReviewTokenRouteImport.update({
+  id: '/review/$token',
+  path: '/review/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiV1ProductsRoute = ApiV1ProductsRouteImport.update({
@@ -66,6 +72,7 @@ export interface FileRoutesByFullPath {
   '/feedback': typeof FeedbackRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/products/$id': typeof ProductsIdRoute
+  '/review/$token': typeof ReviewTokenRoute
   '/api/v1/products': typeof ApiV1ProductsRouteWithChildren
   '/api/v1/products/$id': typeof ApiV1ProductsIdRouteWithChildren
   '/api/v1/uploads/product-image': typeof ApiV1UploadsProductImageRoute
@@ -76,6 +83,7 @@ export interface FileRoutesByTo {
   '/feedback': typeof FeedbackRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/products/$id': typeof ProductsIdRoute
+  '/review/$token': typeof ReviewTokenRoute
   '/api/v1/products': typeof ApiV1ProductsRouteWithChildren
   '/api/v1/products/$id': typeof ApiV1ProductsIdRouteWithChildren
   '/api/v1/uploads/product-image': typeof ApiV1UploadsProductImageRoute
@@ -87,6 +95,7 @@ export interface FileRoutesById {
   '/feedback': typeof FeedbackRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/products/$id': typeof ProductsIdRoute
+  '/review/$token': typeof ReviewTokenRoute
   '/api/v1/products': typeof ApiV1ProductsRouteWithChildren
   '/api/v1/products/$id': typeof ApiV1ProductsIdRouteWithChildren
   '/api/v1/uploads/product-image': typeof ApiV1UploadsProductImageRoute
@@ -99,6 +108,7 @@ export interface FileRouteTypes {
     | '/feedback'
     | '/admin/dashboard'
     | '/products/$id'
+    | '/review/$token'
     | '/api/v1/products'
     | '/api/v1/products/$id'
     | '/api/v1/uploads/product-image'
@@ -109,6 +119,7 @@ export interface FileRouteTypes {
     | '/feedback'
     | '/admin/dashboard'
     | '/products/$id'
+    | '/review/$token'
     | '/api/v1/products'
     | '/api/v1/products/$id'
     | '/api/v1/uploads/product-image'
@@ -119,6 +130,7 @@ export interface FileRouteTypes {
     | '/feedback'
     | '/admin/dashboard'
     | '/products/$id'
+    | '/review/$token'
     | '/api/v1/products'
     | '/api/v1/products/$id'
     | '/api/v1/uploads/product-image'
@@ -130,6 +142,7 @@ export interface RootRouteChildren {
   FeedbackRoute: typeof FeedbackRoute
   AdminDashboardRoute: typeof AdminDashboardRoute
   ProductsIdRoute: typeof ProductsIdRoute
+  ReviewTokenRoute: typeof ReviewTokenRoute
   ApiV1ProductsRoute: typeof ApiV1ProductsRouteWithChildren
   ApiV1UploadsProductImageRoute: typeof ApiV1UploadsProductImageRoute
 }
@@ -162,6 +175,13 @@ declare module '@tanstack/react-router' {
       path: '/products/$id'
       fullPath: '/products/$id'
       preLoaderRoute: typeof ProductsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/review/$token': {
+      id: '/review/$token'
+      path: '/review/$token'
+      fullPath: '/review/$token'
+      preLoaderRoute: typeof ReviewTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/v1/products': {
@@ -224,6 +244,7 @@ const rootRouteChildren: RootRouteChildren = {
   FeedbackRoute: FeedbackRoute,
   AdminDashboardRoute: AdminDashboardRoute,
   ProductsIdRoute: ProductsIdRoute,
+  ReviewTokenRoute: ReviewTokenRoute,
   ApiV1ProductsRoute: ApiV1ProductsRouteWithChildren,
   ApiV1UploadsProductImageRoute: ApiV1UploadsProductImageRoute,
 }

@@ -10,6 +10,12 @@ export type ReviewLinkErrorCode =
   | 'INVALID_CATEGORY'
   | 'INVALID_CUSTOMER_NAME'
   | 'INVALID_EXPIRY'
+  | 'REVIEW_LINK_NOT_FOUND'
+  | 'REVIEW_LINK_EXPIRED'
+  | 'REVIEW_LINK_USED'
+  | 'INVALID_RATING'
+  | 'INVALID_COMMENT'
+  | 'DUPLICATE_FEEDBACK'
   | 'DATABASE_ERROR'
   | 'NETWORK_ERROR'
 
@@ -38,6 +44,43 @@ export interface CreateReviewLinkInput {
   customer_name: string
   /** Opsional, 1–90 hari; default 7. */
   expires_in_days?: number
+}
+
+/** Data link ulasan publik yang sudah tervalidasi aktif untuk mengisi form feedback. */
+export interface PublicReviewLink {
+  status: 'active'
+  order_ref: string
+  category: FeedbackCategory
+  customer_name: string
+  expires_at: string
+  product: {
+    id: number
+    name: string
+    category: string
+    image_url: string | null
+  }
+}
+
+/** Payload pengiriman ulasan dari halaman publik /review/$token. */
+export interface SubmitReviewInput {
+  token: string
+  rating: number
+  comment: string
+}
+
+/** Hasil pengiriman ulasan yang berhasil disimpan ke database. */
+export interface SubmittedReview {
+  id: number
+  product_id: number
+  order_ref: string
+  customer_name: string
+  rating: number
+  comment: string
+  created_at: string
+  link: {
+    status: 'used'
+    used_at: string
+  }
 }
 
 export class ReviewLinkApiError extends Error {

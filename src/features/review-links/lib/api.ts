@@ -1,7 +1,18 @@
-import { createReviewLinkFn, listReviewLinksFn } from './server'
+import {
+  createReviewLinkFn,
+  getPublicReviewLinkFn,
+  listReviewLinksFn,
+  submitReviewByTokenFn,
+} from './server'
 import type { ReviewLinkServerResult } from './server'
 import { ReviewLinkApiError } from './types'
-import type { CreateReviewLinkInput, ReviewLink } from './types'
+import type {
+  CreateReviewLinkInput,
+  PublicReviewLink,
+  ReviewLink,
+  SubmitReviewInput,
+  SubmittedReview,
+} from './types'
 
 function withOrigin(link: ReviewLink): ReviewLink {
   if (typeof window === 'undefined' || !link.magic_url.startsWith('/')) {
@@ -36,5 +47,25 @@ export async function generateReviewLink(
     return withOrigin(unwrap(await createReviewLinkFn({ data: input })))
   } catch (error) {
     throw ReviewLinkApiError.from(error, 'Link ulasan gagal dibuat.')
+  }
+}
+
+export async function getPublicReviewLink(
+  token: string,
+): Promise<PublicReviewLink> {
+  try {
+    return unwrap(await getPublicReviewLinkFn({ data: token }))
+  } catch (error) {
+    throw ReviewLinkApiError.from(error, 'Link ulasan gagal dimuat.')
+  }
+}
+
+export async function submitReviewByToken(
+  input: SubmitReviewInput,
+): Promise<SubmittedReview> {
+  try {
+    return unwrap(await submitReviewByTokenFn({ data: input }))
+  } catch (error) {
+    throw ReviewLinkApiError.from(error, 'Gagal mengirim ulasan.')
   }
 }

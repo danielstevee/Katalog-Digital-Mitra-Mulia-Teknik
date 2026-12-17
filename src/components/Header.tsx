@@ -10,7 +10,8 @@ export default function Header() {
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   })
-  const isFeedback = pathname === '/feedback'
+  const isFeedback =
+    pathname === '/feedback' || pathname.startsWith('/review/')
 
   return (
     <header className="sticky top-0 z-50 border-b border-[var(--line)] bg-[var(--header-bg)] backdrop-blur-[10px]">

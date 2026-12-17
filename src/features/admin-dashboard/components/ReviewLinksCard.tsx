@@ -167,9 +167,8 @@ export default function ReviewLinksCard() {
 
       <p className="mt-3 text-xs text-ink-2">
         Status Active/Used/Expired dihitung dari masa berlaku dan status
-        penggunaan token di database. Halaman{' '}
-        <code className="rounded bg-page px-1 py-0.5">/review/[token]</code>{' '}
-        belum tersedia.
+        penggunaan token di database. Link aktif mengarah ke halaman{' '}
+        <code className="rounded bg-page px-1 py-0.5">/review/[token]</code>.
       </p>
     </Card>
   )

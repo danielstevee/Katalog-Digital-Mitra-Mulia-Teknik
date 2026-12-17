@@ -1,15 +1,18 @@
 import { randomBytes } from 'node:crypto'
 
-import { desc, eq } from 'drizzle-orm'
+import { and, desc, eq, gt, isNull } from 'drizzle-orm'
 
 import { getDb } from '@/db'
-import { feedbackInvites, products } from '@/db/schema'
+import { feedback, feedbackInvites, products } from '@/db/schema'
 import type {
   CreateReviewLinkInput,
   FeedbackCategory,
+  PublicReviewLink,
   ReviewLink,
   ReviewLinkErrorCode,
   ReviewLinkStatus,
+  SubmitReviewInput,
+  SubmittedReview,
 } from '@/features/review-links/lib/types'
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -17,6 +20,7 @@ const DEFAULT_EXPIRY_DAYS = 7
 const MAX_EXPIRY_DAYS = 90
 const MAX_CUSTOMER_NAME_LENGTH = 80
 const MAX_ORDER_REF_LENGTH = 80
+const MAX_COMMENT_LENGTH = 2000
 const VALID_CATEGORIES = new Set<FeedbackCategory>([
   'service',
   'purchase',
@@ -202,5 +206,216 @@ export async function createReviewLinkInDb(
     }
     console.error('[createReviewLinkInDb]', error)
     return fail(500, 'DATABASE_ERROR', 'Link ulasan gagal disimpan ke database.')
+  }
+}
+
+export async function getPublicReviewLinkFromDb(
+  rawToken: string,
+): Promise<ReviewLinkServerResult<PublicReviewLink>> {
+  const token = rawToken.trim()
+  if (!token) {
+    return fail(
+      404,
+      'REVIEW_LINK_NOT_FOUND',
+      'Link ulasan tidak ditemukan atau sudah tidak berlaku.',
+    )
+  }
+
+  try {
+    const db = getDb()
+    const rows = await db
+      .select({
+        invite: feedbackInvites,
+        product: {
+          id: products.id,
+          name: products.name,
+          category: products.category,
+          imageUrl: products.imageUrl,
+        },
+      })
+      .from(feedbackInvites)
+      .innerJoin(products, eq(feedbackInvites.productId, products.id))
+      .where(eq(feedbackInvites.token, token))
+      .limit(1)
+
+    const row = rows.at(0)
+    if (!row) {
+      return fail(
+        404,
+        'REVIEW_LINK_NOT_FOUND',
+        'Link ulasan tidak ditemukan atau sudah tidak berlaku.',
+      )
+    }
+
+    const status = getReviewLinkStatus(row.invite)
+    if (status === 'used') {
+      return fail(
+        410,
+        'REVIEW_LINK_USED',
+        'Link ulasan ini sudah pernah digunakan.',
+      )
+    }
+    if (status === 'expired') {
+      return fail(
+        410,
+        'REVIEW_LINK_EXPIRED',
+        'Masa berlaku link ulasan ini sudah habis.',
+      )
+    }
+
+    return {
+      ok: true,
+      data: {
+        status: 'active',
+        order_ref: row.invite.orderRef,
+        category: row.invite.category,
+        customer_name: row.invite.customerName,
+        expires_at: row.invite.expiresAt.toISOString(),
+        product: {
+          id: row.product.id,
+          name: row.product.name,
+          category: row.product.category,
+          image_url: row.product.imageUrl,
+        },
+      },
+    }
+  } catch (error) {
+    console.error('[getPublicReviewLinkFromDb]', error)
+    return fail(
+      500,
+      'DATABASE_ERROR',
+      'Gagal memuat data link ulasan. Silakan coba lagi.',
+    )
+  }
+}
+
+export async function submitReviewByTokenInDb(
+  data: SubmitReviewInput,
+): Promise<ReviewLinkServerResult<SubmittedReview>> {
+  const token = data.token.trim()
+  if (!token) {
+    return fail(404, 'REVIEW_LINK_NOT_FOUND', 'Link ulasan tidak ditemukan.')
+  }
+
+  if (!Number.isInteger(data.rating) || data.rating < 1 || data.rating > 5) {
+    return fail(
+      422,
+      'INVALID_RATING',
+      'Penilaian bintang harus berupa angka 1 sampai 5.',
+    )
+  }
+
+  const comment = data.comment.trim()
+  if (!comment) {
+    return fail(422, 'INVALID_COMMENT', 'Ulasan wajib diisi.')
+  }
+  if (comment.length > MAX_COMMENT_LENGTH) {
+    return fail(
+      422,
+      'INVALID_COMMENT',
+      `Ulasan maksimal ${MAX_COMMENT_LENGTH} karakter.`,
+    )
+  }
+
+  try {
+    const db = getDb()
+    return await db.transaction(async (tx) => {
+      const now = new Date()
+      const claimedRows = await tx
+        .update(feedbackInvites)
+        .set({ usedAt: now })
+        .where(
+          and(
+            eq(feedbackInvites.token, token),
+            isNull(feedbackInvites.usedAt),
+            gt(feedbackInvites.expiresAt, now),
+          ),
+        )
+        .returning()
+
+      const claimed = claimedRows.at(0)
+      if (!claimed) {
+        const existingRows = await tx
+          .select({
+            usedAt: feedbackInvites.usedAt,
+            expiresAt: feedbackInvites.expiresAt,
+          })
+          .from(feedbackInvites)
+          .where(eq(feedbackInvites.token, token))
+          .limit(1)
+
+        const existing = existingRows.at(0)
+        if (!existing) {
+          return fail(
+            404,
+            'REVIEW_LINK_NOT_FOUND',
+            'Link ulasan tidak ditemukan.',
+          )
+        }
+        if (existing.usedAt) {
+          return fail(
+            410,
+            'REVIEW_LINK_USED',
+            'Link ulasan ini sudah pernah digunakan.',
+          )
+        }
+        return fail(
+          410,
+          'REVIEW_LINK_EXPIRED',
+          'Masa berlaku link ulasan ini sudah habis.',
+        )
+      }
+
+      const insertedRows = await tx
+        .insert(feedback)
+        .values({
+          inviteId: claimed.id,
+          orderRef: claimed.orderRef,
+          category: claimed.category,
+          itemName: claimed.itemName,
+          customerName: claimed.customerName,
+          rating: data.rating,
+          message: comment,
+        })
+        .returning()
+
+      const created = insertedRows.at(0)
+      if (!created) {
+        throw new Error('Feedback gagal disimpan.')
+      }
+
+      const usedAt = claimed.usedAt ?? now
+
+      return {
+        ok: true,
+        data: {
+          id: created.id,
+          product_id: claimed.productId,
+          order_ref: created.orderRef,
+          customer_name: created.customerName,
+          rating: created.rating,
+          comment: created.message,
+          created_at: created.createdAt.toISOString(),
+          link: {
+            status: 'used',
+            used_at: usedAt.toISOString(),
+          },
+        },
+      }
+    })
+  } catch (error) {
+    if (isPgUniqueViolation(error)) {
+      return fail(
+        409,
+        'DUPLICATE_FEEDBACK',
+        'Ulasan untuk pesanan ini sudah pernah dikirim.',
+      )
+    }
+    console.error('[submitReviewByTokenInDb]', error)
+    return fail(
+      500,
+      'DATABASE_ERROR',
+      'Gagal mengirim ulasan. Silakan coba lagi.',
+    )
   }
 }
