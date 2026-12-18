@@ -4,12 +4,22 @@ import { z } from 'zod'
 
 import { getDb } from '@/db'
 import { productEvents, products } from '@/db/schema'
+import { checkRateLimit, getClientIpFromRequest } from '@/server/rate-limit'
+import type { RateLimitRule } from '@/server/rate-limit'
 import {
   jsonError,
   jsonSuccess,
+  methodNotAllowed,
+  optionsResponse,
   parseProductId,
   readJsonBody,
 } from '@/server/product-api'
+
+const ALLOW = 'POST, OPTIONS'
+const methodNotAllowedHandler = () => methodNotAllowed(ALLOW)
+
+/** Batas wajar per IP: satu pengunjung jarang membuka lebih dari 60 produk per menit. */
+const EVENT_RATE_LIMIT: RateLimitRule = { limit: 60, windowMs: 60_000 }
 
 /**
  * Catat minat pengunjung (tanpa data pribadi) untuk rekomendasi "Sering dicari bersama".
@@ -29,6 +39,21 @@ export const Route = createFileRoute('/api/v1/products/$id/events')({
   server: {
     handlers: {
       POST: async ({ request, params }) => {
+        const limit = checkRateLimit(
+          `products:events:${getClientIpFromRequest(request)}`,
+          EVENT_RATE_LIMIT,
+        )
+        if (!limit.ok) {
+          return jsonError(
+            'Terlalu banyak permintaan. Coba lagi nanti.',
+            429,
+            null,
+            {
+              'Retry-After': String(limit.retryAfterSeconds),
+            },
+          )
+        }
+
         const productId = parseProductId(params.id)
         if (!productId) return jsonError('ID produk tidak valid.', 400)
 
@@ -65,6 +90,11 @@ export const Route = createFileRoute('/api/v1/products/$id/events')({
           return jsonError('Gagal mencatat event.', 500)
         }
       },
+      GET: methodNotAllowedHandler,
+      PUT: methodNotAllowedHandler,
+      PATCH: methodNotAllowedHandler,
+      DELETE: methodNotAllowedHandler,
+      OPTIONS: () => optionsResponse(ALLOW),
     },
   },
 })

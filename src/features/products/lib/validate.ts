@@ -2,15 +2,23 @@
 // agar bisa ditampilkan inline di bawah input terkait.
 import type { ProductInput, ProductInputErrors } from './types'
 
+import {
+  hasProductImageExtension,
+  PRODUCT_IMAGE_URL_ERROR,
+} from './image-rules'
+
 const NAME_MAX = 120
 const DESCRIPTION_MAX = 3000
 
 function isImageUrl(value: string): boolean {
-  return (
-    value.startsWith('http://') ||
-    value.startsWith('https://') ||
-    value.startsWith('data:image/')
-  )
+  if (!value.startsWith('http://') && !value.startsWith('https://')) {
+    return false
+  }
+  try {
+    return hasProductImageExtension(new URL(value).pathname)
+  } catch {
+    return false
+  }
 }
 
 export function validateProductInput(
@@ -30,7 +38,8 @@ export function validateProductInput(
   else if (description.length > DESCRIPTION_MAX)
     errors.description = `Deskripsi maksimal ${DESCRIPTION_MAX} karakter.`
 
-  if (!Number.isFinite(input.price)) errors.price = 'Harga wajib diisi angka.'
+  if (input.price === null || !Number.isFinite(input.price))
+    errors.price = 'Harga wajib diisi angka.'
   else if (input.price < 0) errors.price = 'Harga tidak boleh negatif.'
   else if (!Number.isInteger(input.price))
     errors.price = 'Harga harus berupa bilangan bulat (tanpa desimal).'
@@ -41,9 +50,9 @@ export function validateProductInput(
   if (!imageUrl) {
     if (requireImage)
       errors.image_url = 'Foto produk wajib diunggah atau diisi URL.'
-  } else if (!isImageUrl(imageUrl))
-    errors.image_url =
-      'URL foto harus diawali http://, https://, atau data:image/.'
+  } else if (!isImageUrl(imageUrl)) {
+    errors.image_url = PRODUCT_IMAGE_URL_ERROR
+  }
 
   return errors
 }

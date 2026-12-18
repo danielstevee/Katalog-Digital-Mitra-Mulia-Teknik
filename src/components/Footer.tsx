@@ -99,7 +99,10 @@ export default function Footer() {
       </div>
 
       <div className="mmt-container pt-12 pb-8 max-[820px]:pb-24">
-        <p className="m-0 text-center text-[15px] leading-6 text-white">
+        <p
+          className="m-0 text-center text-[15px] leading-6 text-white"
+          suppressHydrationWarning
+        >
           &copy; {year} CV. Mitra Mulia Teknik. Hak cipta dilindungi.
         </p>
       </div>

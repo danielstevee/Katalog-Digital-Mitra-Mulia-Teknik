@@ -55,6 +55,7 @@ export default function FeedbackPengguna({
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (isSubmitting) return
     setErrorMessage('')
     setSuccessMessage('')
 
