@@ -13,7 +13,7 @@ import {
   jsonError,
   jsonSuccess,
   methodNotAllowed,
-  notifyAiReindex,
+  notifyCatalogChanged,
   optionsResponse,
   parseProductId,
   readJsonBody,
@@ -102,7 +102,7 @@ export const Route = createFileRoute('/api/v1/products/$id')({
           const updated = updatedRows.at(0)
 
           if (!updated) return jsonError('Produk tidak ditemukan.', 404)
-          await notifyAiReindex()
+          await notifyCatalogChanged()
 
           return jsonSuccess(toProductDto(updated), 'Product updated successfully')
         } catch (error) {
@@ -141,7 +141,7 @@ export const Route = createFileRoute('/api/v1/products/$id')({
 
           if (!deleted) return jsonError('Produk tidak ditemukan.', 404)
           // Recommendations and product events are removed by FK ON DELETE CASCADE.
-          await notifyAiReindex()
+          await notifyCatalogChanged()
 
           return jsonSuccess(deleted, 'Product deleted successfully')
         } catch (error) {
