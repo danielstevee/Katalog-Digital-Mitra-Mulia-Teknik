@@ -30,7 +30,8 @@ export function validateProductInput(
   else if (description.length > DESCRIPTION_MAX)
     errors.description = `Deskripsi maksimal ${DESCRIPTION_MAX} karakter.`
 
-  if (!Number.isFinite(input.price)) errors.price = 'Harga wajib diisi angka.'
+  if (input.price === null || !Number.isFinite(input.price))
+    errors.price = 'Harga wajib diisi angka.'
   else if (input.price < 0) errors.price = 'Harga tidak boleh negatif.'
   else if (!Number.isInteger(input.price))
     errors.price = 'Harga harus berupa bilangan bulat (tanpa desimal).'

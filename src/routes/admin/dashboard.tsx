@@ -88,14 +88,16 @@ function DashboardPage() {
         </div>
       </header>
 
-      <div className="border-b border-warning/40 bg-[#fff8e6]">
-        <p
-          role="note"
-          className="mx-auto max-w-7xl px-4 py-2.5 text-[13px] text-ink sm:px-6"
-        >
-          <b>Data pesanan sintetis</b> untuk demonstrasi.
-        </p>
-      </div>
+      {tab === 'risk' && (
+        <div className="border-b border-warning/40 bg-[#fff8e6]">
+          <p
+            role="note"
+            className="mx-auto max-w-7xl px-4 py-2.5 text-[13px] text-ink sm:px-6"
+          >
+            <b>Data pesanan sintetis</b> untuk demonstrasi pada tab ini.
+          </p>
+        </div>
+      )}
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
         <Page />

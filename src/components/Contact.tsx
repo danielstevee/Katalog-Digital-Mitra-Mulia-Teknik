@@ -2,6 +2,7 @@ import type { FormEvent } from 'react'
 import { MessageCircle } from 'lucide-react'
 
 import { contactInfo } from '@/data/home'
+import { trackWhatsAppClick } from '@/lib/track'
 
 export default function Contact() {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -12,6 +13,7 @@ export default function Contact() {
     if (!name || !message) return
 
     const text = `Halo ${contactInfo.company},\n\nNama: ${name}\nPesan: ${message}`
+    trackWhatsAppClick('contact')
     window.open(
       `${contactInfo.whatsappUrl}?text=${encodeURIComponent(text)}`,
       '_blank',

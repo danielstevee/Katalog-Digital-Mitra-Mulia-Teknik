@@ -14,7 +14,8 @@ type RatingFilter = 'all' | 5 | 4 | 3 | 2 | 1
 
 const RATING_LEVELS = [5, 4, 3, 2, 1] as const
 
-const CATEGORY_LABELS: Record<ProductFeedbackCategory, string> = {
+// Partial agar kategori tak dikenal dari server tetap punya fallback teks.
+const CATEGORY_LABELS: Partial<Record<ProductFeedbackCategory, string>> = {
   purchase: 'Pembelian',
   rental: 'Penyewaan',
   service: 'Servis',

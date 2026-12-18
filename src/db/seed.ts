@@ -4,8 +4,10 @@ import { fileURLToPath } from 'node:url'
 
 import { inArray, sql } from 'drizzle-orm'
 
-import { db } from './index.ts'
+import { getDb } from './index.ts'
 import { productRecommendations, products } from './schema.ts'
+
+const db = getDb()
 
 type ProductSeedRow = {
   id: number

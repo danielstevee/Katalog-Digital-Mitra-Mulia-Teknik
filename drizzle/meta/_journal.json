@@ -43,6 +43,13 @@
       "when": 1797586717679,
       "tag": "0005_add_pin_and_admin_sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797594477852,
+      "tag": "0006_third_bishop",
+      "breakpoints": true
     }
   ]
 }
