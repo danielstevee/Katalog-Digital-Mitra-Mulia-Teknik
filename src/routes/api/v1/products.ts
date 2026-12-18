@@ -11,13 +11,19 @@ import {
 } from '@/server/rate-limit'
 import {
   createProductSchema,
+  databaseErrorResponse,
   jsonError,
   jsonSuccess,
+  methodNotAllowed,
   notifyAiReindex,
+  optionsResponse,
   readJsonBody,
   requireAdminSecret,
   toProductDto,
 } from '@/server/product-api'
+
+const ALLOW = 'GET, HEAD, POST, OPTIONS'
+const methodNotAllowedHandler = () => methodNotAllowed(ALLOW)
 
 export const Route = createFileRoute('/api/v1/products')({
   server: {
@@ -53,8 +59,11 @@ export const Route = createFileRoute('/api/v1/products')({
             'Products retrieved successfully',
           )
         } catch (error) {
-          console.error('[GET /api/v1/products]', error)
-          return jsonError('Gagal mengambil data produk.', 500)
+          return databaseErrorResponse(
+            '[GET /api/v1/products]',
+            error,
+            'Gagal mengambil data produk.',
+          )
         }
       },
 
@@ -107,10 +116,18 @@ export const Route = createFileRoute('/api/v1/products')({
             201,
           )
         } catch (error) {
-          console.error('[POST /api/v1/products]', error)
-          return jsonError('Gagal menyimpan produk.', 500)
+          return databaseErrorResponse(
+            '[POST /api/v1/products]',
+            error,
+            'Gagal menyimpan produk.',
+          )
         }
       },
+
+      PUT: methodNotAllowedHandler,
+      PATCH: methodNotAllowedHandler,
+      DELETE: methodNotAllowedHandler,
+      OPTIONS: () => optionsResponse(ALLOW),
     },
   },
 })

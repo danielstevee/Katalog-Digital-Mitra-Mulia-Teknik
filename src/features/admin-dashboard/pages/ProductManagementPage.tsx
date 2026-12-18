@@ -17,7 +17,9 @@ import type {
   ProductInput,
   ProductInputErrors,
 } from '@/features/products/lib/types'
+import { validateProductImageFile } from '@/features/products/lib/image-rules'
 import { hasErrors, validateProductInput } from '@/features/products/lib/validate'
+import { handleProductImageError, productImageRef } from '@/lib/image'
 
 const INPUT =
   'w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm font-normal text-ink shadow-[0_1px_2px_rgba(12,45,87,0.04)] focus:border-brand focus:outline-none'
@@ -145,6 +147,11 @@ export default function ProductManagementPage() {
 
   async function onPickImage(file: File | undefined) {
     if (!file) return
+    const fileError = validateProductImageFile(file)
+    if (fileError) {
+      setNotice({ type: 'error', text: fileError })
+      return
+    }
     if (!adminSecret.trim()) {
       setNotice({ type: 'error', text: 'Simpan X-Admin-Secret sebelum mengunggah foto.' })
       return
@@ -338,10 +345,10 @@ export default function ProductManagementPage() {
               <textarea className={`${INPUT} min-h-28 resize-y`} value={description} onChange={(event) => setDescription(event.target.value)} maxLength={3000} placeholder="Jelaskan fungsi dan informasi produk." />
             </Field>
 
-            <Field label="Foto produk" required={editingId === null} error={errors.image_url} hint="JPG/PNG/WebP maks. 5 MB, atau URL gambar.">
+            <Field label="Foto produk" required={editingId === null} error={errors.image_url} hint="JPG/PNG/WebP maks. 5 MB, atau URL gambar (.jpg/.png/.webp).">
               <div className="flex flex-wrap items-center gap-3">
                 {imageUrl ? (
-                  <img src={imageUrl} alt="Pratinjau foto produk" className="h-20 w-20 rounded-xl border border-line object-cover" />
+                  <img src={imageUrl} alt="Pratinjau foto produk" onError={handleProductImageError} ref={productImageRef} className="h-20 w-20 rounded-xl border border-line object-cover" />
                 ) : (
                   <div className="flex h-20 w-20 items-center justify-center rounded-xl border border-dashed border-line text-xs text-ink-2">Tanpa foto</div>
                 )}
@@ -378,7 +385,7 @@ export default function ProductManagementPage() {
         <Card title="Pratinjau kartu katalog">
           <div className="rounded-2xl border border-line bg-white p-4">
             {imageUrl ? (
-              <img src={imageUrl} alt="" className="mb-3 h-36 w-full rounded-xl object-contain" />
+              <img src={imageUrl} alt="" onError={handleProductImageError} ref={productImageRef} className="mb-3 h-36 w-full rounded-xl object-contain" />
             ) : (
               <div className="mb-3 flex h-36 w-full items-center justify-center rounded-xl bg-brand-soft text-3xl font-bold text-brand">{(name.trim().charAt(0) || '?').toUpperCase()}</div>
             )}
@@ -410,7 +417,7 @@ export default function ProductManagementPage() {
               {rows.map((product) => (
                 <tr key={product.id} className="align-middle">
                   <td className="py-2.5 pr-3">
-                    {product.image_url ? <img src={product.image_url} alt="" className="h-11 w-11 rounded-lg border border-line object-cover" /> : <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-brand-soft text-sm font-bold text-brand">{product.name.charAt(0)}</div>}
+                    {product.image_url ? <img src={product.image_url} alt="" onError={handleProductImageError} ref={productImageRef} className="h-11 w-11 rounded-lg border border-line object-cover" /> : <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-brand-soft text-sm font-bold text-brand">{product.name.charAt(0)}</div>}
                   </td>
                   <td className="py-2.5 pr-3">
                     <p className="font-semibold text-ink">{product.name}</p>

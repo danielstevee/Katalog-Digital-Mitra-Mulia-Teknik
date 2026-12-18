@@ -14,6 +14,8 @@ export const Route = createFileRoute('/api/$')({
       PUT: apiNotFound,
       PATCH: apiNotFound,
       DELETE: apiNotFound,
+      HEAD: apiNotFound,
+      OPTIONS: apiNotFound,
     },
   },
 })
