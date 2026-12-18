@@ -5,6 +5,11 @@ import { createFileRoute } from '@tanstack/react-router'
 import { getDb } from '@/db'
 import { products } from '@/db/schema'
 import {
+  checkRateLimit,
+  getClientIpFromRequest,
+  WRITE_RATE_LIMIT,
+} from '@/server/rate-limit'
+import {
   createProductSchema,
   jsonError,
   jsonSuccess,
@@ -56,6 +61,16 @@ export const Route = createFileRoute('/api/v1/products')({
       POST: async ({ request }) => {
         const authError = requireAdminSecret(request)
         if (authError) return authError
+
+        const limit = checkRateLimit(
+          `products:write:${getClientIpFromRequest(request)}`,
+          WRITE_RATE_LIMIT,
+        )
+        if (!limit.ok) {
+          return jsonError('Terlalu banyak permintaan. Coba lagi nanti.', 429, null, {
+            'Retry-After': String(limit.retryAfterSeconds),
+          })
+        }
 
         const body = await readJsonBody(request)
         if ('response' in body) return body.response

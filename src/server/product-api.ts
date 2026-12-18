@@ -47,10 +47,11 @@ export function jsonError(
   message: string,
   status: number,
   errors: unknown = null,
+  headers?: HeadersInit,
 ): Response {
   return Response.json(
     { success: false, message, errors },
-    { status },
+    { status, headers },
   )
 }
 

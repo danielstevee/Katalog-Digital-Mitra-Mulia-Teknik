@@ -9,7 +9,7 @@ const MAX_RESULTS = 8
 
 export default function ProductSearch() {
   const navigate = useNavigate()
-  const { products, isLoading } = useCatalogProducts()
+  const { products, isLoading, error } = useCatalogProducts()
   const [query, setQuery] = useState('')
   const [isOpen, setIsOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -103,6 +103,10 @@ export default function ProductSearch() {
           {isLoading ? (
             <p className="m-0 px-4 py-4 text-sm text-[var(--sea-ink-soft)]">
               Memuat produk...
+            </p>
+          ) : error ? (
+            <p className="m-0 px-4 py-4 text-sm text-[#B42318]" role="alert">
+              Gagal memuat produk.
             </p>
           ) : results.length === 0 ? (
             <p className="m-0 px-4 py-4 text-sm text-[var(--sea-ink-soft)]">
