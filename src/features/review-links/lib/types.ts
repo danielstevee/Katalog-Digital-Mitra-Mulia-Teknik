@@ -1,4 +1,5 @@
 import type { CriteriaRatings } from '@/features/feedback-pengguna/lib/rating'
+import type { SentimentLabel } from '@/server/sentiment'
 
 export type ReviewLinkStatus = 'active' | 'used' | 'expired'
 
@@ -82,6 +83,10 @@ export interface SubmittedReview {
   customer_name: string
   rating: number
   comment: string
+  /** Label sentimen hasil model Data Science; null bila analisis belum tersedia. */
+  sentiment_label?: SentimentLabel | null
+  /** Probabilitas kelas terpilih (0..1); null bila analisis belum tersedia. */
+  sentiment_score?: number | null
   created_at: string
   link: {
     status: 'used'

@@ -267,7 +267,7 @@ Mengembalikan `category`, `item_name`, `customer_name`, `order_ref`, dan `expire
 }
 ```
 
-Server mengambil `category`, `item_name`, `customer_name`, dan `order_ref` dari undangan, memanggil `POST /ai/sentiment`, lalu menyimpan `sentiment_label` dan `sentiment_score`. Rating harus 1–5.
+Server mengambil `category`, `item_name`, `customer_name`, dan `order_ref` dari undangan, menjalankan model sentimen **in-process** (lihat [6.1](#61-post-aisentiment)), lalu menyimpan `sentiment_label` dan `sentiment_score`. Jika analisis gagal, kedua field bernilai `null` dan pengiriman ulasan tetap berhasil. Rating harus 1–5.
 
 ```json
 {
@@ -546,19 +546,42 @@ Untuk submit bersamaan pada token yang sama, hanya satu request yang mendapat `2
 
 ## 6. AI Service
 
-Dijalankan di FastAPI. Validasi request mengikuti Pydantic.
+Endpoint sentimen dijalankan **in-process di server Node** (`src/server/sentiment`) memakai model yang dilatih di Colab (`data-science/04_sentimen_review.ipynb`) lalu diekspor ke `src/server/sentiment/model.json` — tanpa layanan Python tambahan. Request divalidasi dengan Zod.
 
-| Method | Endpoint                          | Fungsi                            |
-| ------ | --------------------------------- | --------------------------------- |
-| POST   | `/ai/sentiment`                   | Menganalisis sentimen teks        |
-| GET    | `/ai/recommendations/:product_id` | Rekomendasi produk                |
-| POST   | `/ai/reindex`                     | Sinkron data produk ke OpenSearch |
-| GET    | `/ai/search/semantic`             | Pencarian produk bahasa alami     |
+| Method | Endpoint                          | Fungsi                            | Status         |
+| ------ | --------------------------------- | --------------------------------- | -------------- |
+| POST   | `/ai/sentiment`                   | Menganalisis sentimen teks        | Diimplementasi |
+| GET    | `/ai/recommendations/:product_id` | Rekomendasi produk                | Proposed       |
+| POST   | `/ai/reindex`                     | Sinkron data produk ke OpenSearch | Proposed       |
+| GET    | `/ai/search/semantic`             | Pencarian produk bahasa alami     | Proposed       |
 
 ### 6.1 POST `/ai/sentiment`
 
 Request: `{ "message": "Pelayanan sangat baik" }`
+
+- `message`: string wajib, setelah `trim` panjangnya 1–2000 karakter, objek harus `strict` (field tambahan ditolak).
+- Rate limit 60 permintaan/menit per IP (`429` + header `Retry-After` bila terlampaui).
+- `422` bila payload tidak valid, `400` bila body bukan JSON.
+
 Response `data`: `{ "label": "positive", "score": 0.98 }`.
+
+- `label`: salah satu dari `positive`, `negative`, `neutral`.
+- `score`: probabilitas kelas terpilih (0–1), dipakai sebagai `sentiment_score` di tabel `feedback`.
+
+Contoh response:
+
+```json
+{
+  "success": true,
+  "message": "Sentiment analyzed successfully",
+  "data": {
+    "label": "positive",
+    "score": 0.98
+  }
+}
+```
+
+Model, preprocessing, dan ambang batas per kelas sama persis dengan jalur penyimpanan feedback di bagian 4.3; verifikasi kesetaraan Python ↔ TypeScript ada di `data-science/verify_sentimen_parity.py`.
 
 ### 6.2 GET `/ai/recommendations/:product_id`
 

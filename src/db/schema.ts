@@ -30,6 +30,7 @@ export const feedbackCategory = pgEnum('feedback_category', [
 export const sentimentLabel = pgEnum('sentiment_label', [
   'positive',
   'negative',
+  'neutral',
 ])
 
 /**

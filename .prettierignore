@@ -4,4 +4,6 @@ yarn.lock
 .agents/
 drizzle/
 data-science/
+# File model sentimen yang diekspor otomatis (data-science/export_sentimen_model.py)
+src/server/sentiment/model.json
 public/data/ds/

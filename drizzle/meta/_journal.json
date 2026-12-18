@@ -57,6 +57,13 @@
       "when": 1797609568541,
       "tag": "0007_third_bishop",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797617830207,
+      "tag": "0008_add_neutral_sentiment",
+      "breakpoints": true
     }
   ]
 }

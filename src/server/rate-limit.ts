@@ -75,3 +75,8 @@ export const REVIEW_SUBMIT_RATE_LIMIT: RateLimitRule = {
   limit: 10,
   windowMs: 10 * 60 * 1000,
 }
+
+export const AI_RATE_LIMIT: RateLimitRule = {
+  limit: 60,
+  windowMs: 60 * 1000,
+}

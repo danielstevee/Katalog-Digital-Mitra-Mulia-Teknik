@@ -1,0 +1,40 @@
+{
+  "validation_default": {
+    "accuracy": 1.0,
+    "precision_macro": 1.0,
+    "recall_macro": 1.0,
+    "f1_macro": 1.0
+  },
+  "validation_tuned": {
+    "accuracy": 1.0,
+    "precision_macro": 1.0,
+    "recall_macro": 1.0,
+    "f1_macro": 1.0
+  },
+  "test_default": {
+    "accuracy": 1.0,
+    "precision_macro": 1.0,
+    "recall_macro": 1.0,
+    "f1_macro": 1.0
+  },
+  "test_tuned": {
+    "accuracy": 1.0,
+    "precision_macro": 1.0,
+    "recall_macro": 1.0,
+    "f1_macro": 1.0
+  },
+  "kfold_mean": {
+    "accuracy": 1.0,
+    "f1_macro": 1.0
+  },
+  "kfold_std": {
+    "accuracy": 0.0,
+    "f1_macro": 0.0
+  },
+  "best_alpha": 0.01,
+  "thresholds": {
+    "Negatif": 0.3,
+    "Netral": 0.3,
+    "Positif": 0.3
+  }
+}
