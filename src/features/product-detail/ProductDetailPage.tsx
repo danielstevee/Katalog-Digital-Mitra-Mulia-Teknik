@@ -48,7 +48,7 @@ export default function ProductDetailPage({
           <span className="text-[#252A31]">Detail Produk</span>
         </nav>
 
-        <section aria-labelledby="product-title" className="grid items-center gap-8 border-b border-[#ECEDEF] pt-2 pb-7 sm:pb-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:pb-12">
+        <section aria-labelledby="product-title" className="grid items-start gap-8 border-b border-[#ECEDEF] pt-4 pb-7 sm:pb-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:pb-12">
           <div className="order-1">
             <div className="detail-price-bar relative isolate mb-6 inline-flex min-h-11 w-full items-center gap-3 bg-transparent px-5 py-2.5 text-white before:absolute before:inset-y-0 before:right-0 before:-z-10 before:bg-[#0142BC] sm:max-w-[520px]">
               <Tag size={16} />
