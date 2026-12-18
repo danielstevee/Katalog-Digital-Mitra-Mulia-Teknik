@@ -19,9 +19,9 @@ notifyCatalogChanged()  ──>  POST {DS_REC_BASE_URL}/api/v1/ds/recommendation
 Halaman produk ──> GET /api/v1/products/:id/recommendations (TanStack, baca tabel) ──> tampil
 ```
 
-| Bagian model | Kapan diperbarui |
-|---|---|
-| Kemiripan produk (nama, kategori, merek, deskripsi) | Setiap katalog berubah |
+| Bagian model                                                                                  | Kapan diperbarui                                                              |
+| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Kemiripan produk (nama, kategori, merek, deskripsi)                                           | Setiap katalog berubah                                                        |
 | Sering dicari bersama (tabel `recommendation_artifacts`; cadangan awal `artifacts/cooc.json`) | Tiap malam lewat GitHub Actions (`train.py`), dari pola awal + kunjungan asli |
 
 Produk baru belum punya riwayat, sehingga skor "sering dicari bersama"-nya dipinjam dari produk sejenis. Merek dan kecocokan merek dibaca otomatis dari nama produk; admin cukup mengisi nama, kategori, dan deskripsi. Produk baru akan ikut muncul di rekomendasi produk lain setelah mulai punya riwayat (klik/pesanan).
@@ -30,32 +30,35 @@ Produk baru belum punya riwayat, sehingga skor "sering dicari bersama"-nya dipin
 
 Dokumentasi interaktif: `/docs`.
 
-| Method | Endpoint | Fungsi |
-|---|---|---|
-| POST | `/api/v1/ds/recommendations/sync` | Hitung ulang dan tulis tabel `product_recommendations`. Header `X-Admin-Secret` wajib bila `ADMIN_SECRET` diisi |
-| GET | `/api/v1/products/{id}/recommendations?limit=5` | Rekomendasi langsung dari layanan (produk + jasa), tanpa lewat tabel |
-| POST | `/api/v1/recommendations/refresh` | Muat ulang katalog tanpa menulis tabel |
-| GET | `/api/v1/health` | Status layanan |
+| Method | Endpoint                                        | Fungsi                                                                                                          |
+| ------ | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| POST   | `/api/v1/ds/recommendations/sync`               | Hitung ulang dan tulis tabel `product_recommendations`. Header `X-Admin-Secret` wajib bila `ADMIN_SECRET` diisi |
+| GET    | `/api/v1/products/{id}/recommendations?limit=5` | Rekomendasi langsung dari layanan (produk + jasa), tanpa lewat tabel                                            |
+| POST   | `/api/v1/recommendations/refresh`               | Muat ulang katalog tanpa menulis tabel                                                                          |
+| GET    | `/api/v1/health`                                | Status layanan                                                                                                  |
 
 Contoh respons sync:
 
 ```json
-{ "success": true, "message": "Recommendations synced successfully",
-  "data": { "products": 80, "rows_written": 800, "items_without_history": 9 } }
+{
+  "success": true,
+  "message": "Recommendations synced successfully",
+  "data": { "products": 80, "rows_written": 800, "items_without_history": 9 }
+}
 ```
 
 Respons GET mengikuti standar API contract tim (`success`, `message`, `data`), dengan `item_type` (`product`/`service`), `id`, `name`, `category`, `score`, `reason`, dan `new_product`.
 
 ## Pengaturan
 
-| Variabel | Fungsi |
-|---|---|
-| `CATALOG_SOURCE` | `postgres` (tabel products web) atau `csv` (data/items.csv, untuk mencoba) |
-| `DATABASE_URL` | Connection string yang sama dengan web |
-| `ADMIN_SECRET` | Sama dengan `FEEDBACK_ADMIN_SECRET` di web |
-| `SYNC_ON_STARTUP` | `true`: tabel ditulis ulang setiap layanan menyala, untuk menyusul perubahan yang terlewat |
-| `CACHE_TTL_SECONDS` | Interval cek katalog untuk GET langsung (default 60) |
-| `ALLOWED_ORIGINS` | Domain yang boleh memanggil GET langsung (default `*`) |
+| Variabel            | Fungsi                                                                                     |
+| ------------------- | ------------------------------------------------------------------------------------------ |
+| `CATALOG_SOURCE`    | `postgres` (tabel products web) atau `csv` (data/items.csv, untuk mencoba)                 |
+| `DATABASE_URL`      | Connection string yang sama dengan web                                                     |
+| `ADMIN_SECRET`      | Sama dengan `FEEDBACK_ADMIN_SECRET` di web                                                 |
+| `SYNC_ON_STARTUP`   | `true`: tabel ditulis ulang setiap layanan menyala, untuk menyusul perubahan yang terlewat |
+| `CACHE_TTL_SECONDS` | Interval cek katalog untuk GET langsung (default 60)                                       |
+| `ALLOWED_ORIGINS`   | Domain yang boleh memanggil GET langsung (default `*`)                                     |
 
 Di web, tambahkan `DS_REC_BASE_URL=https://<layanan-ini>` (lihat `.env.example` web).
 

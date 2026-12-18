@@ -9,20 +9,20 @@ Tampilan halaman produk tidak berubah, kecuali label "Sering dipesan" menjadi **
 
 ## Isi paket (path sama dengan repo web)
 
-| File | Status | Keterangan |
-|---|---|---|
-| `services/recommendation/` | Baru | Layanan FastAPI rekomendasi (README di dalamnya) |
-| `.github/workflows/sync-recommendations.yml` | Baru | Training + sync tiap malam (hasil ke database, tanpa commit) |
-| `drizzle/0006_rekomendasi_realtime.sql`, `drizzle/meta/*` | Baru/diubah | Migrasi (setelah 0005 PIN admin): mengaktifkan kembali tabel `product_events` dan menambah tabel `recommendation_artifacts` (hasil training, JSONB). Keduanya RLS aktif seperti tabel admin |
-| `src/db/schema.ts` | Diubah | Tabel `product_events` diaktifkan (sebelumnya dikomentari), tambah tabel `recommendation_artifacts` |
-| `src/routes/api/v1/products.$id.events.ts` | Baru | `POST /api/v1/products/:id/events` untuk mencatat kunjungan |
-| `src/features/products/lib/events.ts` | Baru | Pencatat kunjungan di browser (ID sesi acak, gagal diam-diam) |
-| `src/features/product-detail/ProductDetailPage.tsx` | Diubah | Catat `click` saat halaman dibuka, `buy`/`rent` saat tombol diklik |
-| `src/server/product-api.ts` | Diubah | Tambah `notifyRecommendationSync()` dan `notifyCatalogChanged()` |
-| `src/routes/api/v1/products.ts`, `products.$id.ts` | Diubah | POST/PATCH/DELETE memanggil `notifyCatalogChanged()` |
-| `src/features/admin-dashboard/components/RelatedProducts.tsx` | Diubah | Label "Sering dicari" |
-| `src/routeTree.gen.ts` | Diubah | Hasil generate TanStack Router untuk route baru |
-| `.env.example` | Diubah | Tambah `DS_REC_BASE_URL` |
+| File                                                          | Status      | Keterangan                                                                                                                                                                                  |
+| ------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `services/recommendation/`                                    | Baru        | Layanan FastAPI rekomendasi (README di dalamnya)                                                                                                                                            |
+| `.github/workflows/sync-recommendations.yml`                  | Baru        | Training + sync tiap malam (hasil ke database, tanpa commit)                                                                                                                                |
+| `drizzle/0006_rekomendasi_realtime.sql`, `drizzle/meta/*`     | Baru/diubah | Migrasi (setelah 0005 PIN admin): mengaktifkan kembali tabel `product_events` dan menambah tabel `recommendation_artifacts` (hasil training, JSONB). Keduanya RLS aktif seperti tabel admin |
+| `src/db/schema.ts`                                            | Diubah      | Tabel `product_events` diaktifkan (sebelumnya dikomentari), tambah tabel `recommendation_artifacts`                                                                                         |
+| `src/routes/api/v1/products.$id.events.ts`                    | Baru        | `POST /api/v1/products/:id/events` untuk mencatat kunjungan                                                                                                                                 |
+| `src/features/products/lib/events.ts`                         | Baru        | Pencatat kunjungan di browser (ID sesi acak, gagal diam-diam)                                                                                                                               |
+| `src/features/product-detail/ProductDetailPage.tsx`           | Diubah      | Catat `click` saat halaman dibuka, `buy`/`rent` saat tombol diklik                                                                                                                          |
+| `src/server/product-api.ts`                                   | Diubah      | Tambah `notifyRecommendationSync()` dan `notifyCatalogChanged()`                                                                                                                            |
+| `src/routes/api/v1/products.ts`, `products.$id.ts`            | Diubah      | POST/PATCH/DELETE memanggil `notifyCatalogChanged()`                                                                                                                                        |
+| `src/features/admin-dashboard/components/RelatedProducts.tsx` | Diubah      | Label "Sering dicari"                                                                                                                                                                       |
+| `src/routeTree.gen.ts`                                        | Diubah      | Hasil generate TanStack Router untuk route baru                                                                                                                                             |
+| `.env.example`                                                | Diubah      | Tambah `DS_REC_BASE_URL`                                                                                                                                                                    |
 
 `notifyAiReindex()` milik tim AI tetap dipanggil seperti sebelumnya.
 
