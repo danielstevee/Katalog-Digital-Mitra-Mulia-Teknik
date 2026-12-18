@@ -32,8 +32,7 @@ export const createReviewLinkFn = createServerFn({ method: 'POST' })
         ok: false,
         status: 429,
         code: 'RATE_LIMITED',
-        message:
-          'Terlalu banyak permintaan. Coba lagi beberapa saat lagi.',
+        message: 'Terlalu banyak permintaan. Coba lagi beberapa saat lagi.',
       }
     }
 
@@ -44,8 +43,11 @@ export const createReviewLinkFn = createServerFn({ method: 'POST' })
 export const getPublicReviewLinkFn = createServerFn({ method: 'GET' })
   .validator((token: string) => token)
   .handler(
-    async ({ data: token }): Promise<ReviewLinkServerResult<PublicReviewLink>> => {
-      const { getPublicReviewLinkFromDb } = await import('@/server/review-links')
+    async ({
+      data: token,
+    }): Promise<ReviewLinkServerResult<PublicReviewLink>> => {
+      const { getPublicReviewLinkFromDb } =
+        await import('@/server/review-links')
       return getPublicReviewLinkFromDb(token)
     },
   )
@@ -65,8 +67,7 @@ export const submitReviewByTokenFn = createServerFn({ method: 'POST' })
           ok: false,
           status: 429,
           code: 'RATE_LIMITED',
-          message:
-            'Terlalu banyak permintaan. Coba lagi beberapa saat lagi.',
+          message: 'Terlalu banyak permintaan. Coba lagi beberapa saat lagi.',
         }
       }
 

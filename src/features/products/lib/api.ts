@@ -67,9 +67,7 @@ export function fetchProduct(id: number): Promise<Product> {
 export function fetchProductRecommendations(
   id: number,
 ): Promise<RecommendedProduct[]> {
-  return request<RecommendedProduct[]>(
-    `/api/v1/products/${id}/recommendations`,
-  )
+  return request<RecommendedProduct[]>(`/api/v1/products/${id}/recommendations`)
 }
 
 export function fetchProductFeedbacks(id: number): Promise<ProductFeedback[]> {
@@ -99,7 +97,10 @@ export function updateProduct(
   })
 }
 
-export function deleteProduct(id: number, adminSecret: string): Promise<{ id: number }> {
+export function deleteProduct(
+  id: number,
+  adminSecret: string,
+): Promise<{ id: number }> {
   return request<{ id: number }>(`/api/v1/products/${id}`, {
     method: 'DELETE',
     headers: { 'X-Admin-Secret': adminSecret },

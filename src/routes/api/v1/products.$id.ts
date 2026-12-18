@@ -36,7 +36,10 @@ export const Route = createFileRoute('/api/v1/products/$id')({
           const product = productRows.at(0)
 
           if (!product) return jsonError('Produk tidak ditemukan.', 404)
-          return jsonSuccess(toProductDto(product), 'Product retrieved successfully')
+          return jsonSuccess(
+            toProductDto(product),
+            'Product retrieved successfully',
+          )
         } catch (error) {
           console.error('[GET /api/v1/products/:id]', error)
           return jsonError('Gagal mengambil detail produk.', 500)
@@ -52,9 +55,14 @@ export const Route = createFileRoute('/api/v1/products/$id')({
           WRITE_RATE_LIMIT,
         )
         if (!limit.ok) {
-          return jsonError('Terlalu banyak permintaan. Coba lagi nanti.', 429, null, {
-            'Retry-After': String(limit.retryAfterSeconds),
-          })
+          return jsonError(
+            'Terlalu banyak permintaan. Coba lagi nanti.',
+            429,
+            null,
+            {
+              'Retry-After': String(limit.retryAfterSeconds),
+            },
+          )
         }
 
         const id = parseProductId(params.id)
@@ -95,7 +103,10 @@ export const Route = createFileRoute('/api/v1/products/$id')({
           if (!updated) return jsonError('Produk tidak ditemukan.', 404)
           await notifyAiReindex()
 
-          return jsonSuccess(toProductDto(updated), 'Product updated successfully')
+          return jsonSuccess(
+            toProductDto(updated),
+            'Product updated successfully',
+          )
         } catch (error) {
           console.error('[PATCH /api/v1/products/:id]', error)
           return jsonError('Gagal memperbarui produk.', 500)
@@ -111,9 +122,14 @@ export const Route = createFileRoute('/api/v1/products/$id')({
           WRITE_RATE_LIMIT,
         )
         if (!limit.ok) {
-          return jsonError('Terlalu banyak permintaan. Coba lagi nanti.', 429, null, {
-            'Retry-After': String(limit.retryAfterSeconds),
-          })
+          return jsonError(
+            'Terlalu banyak permintaan. Coba lagi nanti.',
+            429,
+            null,
+            {
+              'Retry-After': String(limit.retryAfterSeconds),
+            },
+          )
         }
 
         const id = parseProductId(params.id)

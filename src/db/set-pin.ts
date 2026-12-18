@@ -38,7 +38,9 @@ try {
       },
     })
 
-  console.log(`PIN admin untuk label "${label}" berhasil disimpan di tabel pin.`)
+  console.log(
+    `PIN admin untuk label "${label}" berhasil disimpan di tabel pin.`,
+  )
 } finally {
   await db.$client.end()
 }

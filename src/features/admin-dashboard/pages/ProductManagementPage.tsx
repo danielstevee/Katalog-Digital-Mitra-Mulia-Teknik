@@ -17,7 +17,10 @@ import type {
   ProductInput,
   ProductInputErrors,
 } from '@/features/products/lib/types'
-import { hasErrors, validateProductInput } from '@/features/products/lib/validate'
+import {
+  hasErrors,
+  validateProductInput,
+} from '@/features/products/lib/validate'
 
 const INPUT =
   'w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm font-normal text-ink shadow-[0_1px_2px_rgba(12,45,87,0.04)] focus:border-brand focus:outline-none'
@@ -98,27 +101,35 @@ export default function ProductManagementPage() {
     [products],
   )
 
-  const parsedPrice = priceText.trim() === ''
-    ? null
-    : Number(priceText.replace(/\D/g, ''))
+  const parsedPrice =
+    priceText.trim() === '' ? null : Number(priceText.replace(/\D/g, ''))
 
   function saveAdminSecret() {
     const value = adminSecret.trim()
     if (!value) {
-      setNotice({ type: 'error', text: 'Masukkan X-Admin-Secret terlebih dahulu.' })
+      setNotice({
+        type: 'error',
+        text: 'Masukkan X-Admin-Secret terlebih dahulu.',
+      })
       return
     }
     window.sessionStorage.setItem(ADMIN_SECRET_STORAGE_KEY, value)
     setAdminSecret(value)
     setSecretSaved(true)
-    setNotice({ type: 'success', text: 'Kunci admin disimpan sementara di sesi tab ini.' })
+    setNotice({
+      type: 'success',
+      text: 'Kunci admin disimpan sementara di sesi tab ini.',
+    })
   }
 
   function clearAdminSecret() {
     window.sessionStorage.removeItem(ADMIN_SECRET_STORAGE_KEY)
     setAdminSecret('')
     setSecretSaved(false)
-    setNotice({ type: 'success', text: 'Kunci admin dihapus dari sesi browser.' })
+    setNotice({
+      type: 'success',
+      text: 'Kunci admin dihapus dari sesi browser.',
+    })
   }
 
   function clearForm() {
@@ -146,7 +157,10 @@ export default function ProductManagementPage() {
   async function onPickImage(file: File | undefined) {
     if (!file) return
     if (!adminSecret.trim()) {
-      setNotice({ type: 'error', text: 'Simpan X-Admin-Secret sebelum mengunggah foto.' })
+      setNotice({
+        type: 'error',
+        text: 'Simpan X-Admin-Secret sebelum mengunggah foto.',
+      })
       return
     }
     setImageBusy(true)
@@ -155,11 +169,17 @@ export default function ProductManagementPage() {
       const uploadedUrl = await uploadProductImage(file, adminSecret.trim())
       setImageUrl(uploadedUrl)
       setErrors((prev) => ({ ...prev, image_url: undefined }))
-      setNotice({ type: 'success', text: 'Foto berhasil diunggah ke Supabase Storage.' })
+      setNotice({
+        type: 'success',
+        text: 'Foto berhasil diunggah ke Supabase Storage.',
+      })
     } catch (uploadError) {
       setNotice({
         type: 'error',
-        text: uploadError instanceof Error ? uploadError.message : 'Foto gagal diunggah.',
+        text:
+          uploadError instanceof Error
+            ? uploadError.message
+            : 'Foto gagal diunggah.',
       })
     } finally {
       setImageBusy(false)
@@ -169,7 +189,10 @@ export default function ProductManagementPage() {
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!adminSecret.trim()) {
-      setNotice({ type: 'error', text: 'Masukkan dan simpan X-Admin-Secret sebelum menyimpan produk.' })
+      setNotice({
+        type: 'error',
+        text: 'Masukkan dan simpan X-Admin-Secret sebelum menyimpan produk.',
+      })
       return
     }
 
@@ -193,21 +216,26 @@ export default function ProductManagementPage() {
     setSaving(true)
     setNotice(null)
     try {
-      const saved = editingId === null
-        ? await createProduct(input, adminSecret.trim())
-        : await updateProduct(editingId, input, adminSecret.trim())
+      const saved =
+        editingId === null
+          ? await createProduct(input, adminSecret.trim())
+          : await updateProduct(editingId, input, adminSecret.trim())
       await refresh()
       setNotice({
         type: 'success',
-        text: editingId === null
-          ? `“${saved.name}” berhasil ditambahkan ke PostgreSQL (ID ${saved.id}).`
-          : `“${saved.name}” berhasil diperbarui di PostgreSQL.`,
+        text:
+          editingId === null
+            ? `“${saved.name}” berhasil ditambahkan ke PostgreSQL (ID ${saved.id}).`
+            : `“${saved.name}” berhasil diperbarui di PostgreSQL.`,
       })
       clearForm()
     } catch (saveError) {
       setNotice({
         type: 'error',
-        text: saveError instanceof Error ? saveError.message : 'Produk gagal disimpan.',
+        text:
+          saveError instanceof Error
+            ? saveError.message
+            : 'Produk gagal disimpan.',
       })
     } finally {
       setSaving(false)
@@ -216,7 +244,10 @@ export default function ProductManagementPage() {
 
   async function onDelete(product: Product) {
     if (!adminSecret.trim()) {
-      setNotice({ type: 'error', text: 'Masukkan X-Admin-Secret untuk menghapus produk.' })
+      setNotice({
+        type: 'error',
+        text: 'Masukkan X-Admin-Secret untuk menghapus produk.',
+      })
       return
     }
     const confirmed = window.confirm(
@@ -228,11 +259,17 @@ export default function ProductManagementPage() {
       await deleteProduct(product.id, adminSecret.trim())
       if (editingId === product.id) clearForm()
       await refresh()
-      setNotice({ type: 'success', text: `Produk ID ${product.id} berhasil dihapus.` })
+      setNotice({
+        type: 'success',
+        text: `Produk ID ${product.id} berhasil dihapus.`,
+      })
     } catch (deleteError) {
       setNotice({
         type: 'error',
-        text: deleteError instanceof Error ? deleteError.message : 'Produk gagal dihapus.',
+        text:
+          deleteError instanceof Error
+            ? deleteError.message
+            : 'Produk gagal dihapus.',
       })
     }
   }
@@ -245,7 +282,17 @@ export default function ProductManagementPage() {
           <span>{ready ? products.length : '—'} produk tersimpan</span>
           <button
             type="button"
-            onClick={() => void refresh().catch((refreshError: unknown) => setNotice({ type: 'error', text: refreshError instanceof Error ? refreshError.message : 'Gagal memuat ulang produk.' }))}
+            onClick={() =>
+              void refresh().catch((refreshError: unknown) =>
+                setNotice({
+                  type: 'error',
+                  text:
+                    refreshError instanceof Error
+                      ? refreshError.message
+                      : 'Gagal memuat ulang produk.',
+                }),
+              )
+            }
             className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 font-semibold text-ink-2 transition hover:bg-page"
           >
             <RefreshCw size={14} /> Muat ulang
@@ -295,7 +342,11 @@ export default function ProductManagementPage() {
               : 'border-critical/40 bg-critical/5 text-ink'
           }`}
         >
-          <b className={notice.type === 'success' ? 'text-good' : 'text-critical'}>
+          <b
+            className={
+              notice.type === 'success' ? 'text-good' : 'text-critical'
+            }
+          >
             {notice.type === 'success' ? 'Berhasil. ' : 'Gagal. '}
           </b>
           {notice.text}
@@ -303,50 +354,107 @@ export default function ProductManagementPage() {
       )}
 
       {loadError && (
-        <div role="alert" className="rounded-2xl border border-critical/30 bg-critical/5 p-4 text-sm text-critical">
+        <div
+          role="alert"
+          className="rounded-2xl border border-critical/30 bg-critical/5 p-4 text-sm text-critical"
+        >
           Gagal memuat produk dari backend: {loadError.message}
         </div>
       )}
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
         <Card
-          title={editingId === null ? 'Tambah produk' : `Edit produk ID ${editingId}`}
-          action={editingId !== null ? (
-            <button type="button" onClick={clearForm} className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-ink-2 hover:bg-page">
-              <X size={13} /> Batal edit
-            </button>
-          ) : undefined}
+          title={
+            editingId === null ? 'Tambah produk' : `Edit produk ID ${editingId}`
+          }
+          action={
+            editingId !== null ? (
+              <button
+                type="button"
+                onClick={clearForm}
+                className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-ink-2 hover:bg-page"
+              >
+                <X size={13} /> Batal edit
+              </button>
+            ) : undefined
+          }
         >
           <form onSubmit={onSubmit} className="space-y-4" noValidate>
             <Field label="Nama produk" required error={errors.name}>
-              <input className={INPUT} value={name} onChange={(event) => setName(event.target.value)} maxLength={120} placeholder="Contoh: AUTO DRAIN VALVE FILTER" />
+              <input
+                className={INPUT}
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                maxLength={120}
+                placeholder="Contoh: AUTO DRAIN VALVE FILTER"
+              />
             </Field>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Kategori" required error={errors.category}>
-                <input className={INPUT} list="product-categories" value={category} onChange={(event) => setCategory(event.target.value)} placeholder="Pilih atau ketik kategori" />
+                <input
+                  className={INPUT}
+                  list="product-categories"
+                  value={category}
+                  onChange={(event) => setCategory(event.target.value)}
+                  placeholder="Pilih atau ketik kategori"
+                />
                 <datalist id="product-categories">
-                  {categories.map((item) => <option key={item} value={item} />)}
+                  {categories.map((item) => (
+                    <option key={item} value={item} />
+                  ))}
                 </datalist>
               </Field>
-              <Field label="Harga (Rupiah)" error={errors.price} hint="Kosongkan bila harga berdasarkan penawaran.">
-                <input className={INPUT} inputMode="numeric" value={priceText} onChange={(event) => setPriceText(event.target.value.replace(/\D/g, ''))} placeholder="Contoh: 1250000" />
+              <Field
+                label="Harga (Rupiah)"
+                error={errors.price}
+                hint="Kosongkan bila harga berdasarkan penawaran."
+              >
+                <input
+                  className={INPUT}
+                  inputMode="numeric"
+                  value={priceText}
+                  onChange={(event) =>
+                    setPriceText(event.target.value.replace(/\D/g, ''))
+                  }
+                  placeholder="Contoh: 1250000"
+                />
               </Field>
             </div>
 
             <Field label="Deskripsi" required error={errors.description}>
-              <textarea className={`${INPUT} min-h-28 resize-y`} value={description} onChange={(event) => setDescription(event.target.value)} maxLength={3000} placeholder="Jelaskan fungsi dan informasi produk." />
+              <textarea
+                className={`${INPUT} min-h-28 resize-y`}
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+                maxLength={3000}
+                placeholder="Jelaskan fungsi dan informasi produk."
+              />
             </Field>
 
-            <Field label="Foto produk" required={editingId === null} error={errors.image_url} hint="JPG/PNG/WebP maks. 5 MB, atau URL gambar.">
+            <Field
+              label="Foto produk"
+              required={editingId === null}
+              error={errors.image_url}
+              hint="JPG/PNG/WebP maks. 5 MB, atau URL gambar."
+            >
               <div className="flex flex-wrap items-center gap-3">
                 {imageUrl ? (
-                  <img src={imageUrl} alt="Pratinjau foto produk" className="h-20 w-20 rounded-xl border border-line object-cover" />
+                  <img
+                    src={imageUrl}
+                    alt="Pratinjau foto produk"
+                    className="h-20 w-20 rounded-xl border border-line object-cover"
+                  />
                 ) : (
-                  <div className="flex h-20 w-20 items-center justify-center rounded-xl border border-dashed border-line text-xs text-ink-2">Tanpa foto</div>
+                  <div className="flex h-20 w-20 items-center justify-center rounded-xl border border-dashed border-line text-xs text-ink-2">
+                    Tanpa foto
+                  </div>
                 )}
-                <label className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-white px-3 py-2 text-sm font-semibold text-ink transition hover:bg-page ${imageBusy ? 'opacity-60' : ''}`}>
-                  <Upload size={15} /> {imageBusy ? 'Mengunggah…' : 'Unggah foto'}
+                <label
+                  className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-white px-3 py-2 text-sm font-semibold text-ink transition hover:bg-page ${imageBusy ? 'opacity-60' : ''}`}
+                >
+                  <Upload size={15} />{' '}
+                  {imageBusy ? 'Mengunggah…' : 'Unggah foto'}
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
@@ -358,19 +466,44 @@ export default function ProductManagementPage() {
                     }}
                   />
                 </label>
-                <input className={`${INPUT} min-w-[220px] flex-1`} value={imageUrl} onChange={(event) => setImageUrl(event.target.value)} placeholder="https://.../foto-produk.jpg" />
+                <input
+                  className={`${INPUT} min-w-[220px] flex-1`}
+                  value={imageUrl}
+                  onChange={(event) => setImageUrl(event.target.value)}
+                  placeholder="https://.../foto-produk.jpg"
+                />
                 {imageUrl && (
-                  <button type="button" onClick={() => setImageUrl('')} className="rounded-xl border border-line px-3 py-2 text-sm text-ink-2 transition hover:bg-page">Hapus foto</button>
+                  <button
+                    type="button"
+                    onClick={() => setImageUrl('')}
+                    className="rounded-xl border border-line px-3 py-2 text-sm text-ink-2 transition hover:bg-page"
+                  >
+                    Hapus foto
+                  </button>
                 )}
               </div>
             </Field>
 
             <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
-              <button type="submit" disabled={saving || imageBusy} className="inline-flex items-center gap-2 rounded-xl bg-navy px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-navy-2 disabled:opacity-60">
+              <button
+                type="submit"
+                disabled={saving || imageBusy}
+                className="inline-flex items-center gap-2 rounded-xl bg-navy px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-navy-2 disabled:opacity-60"
+              >
                 {editingId === null ? <Plus size={15} /> : <Pencil size={15} />}
-                {saving ? 'Menyimpan…' : editingId === null ? 'Tambah produk' : 'Simpan perubahan'}
+                {saving
+                  ? 'Menyimpan…'
+                  : editingId === null
+                    ? 'Tambah produk'
+                    : 'Simpan perubahan'}
               </button>
-              <button type="button" onClick={clearForm} className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold text-ink-2 transition hover:bg-page">Kosongkan form</button>
+              <button
+                type="button"
+                onClick={clearForm}
+                className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold text-ink-2 transition hover:bg-page"
+              >
+                Kosongkan form
+              </button>
             </div>
           </form>
         </Card>
@@ -378,21 +511,47 @@ export default function ProductManagementPage() {
         <Card title="Pratinjau kartu katalog">
           <div className="rounded-2xl border border-line bg-white p-4">
             {imageUrl ? (
-              <img src={imageUrl} alt="" className="mb-3 h-36 w-full rounded-xl object-contain" />
+              <img
+                src={imageUrl}
+                alt=""
+                className="mb-3 h-36 w-full rounded-xl object-contain"
+              />
             ) : (
-              <div className="mb-3 flex h-36 w-full items-center justify-center rounded-xl bg-brand-soft text-3xl font-bold text-brand">{(name.trim().charAt(0) || '?').toUpperCase()}</div>
+              <div className="mb-3 flex h-36 w-full items-center justify-center rounded-xl bg-brand-soft text-3xl font-bold text-brand">
+                {(name.trim().charAt(0) || '?').toUpperCase()}
+              </div>
             )}
-            <p className="text-xs font-semibold uppercase tracking-wide text-ink-2">{category.trim() || 'Tanpa kategori'}</p>
-            <h4 className="mt-1 line-clamp-2 text-base font-bold text-ink">{name.trim() || 'Nama produk'}</h4>
-            <p className="mt-1 text-sm font-semibold text-brand">{parsedPrice === null ? 'Hubungi untuk harga' : Number.isSafeInteger(parsedPrice) ? rupiah(parsedPrice) : 'Harga tidak valid'}</p>
-            <p className="mt-2 line-clamp-4 text-[13px] leading-5 text-ink-2">{description.trim() || 'Deskripsi produk tampil di sini.'}</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-ink-2">
+              {category.trim() || 'Tanpa kategori'}
+            </p>
+            <h4 className="mt-1 line-clamp-2 text-base font-bold text-ink">
+              {name.trim() || 'Nama produk'}
+            </h4>
+            <p className="mt-1 text-sm font-semibold text-brand">
+              {parsedPrice === null
+                ? 'Hubungi untuk harga'
+                : Number.isSafeInteger(parsedPrice)
+                  ? rupiah(parsedPrice)
+                  : 'Harga tidak valid'}
+            </p>
+            <p className="mt-2 line-clamp-4 text-[13px] leading-5 text-ink-2">
+              {description.trim() || 'Deskripsi produk tampil di sini.'}
+            </p>
           </div>
         </Card>
       </div>
 
       <Card
         title="Daftar produk"
-        action={<input className={`${INPUT} w-56`} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Cari nama, kategori, atau ID" aria-label="Cari produk" />}
+        action={
+          <input
+            className={`${INPUT} w-56`}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Cari nama, kategori, atau ID"
+            aria-label="Cari produk"
+          />
+        }
       >
         <div className="overflow-x-auto">
           <table className="w-full min-w-[780px] border-collapse text-sm">
@@ -410,26 +569,67 @@ export default function ProductManagementPage() {
               {rows.map((product) => (
                 <tr key={product.id} className="align-middle">
                   <td className="py-2.5 pr-3">
-                    {product.image_url ? <img src={product.image_url} alt="" className="h-11 w-11 rounded-lg border border-line object-cover" /> : <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-brand-soft text-sm font-bold text-brand">{product.name.charAt(0)}</div>}
+                    {product.image_url ? (
+                      <img
+                        src={product.image_url}
+                        alt=""
+                        className="h-11 w-11 rounded-lg border border-line object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-brand-soft text-sm font-bold text-brand">
+                        {product.name.charAt(0)}
+                      </div>
+                    )}
                   </td>
                   <td className="py-2.5 pr-3">
                     <p className="font-semibold text-ink">{product.name}</p>
                     <p className="text-xs text-ink-2">ID {product.id}</p>
                   </td>
                   <td className="py-2.5 pr-3 text-ink-2">{product.category}</td>
-                  <td className="py-2.5 pr-3 text-right tabular-nums text-ink">{product.price === null ? '—' : rupiah(product.price)}</td>
-                  <td className="py-2.5 pr-3 text-ink-2">{shortDate(product.updated_at)}</td>
+                  <td className="py-2.5 pr-3 text-right tabular-nums text-ink">
+                    {product.price === null ? '—' : rupiah(product.price)}
+                  </td>
+                  <td className="py-2.5 pr-3 text-ink-2">
+                    {shortDate(product.updated_at)}
+                  </td>
                   <td className="py-2.5">
                     <div className="flex flex-wrap gap-1.5">
-                      <button type="button" onClick={() => beginEdit(product)} className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-ink-2 transition hover:bg-page" title={`Edit ${product.name}`}><Pencil size={13} /> Edit</button>
-                      <button type="button" onClick={() => setMagicLinkProduct(product)} className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-brand transition hover:bg-brand-soft" title={`Buat magic link review untuk ${product.name}`}><Link2 size={13} /> Magic Link</button>
-                      <button type="button" onClick={() => void onDelete(product)} className="inline-flex items-center gap-1 rounded-lg border border-critical/30 px-2.5 py-1.5 text-xs font-semibold text-critical transition hover:bg-critical/5" title={`Hapus ${product.name}`}><Trash2 size={13} /> Hapus</button>
+                      <button
+                        type="button"
+                        onClick={() => beginEdit(product)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-ink-2 transition hover:bg-page"
+                        title={`Edit ${product.name}`}
+                      >
+                        <Pencil size={13} /> Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setMagicLinkProduct(product)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-brand transition hover:bg-brand-soft"
+                        title={`Buat magic link review untuk ${product.name}`}
+                      >
+                        <Link2 size={13} /> Magic Link
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void onDelete(product)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-critical/30 px-2.5 py-1.5 text-xs font-semibold text-critical transition hover:bg-critical/5"
+                        title={`Hapus ${product.name}`}
+                      >
+                        <Trash2 size={13} /> Hapus
+                      </button>
                     </div>
                   </td>
                 </tr>
               ))}
               {rows.length === 0 && (
-                <tr><td colSpan={6} className="py-8 text-center text-ink-2">{ready ? 'Tidak ada produk untuk pencarian ini.' : 'Memuat produk dari PostgreSQL…'}</td></tr>
+                <tr>
+                  <td colSpan={6} className="py-8 text-center text-ink-2">
+                    {ready
+                      ? 'Tidak ada produk untuk pencarian ini.'
+                      : 'Memuat produk dari PostgreSQL…'}
+                  </td>
+                </tr>
               )}
             </tbody>
           </table>
@@ -439,7 +639,10 @@ export default function ProductManagementPage() {
       <ReviewLinksCard />
 
       {magicLinkProduct && (
-        <ReviewLinkModal product={magicLinkProduct} onClose={() => setMagicLinkProduct(null)} />
+        <ReviewLinkModal
+          product={magicLinkProduct}
+          onClose={() => setMagicLinkProduct(null)}
+        />
       )}
     </div>
   )

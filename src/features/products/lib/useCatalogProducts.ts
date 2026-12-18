@@ -22,12 +22,7 @@ export function useCatalogProducts(): {
   error: Error | null
   retry: () => void
 } {
-  const {
-    products: databaseProducts,
-    ready,
-    error,
-    refresh,
-  } = useProducts()
+  const { products: databaseProducts, ready, error, refresh } = useProducts()
 
   const products = useMemo<CatalogProduct[]>(
     () =>

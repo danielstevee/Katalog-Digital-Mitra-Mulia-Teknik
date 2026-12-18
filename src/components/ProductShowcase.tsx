@@ -1,6 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { AlertCircle, ArrowRight, ArrowUpRight, RefreshCw, Search } from 'lucide-react'
+import {
+  AlertCircle,
+  ArrowRight,
+  ArrowUpRight,
+  RefreshCw,
+  Search,
+} from 'lucide-react'
 
 import { toProductTitle } from '@/features/product-detail/lib/format'
 import { useCatalogProducts } from '@/features/products/lib/useCatalogProducts'
@@ -30,8 +36,8 @@ export default function ProductShowcase() {
 
   const categories = useMemo(
     () =>
-      Array.from(new Set(products.map((item) => item.category))).sort(
-        (a, b) => a.localeCompare(b, 'id'),
+      Array.from(new Set(products.map((item) => item.category))).sort((a, b) =>
+        a.localeCompare(b, 'id'),
       ),
     [products],
   )

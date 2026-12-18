@@ -210,7 +210,11 @@ export async function createReviewLinkInDb(
       )
     }
     console.error('[createReviewLinkInDb]', error)
-    return fail(500, 'DATABASE_ERROR', 'Link ulasan gagal disimpan ke database.')
+    return fail(
+      500,
+      'DATABASE_ERROR',
+      'Link ulasan gagal disimpan ke database.',
+    )
   }
 }
 

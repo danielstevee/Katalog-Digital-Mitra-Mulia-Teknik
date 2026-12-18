@@ -34,8 +34,7 @@ export const sessionTokenSchema = z
   .strict()
 
 export type AdminAuthResult<T> =
-  | { ok: true; data: T }
-  | { ok: false; status: number; message: string }
+  { ok: true; data: T } | { ok: false; status: number; message: string }
 
 interface RateLimitEntry {
   attempts: number

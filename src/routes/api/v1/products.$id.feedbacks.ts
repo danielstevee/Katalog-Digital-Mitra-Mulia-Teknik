@@ -34,7 +34,10 @@ export const Route = createFileRoute('/api/v1/products/$id/feedbacks')({
               createdAt: feedback.createdAt,
             })
             .from(feedback)
-            .innerJoin(feedbackInvites, eq(feedback.inviteId, feedbackInvites.id))
+            .innerJoin(
+              feedbackInvites,
+              eq(feedback.inviteId, feedbackInvites.id),
+            )
             .where(eq(feedbackInvites.productId, productId))
             .orderBy(desc(feedback.createdAt), desc(feedback.id))
 

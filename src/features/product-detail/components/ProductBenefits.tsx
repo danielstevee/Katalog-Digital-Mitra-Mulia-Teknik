@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 
 const FEATURED_FAQ = {
-  question: 'Bagaimana cara mengetahui produk yang sesuai dengan kebutuhan saya?',
+  question:
+    'Bagaimana cara mengetahui produk yang sesuai dengan kebutuhan saya?',
   answer:
     'Setiap produk memiliki fungsi dan spesifikasi yang berbeda. Anda dapat menyampaikan kebutuhan serta informasi peralatan yang digunakan kepada tim kami untuk mendapatkan informasi dan rekomendasi produk yang sesuai dengan kebutuhan operasional Anda.',
 }
@@ -14,17 +15,20 @@ const FAQ_ITEMS = [
       'Informasi yang tersedia pada katalog dapat berbeda untuk setiap produk. Untuk spesifikasi teknis, kode komponen, atau dokumen pendukung yang belum tercantum, silakan minta konfirmasi kepada tim kami sebelum melakukan pembelian.',
   },
   {
-    question: 'Bagaimana memastikan kompatibilitas produk dengan peralatan yang digunakan?',
+    question:
+      'Bagaimana memastikan kompatibilitas produk dengan peralatan yang digunakan?',
     answer:
       'Periksa merek dan tipe kompresor atau peralatan yang digunakan, lalu cocokkan dengan kode komponen. Anda juga dapat menyampaikan informasi tersebut kepada tim kami untuk membantu memeriksa kesesuaian produk.',
   },
   {
-    question: 'Apakah tersedia bantuan untuk konsultasi sebelum pembelian produk?',
+    question:
+      'Apakah tersedia bantuan untuk konsultasi sebelum pembelian produk?',
     answer:
       'Anda dapat menghubungi tim Mitra Mulia Teknik untuk mendiskusikan kebutuhan produk, informasi teknis, serta opsi pembelian atau penyewaan sebelum menentukan pilihan.',
   },
   {
-    question: 'Bagaimana cara mendapatkan informasi harga dan ketersediaan produk?',
+    question:
+      'Bagaimana cara mendapatkan informasi harga dan ketersediaan produk?',
     answer:
       'Harga yang ditampilkan pada halaman ini merupakan estimasi dari data katalog. Hubungi tim kami untuk mendapatkan konfirmasi harga penawaran, stok, dan ketersediaan produk terbaru.',
   },
@@ -34,7 +38,10 @@ export default function ProductBenefits() {
   const [openIndex, setOpenIndex] = useState<number | null>(null)
 
   return (
-    <section aria-labelledby="product-benefits-title" className="py-12 sm:py-16">
+    <section
+      aria-labelledby="product-benefits-title"
+      className="py-12 sm:py-16"
+    >
       <div className="bg-[#0142BC] px-6 py-8 text-white sm:px-10 sm:py-10">
         <h2
           id="product-benefits-title"

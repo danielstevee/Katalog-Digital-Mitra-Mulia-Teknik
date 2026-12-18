@@ -42,7 +42,11 @@ export function RouteErrorPage({
   reset: () => void
 }) {
   const message =
-    error instanceof Error ? error.message : typeof error === 'string' ? error : ''
+    error instanceof Error
+      ? error.message
+      : typeof error === 'string'
+        ? error
+        : ''
 
   return (
     <main className="mmt-container flex min-h-[60vh] flex-col items-center justify-center py-20 text-center">
