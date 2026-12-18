@@ -8,7 +8,7 @@ import {
   createProductSchema,
   jsonError,
   jsonSuccess,
-  notifyAiReindex,
+  notifyCatalogChanged,
   readJsonBody,
   requireAdminSecret,
   toProductDto,
@@ -84,7 +84,7 @@ export const Route = createFileRoute('/api/v1/products')({
           const created = createdRows.at(0)
 
           if (!created) return jsonError('Produk gagal dibuat.', 500)
-          await notifyAiReindex()
+          await notifyCatalogChanged()
 
           return jsonSuccess(
             toProductDto(created),

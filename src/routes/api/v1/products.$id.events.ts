@@ -1,0 +1,70 @@
+import { eq } from 'drizzle-orm'
+import { createFileRoute } from '@tanstack/react-router'
+import { z } from 'zod'
+
+import { getDb } from '@/db'
+import { productEvents, products } from '@/db/schema'
+import {
+  jsonError,
+  jsonSuccess,
+  parseProductId,
+  readJsonBody,
+} from '@/server/product-api'
+
+/**
+ * Catat minat pengunjung (tanpa data pribadi) untuk rekomendasi "Sering dicari bersama".
+ * Dipanggil otomatis oleh halaman detail produk; tidak butuh login.
+ */
+const productEventSchema = z
+  .object({
+    event_type: z.enum(['click', 'rent', 'buy']),
+    session_id: z
+      .string()
+      .trim()
+      .regex(/^[A-Za-z0-9_-]{8,64}$/),
+  })
+  .strict()
+
+export const Route = createFileRoute('/api/v1/products/$id/events')({
+  server: {
+    handlers: {
+      POST: async ({ request, params }) => {
+        const productId = parseProductId(params.id)
+        if (!productId) return jsonError('ID produk tidak valid.', 400)
+
+        const body = await readJsonBody(request)
+        if ('response' in body) return body.response
+
+        const parsed = productEventSchema.safeParse(body.value)
+        if (!parsed.success) {
+          return jsonError(
+            'Data event tidak valid.',
+            422,
+            parsed.error.flatten(),
+          )
+        }
+
+        try {
+          const db = getDb()
+          const exists = await db
+            .select({ id: products.id })
+            .from(products)
+            .where(eq(products.id, productId))
+            .limit(1)
+          if (!exists.at(0)) return jsonError('Produk tidak ditemukan.', 404)
+
+          await db.insert(productEvents).values({
+            productId,
+            eventType: parsed.data.event_type,
+            sessionId: parsed.data.session_id,
+          })
+
+          return jsonSuccess(null, 'Event recorded', 201)
+        } catch (error) {
+          console.error('[POST /api/v1/products/:id/events]', error)
+          return jsonError('Gagal mencatat event.', 500)
+        }
+      },
+    },
+  },
+})

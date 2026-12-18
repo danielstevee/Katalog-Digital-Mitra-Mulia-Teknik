@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { ArrowLeft, Tag } from 'lucide-react'
 import type {
@@ -15,6 +15,7 @@ import ProductInquiryDialog from './components/ProductInquiryDialog'
 import type { InquiryIntent } from './components/ProductInquiryDialog'
 import RelatedProductsSection from './components/RelatedProductsSection'
 import { formatRupiah, toProductTitle } from './lib/format'
+import { trackProductEvent } from '@/features/products/lib/events'
 
 interface ProductDetailPageProps {
   product: Product
@@ -32,6 +33,16 @@ export default function ProductDetailPage({
   const productName = toProductTitle(product.name)
   const safeRecommendations = Array.isArray(recommendations) ? recommendations : []
   const safeFeedbacks = Array.isArray(feedbacks) ? feedbacks : []
+
+  // catat kunjungan halaman produk untuk rekomendasi "Sering dicari bersama"
+  useEffect(() => {
+    trackProductEvent(product.id, 'click')
+  }, [product.id])
+
+  function handleInquiry(intent: InquiryIntent) {
+    if (intent === 'buy' || intent === 'rent') trackProductEvent(product.id, intent)
+    setInquiryIntent(intent)
+  }
 
   function handleRelatedProductSelect(item: RecommendedProduct) {
     void navigate({ to: '/products/$id', params: { id: String(item.id) } })
@@ -71,7 +82,7 @@ export default function ProductDetailPage({
               {product.description}
             </p>
 
-            <ProductActions onAction={setInquiryIntent} />
+            <ProductActions onAction={handleInquiry} />
           </div>
 
           <div className="order-2">

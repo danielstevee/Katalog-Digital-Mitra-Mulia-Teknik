@@ -9,6 +9,7 @@ import { Badge } from './ui'
 
 const REASON_STYLE: Record<string, string> = {
   'Sering dipesan bersama': 'bg-brand-soft text-brand',
+  'Sering dicari bersama': 'bg-brand-soft text-brand',
   'Layanan terkait': 'bg-series-2/10 text-[#b84a12]',
   'Merek kompatibel sama': 'bg-good/10 text-[#006c10]',
   'Produk serupa': 'bg-line text-ink-2',
@@ -104,8 +105,9 @@ export default function RelatedProducts(props: RelatedProductsProps) {
                   </p>
                   <div className="mt-3 flex w-full flex-wrap items-center justify-between gap-2">
                     <Badge className={REASON_STYLE[product.reason] ?? 'bg-line text-ink-2'}>
-                      {product.reason === 'Sering dipesan bersama'
-                        ? 'Sering dipesan'
+                      {product.reason === 'Sering dipesan bersama' ||
+                      product.reason === 'Sering dicari bersama'
+                        ? 'Sering dicari'
                         : product.reason}
                     </Badge>
                     {price && (
