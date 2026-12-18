@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 import { inArray, sql } from 'drizzle-orm'
 
-import { db } from './index.ts'
+import { getDb } from './index.ts'
 import { productRecommendations, products } from './schema.ts'
 
 type ProductSeedRow = {
@@ -62,11 +62,17 @@ function validateProducts(rows: ProductSeedRow[]): void {
     if (ids.has(product.id)) {
       throw new Error(`ID produk duplikat: ${product.id}`)
     }
-    if (!product.name.trim() || !product.category.trim() || !product.description.trim()) {
+    if (
+      !product.name.trim() ||
+      !product.category.trim() ||
+      !product.description.trim()
+    ) {
       throw new Error(`Data produk wajib belum lengkap pada ID ${product.id}`)
     }
     if (!Number.isSafeInteger(product.price) || product.price < 0) {
-      throw new Error(`Harga produk tidak valid pada ID ${product.id}: ${product.price}`)
+      throw new Error(
+        `Harga produk tidak valid pada ID ${product.id}: ${product.price}`,
+      )
     }
     ids.add(product.id)
   }
@@ -80,9 +86,8 @@ function validateProducts(rows: ProductSeedRow[]): void {
 
 async function seed() {
   const productRows = await readJson<ProductSeedRow[]>(productSeedPath)
-  const recommendationSource = await readJson<RecommendationSource>(
-    recommendationsPath,
-  )
+  const recommendationSource =
+    await readJson<RecommendationSource>(recommendationsPath)
 
   validateProducts(productRows)
   const productIds = new Set(productRows.map((product) => product.id))
@@ -92,7 +97,9 @@ async function seed() {
   ).flatMap(([sourceId, items]) => {
     const productId = Number(sourceId)
     if (!productIds.has(productId)) {
-      throw new Error(`ID produk sumber rekomendasi tidak ditemukan: ${sourceId}`)
+      throw new Error(
+        `ID produk sumber rekomendasi tidak ditemukan: ${sourceId}`,
+      )
     }
 
     return items
@@ -104,7 +111,9 @@ async function seed() {
           )
         }
         if (item.id === productId) {
-          throw new Error(`Produk ${productId} merekomendasikan dirinya sendiri.`)
+          throw new Error(
+            `Produk ${productId} merekomendasikan dirinya sendiri.`,
+          )
         }
         if (
           !Number.isInteger(item.rank) ||
@@ -187,6 +196,8 @@ async function seed() {
     `Seed rekomendasi selesai: ${recommendationRows.length} relasi produk dari model Data Science.`,
   )
 }
+
+const db = getDb()
 
 try {
   await seed()
