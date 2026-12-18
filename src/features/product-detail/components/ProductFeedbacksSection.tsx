@@ -34,13 +34,7 @@ function clampRating(value: number): number {
   return Math.max(1, Math.min(5, Math.round(value)))
 }
 
-function StarRow({
-  rating,
-  size = 15,
-}: {
-  rating: number
-  size?: number
-}) {
+function StarRow({ rating, size = 15 }: { rating: number; size?: number }) {
   const filledCount = Math.round(rating)
 
   return (

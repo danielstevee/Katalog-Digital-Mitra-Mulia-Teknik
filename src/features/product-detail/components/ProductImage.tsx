@@ -1,11 +1,16 @@
 import { ImageOff, Package } from 'lucide-react'
 
+import { handleProductImageError, productImageRef } from '@/lib/image'
+
 interface ProductImageProps {
   productName: string
   imageUrl: string | null
 }
 
-export default function ProductImage({ productName, imageUrl }: ProductImageProps) {
+export default function ProductImage({
+  productName,
+  imageUrl,
+}: ProductImageProps) {
   return (
     <div className="relative flex min-h-[300px] items-center justify-center overflow-hidden bg-white px-5 py-8 sm:min-h-[390px]">
       <div className="pointer-events-none absolute inset-8 rounded-full " />
@@ -13,6 +18,8 @@ export default function ProductImage({ productName, imageUrl }: ProductImageProp
         <img
           src={imageUrl}
           alt={productName}
+          onError={handleProductImageError}
+          ref={productImageRef}
           className="relative z-10 max-h-[350px] w-full max-w-[400px] object-contain sm:max-h-[430px]"
         />
       ) : (

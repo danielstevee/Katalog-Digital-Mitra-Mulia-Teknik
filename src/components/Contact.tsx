@@ -1,16 +1,30 @@
+import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { MessageCircle } from 'lucide-react'
 
 import { contactInfo } from '@/data/home'
 import { trackWhatsAppClick } from '@/lib/track'
 
+interface ContactErrors {
+  name?: string
+  message?: string
+}
+
 export default function Contact() {
+  const [errors, setErrors] = useState<ContactErrors>({})
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const data = new FormData(event.currentTarget)
     const name = String(data.get('name') ?? '').trim()
     const message = String(data.get('message') ?? '').trim()
-    if (!name || !message) return
+
+    const nextErrors: ContactErrors = {}
+    if (!name) nextErrors.name = 'Nama wajib diisi.'
+    if (!message) nextErrors.message = 'Pesan wajib diisi.'
+
+    setErrors(nextErrors)
+    if (nextErrors.name || nextErrors.message) return
 
     const text = `Halo ${contactInfo.company},\n\nNama: ${name}\nPesan: ${message}`
     trackWhatsAppClick('contact')
@@ -67,6 +81,7 @@ export default function Contact() {
           <form
             className="flex flex-1 flex-col gap-5 p-7 max-[560px]:p-6"
             onSubmit={handleSubmit}
+            noValidate
           >
             <div>
               <label
@@ -83,8 +98,30 @@ export default function Contact() {
                 maxLength={100}
                 placeholder="Tulis nama Anda"
                 autoComplete="name"
-                className="w-full border border-[var(--line)] bg-[#f8fafc] px-4 py-3 text-[15px] text-[var(--sea-ink)] outline-none transition-colors placeholder:text-[#9aa1ab] focus:border-[var(--brand-blue)] focus:bg-white"
+                aria-invalid={errors.name ? true : undefined}
+                aria-describedby={
+                  errors.name ? 'contact-name-error' : undefined
+                }
+                onChange={() =>
+                  setErrors((current) =>
+                    current.name ? { ...current, name: undefined } : current,
+                  )
+                }
+                className={`w-full border bg-[#f8fafc] px-4 py-3 text-[15px] text-[var(--sea-ink)] outline-none transition-colors placeholder:text-[#9aa1ab] focus:bg-white ${
+                  errors.name
+                    ? 'border-[#dc2626] focus:border-[#dc2626]'
+                    : 'border-[var(--line)] focus:border-[var(--brand-blue)]'
+                }`}
               />
+              {errors.name && (
+                <p
+                  id="contact-name-error"
+                  role="alert"
+                  className="mt-1.5 text-xs text-[#dc2626]"
+                >
+                  {errors.name}
+                </p>
+              )}
             </div>
 
             <div className="flex flex-1 flex-col">
@@ -101,8 +138,32 @@ export default function Contact() {
                 maxLength={2000}
                 rows={4}
                 placeholder="Ceritakan kebutuhan produk atau layanan Anda..."
-                className="min-h-[120px] w-full flex-1 resize-y border border-[var(--line)] bg-[#f8fafc] px-4 py-3 text-[15px] leading-[1.7] text-[var(--sea-ink)] outline-none transition-colors placeholder:text-[#9aa1ab] focus:border-[var(--brand-blue)] focus:bg-white"
+                aria-invalid={errors.message ? true : undefined}
+                aria-describedby={
+                  errors.message ? 'contact-message-error' : undefined
+                }
+                onChange={() =>
+                  setErrors((current) =>
+                    current.message
+                      ? { ...current, message: undefined }
+                      : current,
+                  )
+                }
+                className={`min-h-[120px] w-full flex-1 resize-y border bg-[#f8fafc] px-4 py-3 text-[15px] leading-[1.7] text-[var(--sea-ink)] outline-none transition-colors placeholder:text-[#9aa1ab] focus:bg-white ${
+                  errors.message
+                    ? 'border-[#dc2626] focus:border-[#dc2626]'
+                    : 'border-[var(--line)] focus:border-[var(--brand-blue)]'
+                }`}
               />
+              {errors.message && (
+                <p
+                  id="contact-message-error"
+                  role="alert"
+                  className="mt-1.5 text-xs text-[#dc2626]"
+                >
+                  {errors.message}
+                </p>
+              )}
             </div>
 
             <button

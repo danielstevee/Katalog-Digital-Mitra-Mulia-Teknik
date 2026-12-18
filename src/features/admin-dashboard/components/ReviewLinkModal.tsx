@@ -6,6 +6,7 @@ import { CheckCircle2, Link2, X } from 'lucide-react'
 import { generateReviewLink } from '@/features/review-links/lib/api'
 import { dateTime } from '@/features/review-links/lib/format'
 import type { Product } from '@/features/products/lib/types'
+import { handleProductImageError, productImageRef } from '@/lib/image'
 import { FEEDBACK_CATEGORY_LABEL } from '@/features/review-links/lib/types'
 import type {
   FeedbackCategory,
@@ -167,6 +168,8 @@ export default function ReviewLinkModal({
               <img
                 src={product.image_url}
                 alt=""
+                onError={handleProductImageError}
+                ref={productImageRef}
                 className="h-12 w-12 shrink-0 rounded-lg border border-line object-cover"
               />
             ) : (
@@ -297,7 +300,8 @@ export default function ReviewLinkModal({
                 required
               />
               <span className="text-xs font-normal text-ink-2">
-                Nama customer ditampilkan pada halaman ulasan dan pesan WhatsApp.
+                Nama customer ditampilkan pada halaman ulasan dan pesan
+                WhatsApp.
               </span>
             </div>
 

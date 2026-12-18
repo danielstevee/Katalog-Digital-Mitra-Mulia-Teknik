@@ -68,7 +68,9 @@ export default function AdminPinGate({ children }: { children: ReactNode }) {
 
       if (outcome.status === 'invalid') {
         clearStoredSessionToken()
-        setErrorMessage(null)
+        setErrorMessage(
+          'Sesi admin Anda telah berakhir. Silakan masukkan PIN kembali.',
+        )
         setStatus('locked')
         return
       }
@@ -183,7 +185,8 @@ export default function AdminPinGate({ children }: { children: ReactNode }) {
                 Memverifikasi sesi admin...
               </p>
               <p className="text-xs text-ink-2">
-                Memastikan token sesi valid di database sebelum membuka dashboard.
+                Memastikan token sesi valid di database sebelum membuka
+                dashboard.
               </p>
             </div>
           )}

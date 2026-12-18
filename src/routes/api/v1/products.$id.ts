@@ -4,15 +4,26 @@ import { createFileRoute } from '@tanstack/react-router'
 import { getDb } from '@/db'
 import { products } from '@/db/schema'
 import {
+  checkRateLimit,
+  getClientIpFromRequest,
+  WRITE_RATE_LIMIT,
+} from '@/server/rate-limit'
+import {
+  databaseErrorResponse,
   jsonError,
   jsonSuccess,
-  notifyAiReindex,
+  methodNotAllowed,
+  notifyCatalogChanged,
+  optionsResponse,
   parseProductId,
   readJsonBody,
   requireAdminSecret,
   toProductDto,
   updateProductSchema,
 } from '@/server/product-api'
+
+const ALLOW = 'DELETE, GET, HEAD, PATCH, OPTIONS'
+const methodNotAllowedHandler = () => methodNotAllowed(ALLOW)
 
 export const Route = createFileRoute('/api/v1/products/$id')({
   server: {
@@ -31,16 +42,37 @@ export const Route = createFileRoute('/api/v1/products/$id')({
           const product = productRows.at(0)
 
           if (!product) return jsonError('Produk tidak ditemukan.', 404)
-          return jsonSuccess(toProductDto(product), 'Product retrieved successfully')
+          return jsonSuccess(
+            toProductDto(product),
+            'Product retrieved successfully',
+          )
         } catch (error) {
-          console.error('[GET /api/v1/products/:id]', error)
-          return jsonError('Gagal mengambil detail produk.', 500)
+          return databaseErrorResponse(
+            '[GET /api/v1/products/:id]',
+            error,
+            'Gagal mengambil detail produk.',
+          )
         }
       },
 
       PATCH: async ({ request, params }) => {
         const authError = requireAdminSecret(request)
         if (authError) return authError
+
+        const limit = checkRateLimit(
+          `products:write:${getClientIpFromRequest(request)}`,
+          WRITE_RATE_LIMIT,
+        )
+        if (!limit.ok) {
+          return jsonError(
+            'Terlalu banyak permintaan. Coba lagi nanti.',
+            429,
+            null,
+            {
+              'Retry-After': String(limit.retryAfterSeconds),
+            },
+          )
+        }
 
         const id = parseProductId(params.id)
         if (!id) return jsonError('ID produk tidak valid.', 400)
@@ -78,18 +110,39 @@ export const Route = createFileRoute('/api/v1/products/$id')({
           const updated = updatedRows.at(0)
 
           if (!updated) return jsonError('Produk tidak ditemukan.', 404)
-          await notifyAiReindex()
+          await notifyCatalogChanged()
 
-          return jsonSuccess(toProductDto(updated), 'Product updated successfully')
+          return jsonSuccess(
+            toProductDto(updated),
+            'Product updated successfully',
+          )
         } catch (error) {
-          console.error('[PATCH /api/v1/products/:id]', error)
-          return jsonError('Gagal memperbarui produk.', 500)
+          return databaseErrorResponse(
+            '[PATCH /api/v1/products/:id]',
+            error,
+            'Gagal memperbarui produk.',
+          )
         }
       },
 
       DELETE: async ({ request, params }) => {
         const authError = requireAdminSecret(request)
         if (authError) return authError
+
+        const limit = checkRateLimit(
+          `products:write:${getClientIpFromRequest(request)}`,
+          WRITE_RATE_LIMIT,
+        )
+        if (!limit.ok) {
+          return jsonError(
+            'Terlalu banyak permintaan. Coba lagi nanti.',
+            429,
+            null,
+            {
+              'Retry-After': String(limit.retryAfterSeconds),
+            },
+          )
+        }
 
         const id = parseProductId(params.id)
         if (!id) return jsonError('ID produk tidak valid.', 400)
@@ -104,14 +157,21 @@ export const Route = createFileRoute('/api/v1/products/$id')({
 
           if (!deleted) return jsonError('Produk tidak ditemukan.', 404)
           // Recommendations and product events are removed by FK ON DELETE CASCADE.
-          await notifyAiReindex()
+          await notifyCatalogChanged()
 
           return jsonSuccess(deleted, 'Product deleted successfully')
         } catch (error) {
-          console.error('[DELETE /api/v1/products/:id]', error)
-          return jsonError('Gagal menghapus produk.', 500)
+          return databaseErrorResponse(
+            '[DELETE /api/v1/products/:id]',
+            error,
+            'Gagal menghapus produk.',
+          )
         }
       },
+
+      POST: methodNotAllowedHandler,
+      PUT: methodNotAllowedHandler,
+      OPTIONS: () => optionsResponse(ALLOW),
     },
   },
 })

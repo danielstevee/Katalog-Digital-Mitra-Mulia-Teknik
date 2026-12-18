@@ -2,7 +2,12 @@ import { count, desc, eq, sql } from 'drizzle-orm'
 import { createFileRoute } from '@tanstack/react-router'
 
 import { getDb } from '@/db'
-import { feedback, feedbackInvites, products, whatsappClicks } from '@/db/schema'
+import {
+  feedback,
+  feedbackInvites,
+  products,
+  whatsappClicks,
+} from '@/db/schema'
 import { jsonError, jsonSuccess } from '@/server/product-api'
 
 export interface RatingBucket {
@@ -53,9 +58,7 @@ function lastMonthKeys(count_: number): string[] {
   const keys: string[] = []
   const now = new Date()
   for (let i = count_ - 1; i >= 0; i--) {
-    const d = new Date(
-      Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1),
-    )
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1))
     keys.push(
       `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`,
     )
@@ -163,14 +166,10 @@ export const Route = createFileRoute('/api/v1/stats/dashboard')({
               count: count(),
             })
             .from(feedback)
-            .where(
-              sql`${feedback.createdAt} >= now() - interval '12 months'`,
-            )
+            .where(sql`${feedback.createdAt} >= now() - interval '12 months'`)
             .groupBy(sql`1`)
             .orderBy(sql`1`)
-          const monthCounts = new Map(
-            monthRows.map((r) => [r.month, r.count]),
-          )
+          const monthCounts = new Map(monthRows.map((r) => [r.month, r.count]))
           const feedback_monthly: MonthlyCount[] = lastMonthKeys(12).map(
             (month) => ({ month, count: monthCounts.get(month) ?? 0 }),
           )
@@ -213,9 +212,7 @@ export const Route = createFileRoute('/api/v1/stats/dashboard')({
             whatsapp_clicks: clickCount.value,
             top_product: topRows[0] ?? null,
             average_rating:
-              average === null
-                ? null
-                : Math.round(Number(average) * 10) / 10,
+              average === null ? null : Math.round(Number(average) * 10) / 10,
             rating_distribution,
             sentiment_summary,
             feedback_monthly,

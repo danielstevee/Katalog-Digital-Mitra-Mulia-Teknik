@@ -5,14 +5,25 @@ import { createFileRoute } from '@tanstack/react-router'
 import { getDb } from '@/db'
 import { products } from '@/db/schema'
 import {
+  checkRateLimit,
+  getClientIpFromRequest,
+  WRITE_RATE_LIMIT,
+} from '@/server/rate-limit'
+import {
   createProductSchema,
+  databaseErrorResponse,
   jsonError,
   jsonSuccess,
-  notifyAiReindex,
+  methodNotAllowed,
+  notifyCatalogChanged,
+  optionsResponse,
   readJsonBody,
   requireAdminSecret,
   toProductDto,
 } from '@/server/product-api'
+
+const ALLOW = 'GET, HEAD, POST, OPTIONS'
+const methodNotAllowedHandler = () => methodNotAllowed(ALLOW)
 
 export const Route = createFileRoute('/api/v1/products')({
   server: {
@@ -48,14 +59,32 @@ export const Route = createFileRoute('/api/v1/products')({
             'Products retrieved successfully',
           )
         } catch (error) {
-          console.error('[GET /api/v1/products]', error)
-          return jsonError('Gagal mengambil data produk.', 500)
+          return databaseErrorResponse(
+            '[GET /api/v1/products]',
+            error,
+            'Gagal mengambil data produk.',
+          )
         }
       },
 
       POST: async ({ request }) => {
         const authError = requireAdminSecret(request)
         if (authError) return authError
+
+        const limit = checkRateLimit(
+          `products:write:${getClientIpFromRequest(request)}`,
+          WRITE_RATE_LIMIT,
+        )
+        if (!limit.ok) {
+          return jsonError(
+            'Terlalu banyak permintaan. Coba lagi nanti.',
+            429,
+            null,
+            {
+              'Retry-After': String(limit.retryAfterSeconds),
+            },
+          )
+        }
 
         const body = await readJsonBody(request)
         if ('response' in body) return body.response
@@ -84,7 +113,7 @@ export const Route = createFileRoute('/api/v1/products')({
           const created = createdRows.at(0)
 
           if (!created) return jsonError('Produk gagal dibuat.', 500)
-          await notifyAiReindex()
+          await notifyCatalogChanged()
 
           return jsonSuccess(
             toProductDto(created),
@@ -92,10 +121,18 @@ export const Route = createFileRoute('/api/v1/products')({
             201,
           )
         } catch (error) {
-          console.error('[POST /api/v1/products]', error)
-          return jsonError('Gagal menyimpan produk.', 500)
+          return databaseErrorResponse(
+            '[POST /api/v1/products]',
+            error,
+            'Gagal menyimpan produk.',
+          )
         }
       },
+
+      PUT: methodNotAllowedHandler,
+      PATCH: methodNotAllowedHandler,
+      DELETE: methodNotAllowedHandler,
+      OPTIONS: () => optionsResponse(ALLOW),
     },
   },
 })

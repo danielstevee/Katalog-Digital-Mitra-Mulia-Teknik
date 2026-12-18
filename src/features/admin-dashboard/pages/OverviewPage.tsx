@@ -16,7 +16,12 @@ import {
   YAxis,
 } from 'recharts'
 
-import { Card, ErrorBox, Loading, StatStrip } from '@/features/admin-dashboard/components/ui'
+import {
+  Card,
+  ErrorBox,
+  Loading,
+  StatStrip,
+} from '@/features/admin-dashboard/components/ui'
 import { dec, monthLabel, num } from '@/features/admin-dashboard/lib/format'
 import type { DashboardStats } from '@/features/admin-dashboard/lib/api'
 import { fetchDashboardStats } from '@/features/admin-dashboard/lib/api'
@@ -58,7 +63,13 @@ function ratingLabel(value: number | null): string {
   return dec(value, 1)
 }
 
-function EmptyCard({ title, children }: { title: string; children: ReactNode }) {
+function EmptyCard({
+  title,
+  children,
+}: {
+  title: string
+  children: ReactNode
+}) {
   return (
     <Card title={title}>
       <div className="flex min-h-[180px] items-center justify-center rounded-xl border border-dashed border-line bg-page/50 p-5 text-center text-sm text-ink-2">
@@ -90,7 +101,8 @@ export default function OverviewPage() {
   }, [])
 
   if (state.status === 'loading') return <Loading />
-  if (state.status === 'error') return <ErrorBox error={state.error} hint={HINT} />
+  if (state.status === 'error')
+    return <ErrorBox error={state.error} hint={HINT} />
 
   const stats = state.data
   const hasFeedback = stats.total_feedback > 0
@@ -165,7 +177,10 @@ export default function OverviewPage() {
 
       <div className="grid gap-5 lg:grid-cols-2">
         {hasFeedback ? (
-          <Card title="Distribusi rating" subtitle="Jumlah feedback per bintang">
+          <Card
+            title="Distribusi rating"
+            subtitle="Jumlah feedback per bintang"
+          >
             <ResponsiveContainer width="100%" height={240}>
               <BarChart
                 data={stats.rating_distribution}
@@ -258,10 +273,7 @@ export default function OverviewPage() {
       </div>
 
       {hasFeedback ? (
-        <Card
-          title="Tren feedback per bulan"
-          subtitle="12 bulan terakhir"
-        >
+        <Card title="Tren feedback per bulan" subtitle="12 bulan terakhir">
           <ResponsiveContainer width="100%" height={260}>
             <LineChart
               data={stats.feedback_monthly}
@@ -305,10 +317,7 @@ export default function OverviewPage() {
 
       <div className="grid gap-5 lg:grid-cols-2">
         {hasClicks ? (
-          <Card
-            title="Klik WhatsApp"
-            subtitle="30 hari terakhir"
-          >
+          <Card title="Klik WhatsApp" subtitle="30 hari terakhir">
             <ResponsiveContainer width="100%" height={240}>
               <BarChart
                 data={stats.whatsapp_clicks_daily}
@@ -365,7 +374,12 @@ export default function OverviewPage() {
                   tickLine={false}
                 />
                 <Tooltip formatter={(v) => [`${v} klik`, 'Klik']} />
-                <Bar dataKey="count" fill="#257de0" radius={[0, 4, 4, 0]} barSize={20}>
+                <Bar
+                  dataKey="count"
+                  fill="#257de0"
+                  radius={[0, 4, 4, 0]}
+                  barSize={20}
+                >
                   <LabelList
                     dataKey="count"
                     position="right"
@@ -412,8 +426,8 @@ export default function OverviewPage() {
             <p className="text-sm text-ink-2">rating rata-rata</p>
           </div>
           <p className="mt-2 text-sm text-ink-2">
-            Dihitung dari {num(stats.total_feedback)} feedback pelanggan
-            (skala 1–5).
+            Dihitung dari {num(stats.total_feedback)} feedback pelanggan (skala
+            1–5).
           </p>
         </Card>
       </div>

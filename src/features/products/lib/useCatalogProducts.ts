@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 
 import { useProducts } from './store'
 
@@ -19,8 +19,10 @@ export type CatalogProduct = {
 export function useCatalogProducts(): {
   products: CatalogProduct[]
   isLoading: boolean
+  error: Error | null
+  retry: () => void
 } {
-  const { products: databaseProducts, ready, error } = useProducts()
+  const { products: databaseProducts, ready, error, refresh } = useProducts()
 
   const products = useMemo<CatalogProduct[]>(
     () =>
@@ -34,8 +36,14 @@ export function useCatalogProducts(): {
     [databaseProducts],
   )
 
+  const retry = useCallback(() => {
+    void refresh().catch(() => undefined)
+  }, [refresh])
+
   return {
     products,
     isLoading: !ready && !error,
+    error,
+    retry,
   }
 }

@@ -2,15 +2,23 @@
 // agar bisa ditampilkan inline di bawah input terkait.
 import type { ProductInput, ProductInputErrors } from './types'
 
+import {
+  hasProductImageExtension,
+  PRODUCT_IMAGE_URL_ERROR,
+} from './image-rules'
+
 const NAME_MAX = 120
 const DESCRIPTION_MAX = 3000
 
 function isImageUrl(value: string): boolean {
-  return (
-    value.startsWith('http://') ||
-    value.startsWith('https://') ||
-    value.startsWith('data:image/')
-  )
+  if (!value.startsWith('http://') && !value.startsWith('https://')) {
+    return false
+  }
+  try {
+    return hasProductImageExtension(new URL(value).pathname)
+  } catch {
+    return false
+  }
 }
 
 export function validateProductInput(
@@ -42,9 +50,9 @@ export function validateProductInput(
   if (!imageUrl) {
     if (requireImage)
       errors.image_url = 'Foto produk wajib diunggah atau diisi URL.'
-  } else if (!isImageUrl(imageUrl))
-    errors.image_url =
-      'URL foto harus diawali http://, https://, atau data:image/.'
+  } else if (!isImageUrl(imageUrl)) {
+    errors.image_url = PRODUCT_IMAGE_URL_ERROR
+  }
 
   return errors
 }
