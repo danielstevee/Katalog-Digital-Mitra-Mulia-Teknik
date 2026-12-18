@@ -135,7 +135,7 @@ export const productEvents = pgTable(
     ),
     index('product_events_created_at_idx').on(table.createdAt),
   ],
-)
+).enableRLS()
 
 /**
  * Hasil training rekomendasi (skor "sering dicari bersama") dari services/recommendation.
@@ -147,7 +147,7 @@ export const recommendationArtifacts = pgTable('recommendation_artifacts', {
   updatedAt: timestamp('updated_at', { withTimezone: true })
     .notNull()
     .defaultNow(),
-})
+}).enableRLS()
 
 export const feedbackInvites = pgTable(
   'feedback_invites',
@@ -207,6 +207,41 @@ export const feedback = pgTable(
   ],
 )
 
+export const pin = pgTable(
+  'pin',
+  {
+    id: serial().primaryKey(),
+    pin: text().notNull(),
+    label: text().notNull().default('default'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [uniqueIndex('pin_label_uidx').on(table.label)],
+).enableRLS()
+
+export const adminSessions = pgTable(
+  'admin_sessions',
+  {
+    id: serial().primaryKey(),
+    pinId: integer('pin_id')
+      .notNull()
+      .references(() => pin.id, { onDelete: 'cascade' }),
+    tokenHash: text('token_hash').notNull().unique(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    lastUsedAt: timestamp('last_used_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+  },
+  (table) => [index('admin_sessions_pin_id_idx').on(table.pinId)],
+).enableRLS()
+
 export const productsRelations = relations(products, ({ many }) => ({
   events: many(productEvents),
   feedbackInvites: many(feedbackInvites),
@@ -259,5 +294,16 @@ export const feedbackRelations = relations(feedback, ({ one }) => ({
   invite: one(feedbackInvites, {
     fields: [feedback.inviteId],
     references: [feedbackInvites.id],
+  }),
+}))
+
+export const pinRelations = relations(pin, ({ many }) => ({
+  sessions: many(adminSessions),
+}))
+
+export const adminSessionsRelations = relations(adminSessions, ({ one }) => ({
+  pin: one(pin, {
+    fields: [adminSessions.pinId],
+    references: [pin.id],
   }),
 }))

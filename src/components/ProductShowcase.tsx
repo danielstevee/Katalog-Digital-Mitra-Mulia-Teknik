@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { ArrowRight, ArrowUpRight, Search } from 'lucide-react'
+import { AlertCircle, ArrowRight, ArrowUpRight, RefreshCw, Search } from 'lucide-react'
 
 import { toProductTitle } from '@/features/product-detail/lib/format'
 import { useCatalogProducts } from '@/features/products/lib/useCatalogProducts'
@@ -24,7 +24,7 @@ function toCategoryLabel(category: string): string {
 }
 
 export default function ProductShowcase() {
-  const { products, isLoading } = useCatalogProducts()
+  const { products, isLoading, error, retry } = useCatalogProducts()
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState(ALL_CATEGORIES)
 
@@ -127,9 +127,37 @@ export default function ProductShowcase() {
             </div>
           ))}
         </div>
+      ) : error ? (
+        <div
+          className="mt-8 flex flex-col items-center gap-2 border border-[var(--line)] bg-white px-6 py-10 text-center"
+          role="alert"
+        >
+          <span
+            className="grid size-11 place-items-center rounded-full bg-[#FEF3F2] text-[#D92D20]"
+            aria-hidden="true"
+          >
+            <AlertCircle size={22} />
+          </span>
+          <p className="m-0 mt-1 text-[15px] font-semibold text-[var(--sea-ink)]">
+            Gagal memuat produk dari server.
+          </p>
+          <p className="m-0 max-w-md text-[13px] leading-6 text-[var(--sea-ink-soft)]">
+            {error.message}
+          </p>
+          <button
+            type="button"
+            onClick={retry}
+            className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-sm bg-[var(--brand-blue)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--brand-blue-hover)]"
+          >
+            <RefreshCw size={15} aria-hidden="true" />
+            Coba lagi
+          </button>
+        </div>
       ) : filtered.length === 0 ? (
         <p className="mt-8 py-9 text-center text-[var(--sea-ink-soft)]">
-          Produk tidak ditemukan. Coba kata kunci atau kategori lain.
+          {products.length === 0
+            ? 'Belum ada produk di katalog.'
+            : 'Produk tidak ditemukan. Coba kata kunci atau kategori lain.'}
         </p>
       ) : (
         <div>

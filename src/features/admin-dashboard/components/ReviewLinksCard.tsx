@@ -49,7 +49,6 @@ export default function ReviewLinksCard() {
   return (
     <Card
       title="Magic Link Review"
-      subtitle="Riwayat link ulasan produk tersimpan di database"
       action={
         <div
           className="flex flex-wrap gap-2"
@@ -83,7 +82,7 @@ export default function ReviewLinksCard() {
       {!ready && !error && <Loading text="Memuat link ulasan..." />}
 
       {error && (
-        <ErrorBox error={error} hint="Muat ulang halaman untuk mencoba lagi." />
+        <ErrorBox error={error} />
       )}
 
       {ready && !error && rows.length === 0 && (
@@ -92,9 +91,6 @@ export default function ReviewLinksCard() {
             {links.length === 0
               ? 'Belum ada magic link review.'
               : `Tidak ada link berstatus ${filter} saat ini.`}
-          </p>
-          <p className="mt-1 text-[13px] text-ink-2">
-            Klik tombol <b>Magic Link</b> pada daftar produk untuk membuat link.
           </p>
         </div>
       )}
@@ -165,11 +161,6 @@ export default function ReviewLinksCard() {
         </div>
       )}
 
-      <p className="mt-3 text-xs text-ink-2">
-        Status Active/Used/Expired dihitung dari masa berlaku dan status
-        penggunaan token di database. Link aktif mengarah ke halaman{' '}
-        <code className="rounded bg-page px-1 py-0.5">/review/[token]</code>.
-      </p>
     </Card>
   )
 }

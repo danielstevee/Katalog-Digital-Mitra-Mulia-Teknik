@@ -9,7 +9,7 @@ const MAX_RESULTS = 8
 
 export default function ProductSearch() {
   const navigate = useNavigate()
-  const { products, isLoading } = useCatalogProducts()
+  const { products, isLoading, error } = useCatalogProducts()
   const [query, setQuery] = useState('')
   const [isOpen, setIsOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -98,11 +98,15 @@ export default function ProductSearch() {
           id="header-product-search-results"
           role="listbox"
           aria-label="Hasil pencarian produk"
-          className="scroll-thin absolute top-[44px] right-0 z-50 max-h-[360px] w-[340px] max-w-[calc(100vw-2rem)] overflow-y-auto border border-[var(--line)] bg-white shadow-[0_12px_32px_rgba(17,24,39,0.14)]"
+          className="scroll-thin absolute top-[44px] right-0 z-50 max-h-[360px] w-[340px] max-w-[calc(100vw-2rem)] overflow-y-auto border border-[var(--line)] bg-white"
         >
           {isLoading ? (
             <p className="m-0 px-4 py-4 text-sm text-[var(--sea-ink-soft)]">
               Memuat produk...
+            </p>
+          ) : error ? (
+            <p className="m-0 px-4 py-4 text-sm text-[#B42318]" role="alert">
+              Gagal memuat produk.
             </p>
           ) : results.length === 0 ? (
             <p className="m-0 px-4 py-4 text-sm text-[var(--sea-ink-soft)]">

@@ -2,6 +2,11 @@ import { randomUUID } from 'node:crypto'
 import { createFileRoute } from '@tanstack/react-router'
 
 import {
+  checkRateLimit,
+  getClientIpFromRequest,
+  WRITE_RATE_LIMIT,
+} from '@/server/rate-limit'
+import {
   jsonError,
   jsonSuccess,
   requireAdminSecret,
@@ -20,6 +25,16 @@ export const Route = createFileRoute('/api/v1/uploads/product-image')({
       POST: async ({ request }) => {
         const authError = requireAdminSecret(request)
         if (authError) return authError
+
+        const limit = checkRateLimit(
+          `uploads:write:${getClientIpFromRequest(request)}`,
+          WRITE_RATE_LIMIT,
+        )
+        if (!limit.ok) {
+          return jsonError('Terlalu banyak permintaan. Coba lagi nanti.', 429, null, {
+            'Retry-After': String(limit.retryAfterSeconds),
+          })
+        }
 
         const supabaseUrl = process.env.SUPABASE_URL?.trim().replace(/\/+$/, '')
         const supabaseKey = (

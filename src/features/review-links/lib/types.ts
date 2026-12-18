@@ -18,6 +18,7 @@ export type ReviewLinkErrorCode =
   | 'DUPLICATE_FEEDBACK'
   | 'DATABASE_ERROR'
   | 'NETWORK_ERROR'
+  | 'RATE_LIMITED'
 
 /** Link ulasan yang tersimpan di database dan ditampilkan di dashboard admin. */
 export interface ReviewLink {

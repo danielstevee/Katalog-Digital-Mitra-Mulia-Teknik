@@ -150,11 +150,6 @@ export default function ReviewLinkModal({
             >
               {createdLink ? 'Link berhasil dibuat' : 'Generate Magic Link'}
             </h2>
-            <p className="mt-1 text-sm text-ink-2">
-              {createdLink
-                ? 'Salin atau bagikan link ulasan kepada customer.'
-                : 'Buat link ulasan sekali pakai untuk produk ini.'}
-            </p>
           </div>
           <button
             type="button"
@@ -167,8 +162,7 @@ export default function ReviewLinkModal({
         </div>
 
         <div className="mt-5 rounded-xl border border-line bg-page p-4">
-          <p className="text-xs text-ink-2">Produk yang dipilih</p>
-          <div className="mt-2 flex items-center gap-3">
+          <div className="flex items-center gap-3">
             {product.image_url ? (
               <img
                 src={product.image_url}

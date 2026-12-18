@@ -6,6 +6,14 @@ CREATE TABLE "product_events" (
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
+ALTER TABLE "product_events" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+CREATE TABLE "recommendation_artifacts" (
+	"name" text PRIMARY KEY NOT NULL,
+	"payload" jsonb NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+ALTER TABLE "recommendation_artifacts" ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
 ALTER TABLE "product_events" ADD CONSTRAINT "product_events_product_id_products_id_fk" FOREIGN KEY ("product_id") REFERENCES "public"."products"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "product_events_product_id_idx" ON "product_events" USING btree ("product_id");--> statement-breakpoint
 CREATE INDEX "product_events_event_type_idx" ON "product_events" USING btree ("event_type");--> statement-breakpoint

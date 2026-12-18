@@ -7,6 +7,7 @@ import {
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 import BottomNav from '@/components/BottomNav'
+import ChatWidget from '@/components/ChatWidget'
 import Footer from '@/components/Footer'
 import Header from '@/components/Header'
 import PageIntro from '@/components/PageIntro'
@@ -49,6 +50,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <PageTransition>{children}</PageTransition>
         <Footer />
         <BottomNav />
+        <ChatWidget />
         <TanStackDevtools
           config={{
             position: 'bottom-right',

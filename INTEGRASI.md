@@ -13,8 +13,7 @@ Tampilan halaman produk tidak berubah, kecuali label "Sering dipesan" menjadi **
 |---|---|---|
 | `services/recommendation/` | Baru | Layanan FastAPI rekomendasi (README di dalamnya) |
 | `.github/workflows/sync-recommendations.yml` | Baru | Training + sync tiap malam (hasil ke database, tanpa commit) |
-| `drizzle/0005_product_events_rekomendasi.sql`, `drizzle/meta/*` | Baru/diubah | Migrasi: mengaktifkan kembali tabel `product_events` |
-| `drizzle/0006_recommendation_artifacts.sql` | Baru | Migrasi: tabel `recommendation_artifacts` (hasil training, JSONB) |
+| `drizzle/0006_rekomendasi_realtime.sql`, `drizzle/meta/*` | Baru/diubah | Migrasi (setelah 0005 PIN admin): mengaktifkan kembali tabel `product_events` dan menambah tabel `recommendation_artifacts` (hasil training, JSONB). Keduanya RLS aktif seperti tabel admin |
 | `src/db/schema.ts` | Diubah | Tabel `product_events` diaktifkan (sebelumnya dikomentari), tambah tabel `recommendation_artifacts` |
 | `src/routes/api/v1/products.$id.events.ts` | Baru | `POST /api/v1/products/:id/events` untuk mencatat kunjungan |
 | `src/features/products/lib/events.ts` | Baru | Pencatat kunjungan di browser (ID sesi acak, gagal diam-diam) |
@@ -38,9 +37,9 @@ Tampilan halaman produk tidak berubah, kecuali label "Sering dipesan" menjadi **
 
 ## Yang sudah diuji
 
-Database Postgres dari semua migrasi `drizzle/` (termasuk 0005 dan 0006), web dijalankan dengan `vite dev`, layanan rekomendasi dijalankan bersamaan:
+Database Postgres dari semua migrasi `drizzle/` (0000–0006, termasuk 0005 PIN admin dari main), web dijalankan dengan `vite dev`, layanan rekomendasi dijalankan bersamaan:
 
-- Tambah produk lewat `POST /api/v1/products` → halaman produk baru langsung punya 10 rekomendasi
+- Tambah produk lewat `POST /api/v1/products` (dengan `image_url`, sesuai validasi terbaru) → halaman produk baru langsung punya 10 rekomendasi
 - Hapus produk → rekomendasi produk lain tetap 10 item (rank 1–10), produk yang dihapus hilang
 - Membuka halaman produk dan klik "Beli Produk" di browser → tercatat di `product_events` dengan sesi yang sama; event tidak valid ditolak (422), produk tidak ada (404)
 - Simulasi 150 kunjungan yang membuka Oli Kaeser lalu Auto Drain → setelah training malam, Auto Drain naik ke rekomendasi #1 di halaman Oli Kaeser; 79 produk lain tetap punya 10 rekomendasi

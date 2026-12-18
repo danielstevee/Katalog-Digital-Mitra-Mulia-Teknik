@@ -40,15 +40,15 @@
     {
       "idx": 5,
       "version": "7",
-      "when": 1797587285914,
-      "tag": "0005_product_events_rekomendasi",
+      "when": 1797586717679,
+      "tag": "0005_add_pin_and_admin_sessions",
       "breakpoints": true
     },
     {
       "idx": 6,
       "version": "7",
-      "when": 1797600259122,
-      "tag": "0006_recommendation_artifacts",
+      "when": 1797602957183,
+      "tag": "0006_rekomendasi_realtime",
       "breakpoints": true
     }
   ]
