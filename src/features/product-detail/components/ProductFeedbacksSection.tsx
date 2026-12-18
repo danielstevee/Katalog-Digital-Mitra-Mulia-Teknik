@@ -14,7 +14,8 @@ type RatingFilter = 'all' | 5 | 4 | 3 | 2 | 1
 
 const RATING_LEVELS = [5, 4, 3, 2, 1] as const
 
-const CATEGORY_LABELS: Record<ProductFeedbackCategory, string> = {
+// Partial agar kategori tak dikenal dari server tetap punya fallback teks.
+const CATEGORY_LABELS: Partial<Record<ProductFeedbackCategory, string>> = {
   purchase: 'Pembelian',
   rental: 'Penyewaan',
   service: 'Servis',
@@ -204,7 +205,8 @@ export default function ProductFeedbacksSection({
 
         <div className="divide-y divide-[#E5E7EB] border-t border-[#E5E7EB] lg:self-start">
           {filteredFeedbacks.map((item) => {
-            const categoryLabel = CATEGORY_LABELS[item.category]
+            const categoryLabel =
+              CATEGORY_LABELS[item.category] ?? item.category
 
             return (
               <article key={item.id} className="py-6 first:pt-5 last:pb-5">

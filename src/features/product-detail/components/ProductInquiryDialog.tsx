@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Check, Copy, ExternalLink, X } from 'lucide-react'
 import type { Product } from '@/features/products/lib/types'
 import { formatRupiah } from '@/features/product-detail/lib/format'
+import { trackWhatsAppClick } from '@/lib/track'
 
 export type InquiryIntent = 'buy' | 'rent' | 'contact'
 
@@ -108,6 +109,7 @@ export default function ProductInquiryDialog({
             href={whatsappUrl}
             target="_blank"
             rel="noreferrer"
+            onClick={() => trackWhatsAppClick('product_inquiry', product.id)}
             className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-sm bg-[#0142BC] px-5 py-3 text-sm font-semibold text-white no-underline transition-colors hover:bg-[#003495] hover:text-white"
           >
             Lanjutkan ke WhatsApp <ExternalLink size={16} />

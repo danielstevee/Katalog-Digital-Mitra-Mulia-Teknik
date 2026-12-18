@@ -50,6 +50,13 @@
       "when": 1797602957183,
       "tag": "0006_rekomendasi_realtime",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797609568541,
+      "tag": "0007_third_bishop",
+      "breakpoints": true
     }
   ]
 }

@@ -18,7 +18,9 @@ import { Route as ApiSplatRouteImport } from './routes/api/$'
 import { Route as ProductsIdRouteImport } from './routes/products.$id'
 import { Route as ReviewTokenRouteImport } from './routes/review.$token'
 import { Route as ApiV1ProductsRouteImport } from './routes/api/v1/products'
+import { Route as ApiV1WhatsappClicksRouteImport } from './routes/api/v1/whatsapp-clicks'
 import { Route as ApiV1ProductsIdRouteImport } from './routes/api/v1/products.$id'
+import { Route as ApiV1StatsDashboardRouteImport } from './routes/api/v1/stats/dashboard'
 import { Route as ApiV1UploadsProductImageRouteImport } from './routes/api/v1/uploads.product-image'
 import { Route as ApiV1ProductsIdEventsRouteImport } from './routes/api/v1/products.$id.events'
 import { Route as ApiV1ProductsIdFeedbacksRouteImport } from './routes/api/v1/products.$id.feedbacks'
@@ -69,10 +71,20 @@ const ApiV1ProductsRoute = ApiV1ProductsRouteImport.update({
   path: '/api/v1/products',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiV1WhatsappClicksRoute = ApiV1WhatsappClicksRouteImport.update({
+  id: '/api/v1/whatsapp-clicks',
+  path: '/api/v1/whatsapp-clicks',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiV1ProductsIdRoute = ApiV1ProductsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
   getParentRoute: () => ApiV1ProductsRoute,
+} as any)
+const ApiV1StatsDashboardRoute = ApiV1StatsDashboardRouteImport.update({
+  id: '/api/v1/stats/dashboard',
+  path: '/api/v1/stats/dashboard',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiV1UploadsProductImageRoute =
   ApiV1UploadsProductImageRouteImport.update({
@@ -108,7 +120,9 @@ export interface FileRoutesByFullPath {
   '/review/$token': typeof ReviewTokenRoute
   '/admin/': typeof AdminIndexRoute
   '/api/v1/products': typeof ApiV1ProductsRouteWithChildren
+  '/api/v1/whatsapp-clicks': typeof ApiV1WhatsappClicksRoute
   '/api/v1/products/$id': typeof ApiV1ProductsIdRouteWithChildren
+  '/api/v1/stats/dashboard': typeof ApiV1StatsDashboardRoute
   '/api/v1/uploads/product-image': typeof ApiV1UploadsProductImageRoute
   '/api/v1/products/$id/events': typeof ApiV1ProductsIdEventsRoute
   '/api/v1/products/$id/feedbacks': typeof ApiV1ProductsIdFeedbacksRoute
@@ -123,7 +137,9 @@ export interface FileRoutesByTo {
   '/review/$token': typeof ReviewTokenRoute
   '/admin': typeof AdminIndexRoute
   '/api/v1/products': typeof ApiV1ProductsRouteWithChildren
+  '/api/v1/whatsapp-clicks': typeof ApiV1WhatsappClicksRoute
   '/api/v1/products/$id': typeof ApiV1ProductsIdRouteWithChildren
+  '/api/v1/stats/dashboard': typeof ApiV1StatsDashboardRoute
   '/api/v1/uploads/product-image': typeof ApiV1UploadsProductImageRoute
   '/api/v1/products/$id/events': typeof ApiV1ProductsIdEventsRoute
   '/api/v1/products/$id/feedbacks': typeof ApiV1ProductsIdFeedbacksRoute
@@ -140,7 +156,9 @@ export interface FileRoutesById {
   '/review/$token': typeof ReviewTokenRoute
   '/admin/': typeof AdminIndexRoute
   '/api/v1/products': typeof ApiV1ProductsRouteWithChildren
+  '/api/v1/whatsapp-clicks': typeof ApiV1WhatsappClicksRoute
   '/api/v1/products/$id': typeof ApiV1ProductsIdRouteWithChildren
+  '/api/v1/stats/dashboard': typeof ApiV1StatsDashboardRoute
   '/api/v1/uploads/product-image': typeof ApiV1UploadsProductImageRoute
   '/api/v1/products/$id/events': typeof ApiV1ProductsIdEventsRoute
   '/api/v1/products/$id/feedbacks': typeof ApiV1ProductsIdFeedbacksRoute
@@ -158,7 +176,9 @@ export interface FileRouteTypes {
     | '/review/$token'
     | '/admin/'
     | '/api/v1/products'
+    | '/api/v1/whatsapp-clicks'
     | '/api/v1/products/$id'
+    | '/api/v1/stats/dashboard'
     | '/api/v1/uploads/product-image'
     | '/api/v1/products/$id/events'
     | '/api/v1/products/$id/feedbacks'
@@ -173,7 +193,9 @@ export interface FileRouteTypes {
     | '/review/$token'
     | '/admin'
     | '/api/v1/products'
+    | '/api/v1/whatsapp-clicks'
     | '/api/v1/products/$id'
+    | '/api/v1/stats/dashboard'
     | '/api/v1/uploads/product-image'
     | '/api/v1/products/$id/events'
     | '/api/v1/products/$id/feedbacks'
@@ -189,7 +211,9 @@ export interface FileRouteTypes {
     | '/review/$token'
     | '/admin/'
     | '/api/v1/products'
+    | '/api/v1/whatsapp-clicks'
     | '/api/v1/products/$id'
+    | '/api/v1/stats/dashboard'
     | '/api/v1/uploads/product-image'
     | '/api/v1/products/$id/events'
     | '/api/v1/products/$id/feedbacks'
@@ -204,6 +228,8 @@ export interface RootRouteChildren {
   ProductsIdRoute: typeof ProductsIdRoute
   ReviewTokenRoute: typeof ReviewTokenRoute
   ApiV1ProductsRoute: typeof ApiV1ProductsRouteWithChildren
+  ApiV1WhatsappClicksRoute: typeof ApiV1WhatsappClicksRoute
+  ApiV1StatsDashboardRoute: typeof ApiV1StatsDashboardRoute
   ApiV1UploadsProductImageRoute: typeof ApiV1UploadsProductImageRoute
 }
 
@@ -272,12 +298,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiV1ProductsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/v1/whatsapp-clicks': {
+      id: '/api/v1/whatsapp-clicks'
+      path: '/api/v1/whatsapp-clicks'
+      fullPath: '/api/v1/whatsapp-clicks'
+      preLoaderRoute: typeof ApiV1WhatsappClicksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/v1/products/$id': {
       id: '/api/v1/products/$id'
       path: '/$id'
       fullPath: '/api/v1/products/$id'
       preLoaderRoute: typeof ApiV1ProductsIdRouteImport
       parentRoute: typeof ApiV1ProductsRoute
+    }
+    '/api/v1/stats/dashboard': {
+      id: '/api/v1/stats/dashboard'
+      path: '/api/v1/stats/dashboard'
+      fullPath: '/api/v1/stats/dashboard'
+      preLoaderRoute: typeof ApiV1StatsDashboardRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/v1/uploads/product-image': {
       id: '/api/v1/uploads/product-image'
@@ -358,6 +398,8 @@ const rootRouteChildren: RootRouteChildren = {
   ProductsIdRoute: ProductsIdRoute,
   ReviewTokenRoute: ReviewTokenRoute,
   ApiV1ProductsRoute: ApiV1ProductsRouteWithChildren,
+  ApiV1WhatsappClicksRoute: ApiV1WhatsappClicksRoute,
+  ApiV1StatsDashboardRoute: ApiV1StatsDashboardRoute,
   ApiV1UploadsProductImageRoute: ApiV1UploadsProductImageRoute,
 }
 export const routeTree = rootRouteImport

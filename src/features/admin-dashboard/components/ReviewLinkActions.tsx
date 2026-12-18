@@ -6,6 +6,7 @@ import { useState } from 'react'
 
 import type { ReviewLink } from '@/features/review-links/lib/types'
 import { openReviewShareUrl } from '@/features/review-links/lib/whatsapp'
+import { trackWhatsAppClick } from '@/lib/track'
 
 interface ReviewLinkActionsProps {
   link: ReviewLink
@@ -35,6 +36,7 @@ export default function ReviewLinkActions({
   }
 
   function onShare() {
+    trackWhatsAppClick('review_share', link.product_id)
     openReviewShareUrl(link)
   }
 

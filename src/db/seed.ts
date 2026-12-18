@@ -7,6 +7,8 @@ import { inArray, sql } from 'drizzle-orm'
 import { getDb } from './index.ts'
 import { productRecommendations, products } from './schema.ts'
 
+const db = getDb()
+
 type ProductSeedRow = {
   id: number
   name: string
@@ -196,8 +198,6 @@ async function seed() {
     `Seed rekomendasi selesai: ${recommendationRows.length} relasi produk dari model Data Science.`,
   )
 }
-
-const db = getDb()
 
 try {
   await seed()

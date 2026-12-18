@@ -149,6 +149,28 @@ export const recommendationArtifacts = pgTable('recommendation_artifacts', {
     .defaultNow(),
 }).enableRLS()
 
+/**
+ * Klik tombol WhatsApp oleh pengunjung. productId nullable karena klik dari
+ * halaman Kontak tidak terikat produk tertentu. source menunjukkan titik klik.
+ */
+export const whatsappClicks = pgTable(
+  'whatsapp_clicks',
+  {
+    id: serial().primaryKey(),
+    productId: integer('product_id').references(() => products.id, {
+      onDelete: 'set null',
+    }),
+    source: text().notNull().default('unknown'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index('whatsapp_clicks_product_id_idx').on(table.productId),
+    index('whatsapp_clicks_created_at_idx').on(table.createdAt),
+  ],
+)
+
 export const feedbackInvites = pgTable(
   'feedback_invites',
   {

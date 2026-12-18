@@ -1,30 +1,6 @@
 // Bentuk data JSON hasil `python data-science/scripts/prep_dashboard.py`
 // (public/data/ds/*.json). Dipakai bersama oleh seluruh fitur dashboard.
 
-export interface DashboardItem {
-  id: string
-  name: string
-  type: 'produk' | 'jasa'
-}
-
-/** Baris order: [tanggal, idx kategori, idx status, nilai, respon (jam), jam kerja 0/1, idx sektor] */
-export type OrderRow = [string, number, number, number, number, number, number]
-
-/** Baris item: [indeks order, indeks item] */
-export type LineRow = [number, number]
-
-export interface DashboardData {
-  is_synthetic: boolean
-  generated_from: string
-  categories: string[]
-  sectors: string[]
-  items: DashboardItem[]
-  orders: OrderRow[]
-  orders_columns: string[]
-  status_labels: string[]
-  lines: LineRow[]
-}
-
 export interface CatalogItem {
   id: number
   name: string
