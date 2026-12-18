@@ -49,21 +49,10 @@ export default function CancelRiskPage() {
 
   const current = curve[respIdx]
   const level = riskLevel(current.risk, data.threshold)
-  const fastest = curve[0].risk
-  const working = day !== 'sunday' && hour >= 8 && hour <= 16
-  const model = data.model_comparison.find(
-    (m) => m.model === 'Gradient Boosting',
-  )
 
   return (
     <div className="space-y-5">
-      <div>
-        <h2 className="text-lg font-bold text-navy">Risiko inquiry batal</h2>
-        <p className="text-sm text-ink-2">
-          Coba ubah kondisi inquiry untuk melihat seberapa cepat pesan perlu
-          dibalas
-        </p>
-      </div>
+      <h2 className="text-lg font-bold text-navy">Risiko inquiry batal</h2>
 
       <div className="grid gap-5 lg:grid-cols-[320px_1fr]">
         <Card title="Kondisi inquiry">
@@ -126,19 +115,10 @@ export default function CancelRiskPage() {
                 threshold={data.threshold}
                 label={`peluang batal, risiko ${level.label.toLowerCase()}`}
               />
-              <p className="mt-3 rounded-xl bg-brand-soft px-3 py-2.5 text-[13px] leading-relaxed text-navy">
-                Dibalas dalam {dec(data.response_hours[0])} jam, peluangnya
-                turun ke <b>{pct(fastest)}</b>.
-                {!working &&
-                  ' Inquiry ini masuk di luar jam kerja, jadi balasan otomatis yang mengarahkan ke katalog akan membantu.'}
-              </p>
             </div>
             <div>
               <p className="text-[15px] font-semibold text-ink">
                 Peluang batal menurut lama respon
-              </p>
-              <p className="text-[13px] text-ink-2">
-                Titik gelap menunjukkan pilihan saat ini
               </p>
               <ResponsiveContainer width="100%" height={240} className="mt-2">
                 <LineChart
@@ -209,10 +189,7 @@ export default function CancelRiskPage() {
         </Card>
       </div>
 
-      <Card
-        title="Inquiry yang perlu dibalas lebih dulu"
-        subtitle="Contoh dari data uji Sep–Nov 2026, diurutkan dari risiko tertinggi. Kolom terakhir adalah hasil sebenarnya."
-      >
+      <Card title="Inquiry yang perlu dibalas lebih dulu">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] whitespace-nowrap text-left text-sm">
             <thead className="border-b border-line bg-page text-xs text-ink-2">
@@ -270,14 +247,6 @@ export default function CancelRiskPage() {
           </table>
         </div>
       </Card>
-
-      {model && (
-        <p className="text-xs text-ink-2">
-          Model: {data.model}. Pada data uji: F1 kelas batal {dec(model.f1, 2)},
-          ROC-AUC {dec(model.roc_auc, 2)}. Dilatih dengan data sintetis,
-          sehingga angka peluang hanya ilustrasi.
-        </p>
-      )}
     </div>
   )
 }

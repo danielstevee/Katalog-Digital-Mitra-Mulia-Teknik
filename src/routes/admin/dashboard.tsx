@@ -79,9 +79,7 @@ function DashboardPage() {
           role="note"
           className="mx-auto max-w-7xl px-4 py-2.5 text-[13px] text-ink sm:px-6"
         >
-          <b>Data contoh (sintetis).</b> Data pesanan dibuat tim untuk
-          demonstrasi karena UMKM belum memiliki catatan digital, jadi angkanya
-          bukan kondisi bisnis sebenarnya. Data produk berasal dari UMKM.
+          <b>Data pesanan sintetis</b> untuk demonstrasi.
         </p>
       </div>
 

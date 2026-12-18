@@ -178,13 +178,7 @@ export default function OverviewPage() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 className="text-lg font-bold text-navy">Permintaan pelanggan</h2>
-          <p className="text-sm text-ink-2">
-            Order dan inquiry yang masuk lewat WhatsApp, telepon, dan datang
-            langsung
-          </p>
-        </div>
+        <h2 className="text-lg font-bold text-navy">Permintaan pelanggan</h2>
         <div className="flex flex-wrap items-end gap-3">
           <Select
             label="Periode"
@@ -216,7 +210,6 @@ export default function OverviewPage() {
       {empty ? (
         <ErrorBox
           error={{ message: 'Tidak ada order untuk filter ini.' }}
-          hint="Coba pilih periode atau kategori lain."
         />
       ) : (
         <>
@@ -226,7 +219,6 @@ export default function OverviewPage() {
               {
                 label: 'Order selesai',
                 value: pct(view.completion),
-                hint: 'dari order yang sudah berakhir',
               },
               { label: 'Nilai order selesai', value: rupiah(view.value) },
               {
@@ -237,7 +229,6 @@ export default function OverviewPage() {
               {
                 label: 'Masuk di luar jam kerja',
                 value: pct(view.outside),
-                hint: 'di luar Senin–Sabtu 08.00–17.00',
               },
             ]}
           />
@@ -287,11 +278,7 @@ export default function OverviewPage() {
           </Card>
 
           <div className="grid gap-5 lg:grid-cols-2">
-            <Card
-              title="Item paling sering dipesan"
-              subtitle="Jumlah order yang memuat item tersebut"
-              action={<Legend2 />}
-            >
+            <Card title="Item paling sering dipesan" action={<Legend2 />}>
               <ResponsiveContainer width="100%" height={280}>
                 <BarChart
                   data={view.topItems}
@@ -326,10 +313,7 @@ export default function OverviewPage() {
               </ResponsiveContainer>
             </Card>
 
-            <Card
-              title="Tingkat batal menurut lama respon"
-              subtitle="Makin lama pesan pertama dibalas, makin banyak order batal"
-            >
+            <Card title="Tingkat batal menurut lama respon">
               <ResponsiveContainer width="100%" height={280}>
                 <BarChart
                   data={view.buckets}
