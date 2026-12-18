@@ -36,6 +36,13 @@
       "when": 1797499207561,
       "tag": "0004_feedback_invites_product_id",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797586717679,
+      "tag": "0005_add_pin_and_admin_sessions",
+      "breakpoints": true
     }
   ]
 }
