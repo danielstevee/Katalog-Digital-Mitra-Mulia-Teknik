@@ -1,7 +1,9 @@
 import { useState } from 'react'
 
 import { createFileRoute } from '@tanstack/react-router'
+import { LogOut } from 'lucide-react'
 
+import { useAdminAuth } from '@/features/admin-dashboard/components/AdminPinGate'
 import Logo from '@/features/admin-dashboard/components/Logo'
 import CancelRiskPage from '@/features/admin-dashboard/pages/CancelRiskPage'
 import OverviewPage from '@/features/admin-dashboard/pages/OverviewPage'
@@ -32,6 +34,7 @@ const TABS = [
 
 function DashboardPage() {
   const [tab, setTab] = useState('overview')
+  const { logout } = useAdminAuth()
   const active = TABS.find((t) => t.key === tab) ?? TABS[0]
   const Page = active.Page
 
@@ -39,16 +42,27 @@ function DashboardPage() {
     <div className="min-h-screen bg-page text-ink">
       <header className="bg-navy text-white">
         <div className="mx-auto max-w-7xl px-4 pt-6 pb-5 sm:px-6">
-          <div className="flex items-center gap-3">
-            <Logo />
-            <div>
-              <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
-                Dashboard Admin
-              </h1>
-              <p className="text-sm text-white/70">
-                CV. Mitra Mulia Teknik, Surabaya
-              </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <Logo />
+              <div>
+                <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
+                  Dashboard Admin
+                </h1>
+                <p className="text-sm text-white/70">
+                  CV. Mitra Mulia Teknik, Surabaya
+                </p>
+              </div>
             </div>
+
+            <button
+              type="button"
+              onClick={() => void logout()}
+              className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white/90 hover:bg-white/20 hover:text-white"
+            >
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+              Keluar
+            </button>
           </div>
 
           <nav
@@ -79,9 +93,7 @@ function DashboardPage() {
           role="note"
           className="mx-auto max-w-7xl px-4 py-2.5 text-[13px] text-ink sm:px-6"
         >
-          <b>Data contoh (sintetis).</b> Data pesanan dibuat tim untuk
-          demonstrasi karena UMKM belum memiliki catatan digital, jadi angkanya
-          bukan kondisi bisnis sebenarnya. Data produk berasal dari UMKM.
+          <b>Data pesanan sintetis</b> untuk demonstrasi.
         </p>
       </div>
 

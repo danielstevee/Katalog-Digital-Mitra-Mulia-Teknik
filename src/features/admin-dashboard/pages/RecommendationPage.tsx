@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 
 import RelatedProducts from '@/features/admin-dashboard/components/RelatedProducts'
 import { Badge, Card, ErrorBox, Loading } from '@/features/admin-dashboard/components/ui'
-import { pct, rupiah } from '@/features/admin-dashboard/lib/format'
+import { rupiah } from '@/features/admin-dashboard/lib/format'
 import type { CatalogItem, RecommendationsData } from '@/features/admin-dashboard/lib/types'
 import { useJson } from '@/features/admin-dashboard/lib/useJson'
 
@@ -32,16 +32,10 @@ export default function RecommendationPage() {
 
   const product =
     data.products.find((p) => p.id === selectedId) ?? data.products[0]
-  const best = data.model_comparison.find((m) =>
-    m.model.includes('+ aturan merek'),
-  )
 
   return (
     <div className="grid gap-5 lg:grid-cols-[300px_1fr]">
-      <Card
-        title="Pilih produk"
-        subtitle={`${data.products.length} produk di katalog`}
-      >
+      <Card title="Pilih produk">
         <input
           type="search"
           value={query}
@@ -100,14 +94,11 @@ export default function RecommendationPage() {
             {product.description}
           </p>
           <p className="mt-3 text-xs text-white/60">
-            Harga estimasi (asumsi tim): {rupiah(product.price_estimate)}
+            Harga estimasi {rupiah(product.price_estimate)}
           </p>
         </section>
 
-        <Card
-          title="Produk dan jasa terkait"
-          subtitle="Rekomendasi yang tampil di halaman detail produk katalog. Klik produk untuk melihat rekomendasinya."
-        >
+        <Card title="Produk dan jasa terkait">
           <div className="mb-4 flex items-center gap-3 text-[13px] text-ink-2">
             Tampilkan
             <input
@@ -129,15 +120,6 @@ export default function RecommendationPage() {
             onSelect={(p) => p && setSelectedId(p.id)}
           />
         </Card>
-
-        {best && (
-          <p className="text-xs text-ink-2">
-            Model: hybrid (sering dipesan bersama + kemiripan produk + filter
-            merek). Pada data uji: recall@5 {pct(best['recall@5'])}, hit rate@5{' '}
-            {pct(best['hit_rate@5'])}, rekomendasi salah merek{' '}
-            {pct(best.salah_merek)}. Pola pesanan berasal dari data sintetis.
-          </p>
-        )}
       </div>
     </div>
   )

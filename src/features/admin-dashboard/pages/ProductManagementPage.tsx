@@ -240,12 +240,7 @@ export default function ProductManagementPage() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 className="text-lg font-bold text-navy">Kelola produk katalog</h2>
-          <p className="text-sm text-ink-2">
-            Data produk dibaca dan dikelola langsung melalui PostgreSQL.
-          </p>
-        </div>
+        <h2 className="text-lg font-bold text-navy">Kelola produk katalog</h2>
         <div className="flex items-center gap-3 text-sm text-ink-2">
           <span>{ready ? products.length : '—'} produk tersimpan</span>
           <button
@@ -258,7 +253,7 @@ export default function ProductManagementPage() {
         </div>
       </div>
 
-      <Card title="Autentikasi admin" subtitle="Kunci ini hanya disimpan dalam sessionStorage tab browser saat ini.">
+      <Card title="Autentikasi admin">
         <div className="flex flex-col gap-3 sm:flex-row">
           <input
             className={INPUT}
@@ -289,9 +284,6 @@ export default function ProductManagementPage() {
             </button>
           )}
         </div>
-        <p className="mt-2 text-xs text-ink-2">
-          Server memvalidasi kunci melalui header <code>X-Admin-Secret</code>. Jangan masukkan secret ke source code atau commit ke Git.
-        </p>
       </Card>
 
       {notice && (
@@ -319,11 +311,6 @@ export default function ProductManagementPage() {
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
         <Card
           title={editingId === null ? 'Tambah produk' : `Edit produk ID ${editingId}`}
-          subtitle={
-            editingId === null
-              ? 'Nama, kategori, deskripsi, dan foto produk wajib diisi. Harga boleh dikosongkan.'
-              : 'Nama, kategori, dan deskripsi wajib diisi. Harga dan foto boleh dikosongkan.'
-          }
           action={editingId !== null ? (
             <button type="button" onClick={clearForm} className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-ink-2 hover:bg-page">
               <X size={13} /> Batal edit
@@ -351,7 +338,7 @@ export default function ProductManagementPage() {
               <textarea className={`${INPUT} min-h-28 resize-y`} value={description} onChange={(event) => setDescription(event.target.value)} maxLength={3000} placeholder="Jelaskan fungsi dan informasi produk." />
             </Field>
 
-            <Field label="Foto produk" required={editingId === null} error={errors.image_url} hint="Unggah ke Supabase Storage (JPG/PNG/WebP maks. 5 MB) atau masukkan URL gambar. Bucket harus publik.">
+            <Field label="Foto produk" required={editingId === null} error={errors.image_url} hint="JPG/PNG/WebP maks. 5 MB, atau URL gambar.">
               <div className="flex flex-wrap items-center gap-3">
                 {imageUrl ? (
                   <img src={imageUrl} alt="Pratinjau foto produk" className="h-20 w-20 rounded-xl border border-line object-cover" />
@@ -388,7 +375,7 @@ export default function ProductManagementPage() {
           </form>
         </Card>
 
-        <Card title="Pratinjau kartu katalog" subtitle="Data yang akan tersimpan di database.">
+        <Card title="Pratinjau kartu katalog">
           <div className="rounded-2xl border border-line bg-white p-4">
             {imageUrl ? (
               <img src={imageUrl} alt="" className="mb-3 h-36 w-full rounded-xl object-contain" />
@@ -405,7 +392,6 @@ export default function ProductManagementPage() {
 
       <Card
         title="Daftar produk"
-        subtitle={`${rows.length} produk ditampilkan${rows.length !== products.length ? ` dari ${products.length}` : ''}`}
         action={<input className={`${INPUT} w-56`} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Cari nama, kategori, atau ID" aria-label="Cari produk" />}
       >
         <div className="overflow-x-auto">
