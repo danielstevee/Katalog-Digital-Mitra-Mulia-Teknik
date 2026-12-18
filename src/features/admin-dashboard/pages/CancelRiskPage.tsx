@@ -12,7 +12,13 @@ import {
 } from 'recharts'
 
 import RiskGauge from '@/features/admin-dashboard/components/RiskGauge'
-import { Badge, Card, ErrorBox, Loading, Select } from '@/features/admin-dashboard/components/ui'
+import {
+  Badge,
+  Card,
+  ErrorBox,
+  Loading,
+  Select,
+} from '@/features/admin-dashboard/components/ui'
 import { dec, pct, riskLevel } from '@/features/admin-dashboard/lib/format'
 import type { CancelRiskData } from '@/features/admin-dashboard/lib/types'
 import { useJson } from '@/features/admin-dashboard/lib/useJson'

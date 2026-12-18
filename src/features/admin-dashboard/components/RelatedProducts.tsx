@@ -34,8 +34,7 @@ type DashboardRelatedProductsProps = {
 }
 
 type RelatedProductsProps =
-  | CatalogRelatedProductsProps
-  | DashboardRelatedProductsProps
+  CatalogRelatedProductsProps | DashboardRelatedProductsProps
 
 /**
  * Komponen rekomendasi yang dipakai bersama oleh dashboard dan katalog publik.
@@ -108,7 +107,11 @@ export default function RelatedProducts(props: RelatedProductsProps) {
                     {product.description}
                   </p>
                   <div className="mt-3 flex w-full flex-wrap items-center justify-between gap-2">
-                    <Badge className={REASON_STYLE[product.reason] ?? 'bg-line text-ink-2'}>
+                    <Badge
+                      className={
+                        REASON_STYLE[product.reason] ?? 'bg-line text-ink-2'
+                      }
+                    >
                       {product.reason === 'Sering dipesan bersama' ||
                       product.reason === 'Sering dicari bersama'
                         ? 'Sering dicari'
@@ -145,7 +148,11 @@ export default function RelatedProducts(props: RelatedProductsProps) {
   const recs = allRecommendations.slice(0, limit)
 
   if (!recs.length) {
-    return <p className="text-sm text-ink-2">Belum ada rekomendasi untuk produk ini.</p>
+    return (
+      <p className="text-sm text-ink-2">
+        Belum ada rekomendasi untuk produk ini.
+      </p>
+    )
   }
 
   return (

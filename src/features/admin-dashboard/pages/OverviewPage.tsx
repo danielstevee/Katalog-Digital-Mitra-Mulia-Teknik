@@ -14,8 +14,20 @@ import {
   YAxis,
 } from 'recharts'
 
-import { Card, ErrorBox, Loading, Select, StatStrip } from '@/features/admin-dashboard/components/ui'
-import { dec, monthLabel, num, pct, rupiah } from '@/features/admin-dashboard/lib/format'
+import {
+  Card,
+  ErrorBox,
+  Loading,
+  Select,
+  StatStrip,
+} from '@/features/admin-dashboard/components/ui'
+import {
+  dec,
+  monthLabel,
+  num,
+  pct,
+  rupiah,
+} from '@/features/admin-dashboard/lib/format'
 import type { DashboardData } from '@/features/admin-dashboard/lib/types'
 import { useJson } from '@/features/admin-dashboard/lib/useJson'
 
@@ -208,9 +220,7 @@ export default function OverviewPage() {
       </div>
 
       {empty ? (
-        <ErrorBox
-          error={{ message: 'Tidak ada order untuk filter ini.' }}
-        />
+        <ErrorBox error={{ message: 'Tidak ada order untuk filter ini.' }} />
       ) : (
         <>
           <StatStrip

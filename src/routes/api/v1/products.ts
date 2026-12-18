@@ -76,9 +76,14 @@ export const Route = createFileRoute('/api/v1/products')({
           WRITE_RATE_LIMIT,
         )
         if (!limit.ok) {
-          return jsonError('Terlalu banyak permintaan. Coba lagi nanti.', 429, null, {
-            'Retry-After': String(limit.retryAfterSeconds),
-          })
+          return jsonError(
+            'Terlalu banyak permintaan. Coba lagi nanti.',
+            429,
+            null,
+            {
+              'Retry-After': String(limit.retryAfterSeconds),
+            },
+          )
         }
 
         const body = await readJsonBody(request)

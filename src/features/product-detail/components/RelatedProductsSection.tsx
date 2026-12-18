@@ -12,7 +12,10 @@ export default function RelatedProductsSection({
   onSelect,
 }: RelatedProductsSectionProps) {
   return (
-    <section aria-labelledby="related-products-title" className="py-10 sm:py-14">
+    <section
+      aria-labelledby="related-products-title"
+      className="py-10 sm:py-14"
+    >
       <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
           <h2

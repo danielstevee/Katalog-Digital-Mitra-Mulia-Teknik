@@ -53,10 +53,15 @@ export async function verifyAdminSession(
       return { status: 'valid' }
     }
 
-    if (result.status === 401 || result.status === 400 || result.status === 422) {
+    if (
+      result.status === 401 ||
+      result.status === 400 ||
+      result.status === 422
+    ) {
       return {
         status: 'invalid',
-        message: result.message || 'Sesi admin tidak valid atau sudah berakhir.',
+        message:
+          result.message || 'Sesi admin tidak valid atau sudah berakhir.',
       }
     }
 
@@ -72,15 +77,13 @@ export async function verifyAdminSession(
     }
     return {
       status: 'error',
-      message:
-        'Tidak dapat terhubung ke server untuk memvalidasi sesi admin.',
+      message: 'Tidak dapat terhubung ke server untuk memvalidasi sesi admin.',
     }
   }
 }
 
 export type LoginPinOutcome =
-  | { ok: true; sessionToken: string }
-  | { ok: false; message: string }
+  { ok: true; sessionToken: string } | { ok: false; message: string }
 
 export async function loginWithAdminPin(pin: string): Promise<LoginPinOutcome> {
   try {
@@ -99,7 +102,8 @@ export async function loginWithAdminPin(pin: string): Promise<LoginPinOutcome> {
   } catch {
     return {
       ok: false,
-      message: 'Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.',
+      message:
+        'Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.',
     }
   }
 }

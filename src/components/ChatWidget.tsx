@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from 'react'
 import { useRouterState } from '@tanstack/react-router'
 import { Bot, MessageCircle, Send, X } from 'lucide-react'
@@ -109,8 +108,7 @@ export default function ChatWidget() {
 
     setIsTyping(true)
 
-    const reply =
-      DUMMY_REPLIES[replyIndexRef.current % DUMMY_REPLIES.length]
+    const reply = DUMMY_REPLIES[replyIndexRef.current % DUMMY_REPLIES.length]
 
     replyIndexRef.current += 1
 

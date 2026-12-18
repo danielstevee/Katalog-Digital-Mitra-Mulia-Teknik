@@ -55,10 +55,7 @@ export const products = pgTable(
       .defaultNow(),
   },
   (table) => [
-    check(
-      'products_price_check',
-      sql`${table.price} >= 0`,
-    ),
+    check('products_price_check', sql`${table.price} >= 0`),
     index('products_category_idx').on(table.category),
   ],
 )
@@ -85,7 +82,10 @@ export const productRecommendations = pgTable(
       .defaultNow(),
   },
   (table) => [
-    check('product_recommendations_rank_check', sql`${table.rank} between 1 and 10`),
+    check(
+      'product_recommendations_rank_check',
+      sql`${table.rank} between 1 and 10`,
+    ),
     check(
       'product_recommendations_score_check',
       sql`${table.score} between 0 and 1`,

@@ -104,7 +104,11 @@ function ProductDetailError({
   reset: () => void
 }) {
   const message =
-    error instanceof Error ? error.message : typeof error === 'string' ? error : ''
+    error instanceof Error
+      ? error.message
+      : typeof error === 'string'
+        ? error
+        : ''
 
   return (
     <main className="product-detail-page flex min-h-[60vh] items-center justify-center bg-white px-8 py-16">

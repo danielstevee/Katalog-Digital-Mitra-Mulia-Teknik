@@ -1,4 +1,3 @@
-
 import { drizzle } from 'drizzle-orm/postgres-js'
 import postgres from 'postgres'
 
@@ -14,9 +13,7 @@ export function getDb(): Database {
   const connectionString = process.env.DATABASE_URL
 
   if (!connectionString) {
-    throw new Error(
-      'DATABASE_URL belum dikonfigurasi pada environment server.',
-    )
+    throw new Error('DATABASE_URL belum dikonfigurasi pada environment server.')
   }
 
   // Supabase transaction-mode pooler does not support prepared statements.

@@ -36,9 +36,14 @@ export const Route = createFileRoute('/api/v1/uploads/product-image')({
           WRITE_RATE_LIMIT,
         )
         if (!limit.ok) {
-          return jsonError('Terlalu banyak permintaan. Coba lagi nanti.', 429, null, {
-            'Retry-After': String(limit.retryAfterSeconds),
-          })
+          return jsonError(
+            'Terlalu banyak permintaan. Coba lagi nanti.',
+            429,
+            null,
+            {
+              'Retry-After': String(limit.retryAfterSeconds),
+            },
+          )
         }
 
         const supabaseUrl = process.env.SUPABASE_URL?.trim().replace(/\/+$/, '')
@@ -58,7 +63,10 @@ export const Route = createFileRoute('/api/v1/uploads/product-image')({
 
         const contentLength = Number(request.headers.get('content-length') || 0)
         if (contentLength > MAX_IMAGE_BYTES + MAX_MULTIPART_OVERHEAD_BYTES) {
-          return jsonError('Ukuran request terlalu besar; foto maksimal 5 MB.', 413)
+          return jsonError(
+            'Ukuran request terlalu besar; foto maksimal 5 MB.',
+            413,
+          )
         }
 
         const contentType = (
@@ -89,14 +97,23 @@ export const Route = createFileRoute('/api/v1/uploads/product-image')({
         }
 
         const signature = new Uint8Array(await file.slice(0, 12).arrayBuffer())
-        const isJpeg = file.type === 'image/jpeg' &&
-          signature[0] === 0xff && signature[1] === 0xd8 && signature[2] === 0xff
-        const isPng = file.type === 'image/png' &&
-          signature[0] === 0x89 && signature[1] === 0x50 &&
-          signature[2] === 0x4e && signature[3] === 0x47 &&
-          signature[4] === 0x0d && signature[5] === 0x0a &&
-          signature[6] === 0x1a && signature[7] === 0x0a
-        const isWebp = file.type === 'image/webp' &&
+        const isJpeg =
+          file.type === 'image/jpeg' &&
+          signature[0] === 0xff &&
+          signature[1] === 0xd8 &&
+          signature[2] === 0xff
+        const isPng =
+          file.type === 'image/png' &&
+          signature[0] === 0x89 &&
+          signature[1] === 0x50 &&
+          signature[2] === 0x4e &&
+          signature[3] === 0x47 &&
+          signature[4] === 0x0d &&
+          signature[5] === 0x0a &&
+          signature[6] === 0x1a &&
+          signature[7] === 0x0a
+        const isWebp =
+          file.type === 'image/webp' &&
           String.fromCharCode(...signature.slice(0, 4)) === 'RIFF' &&
           String.fromCharCode(...signature.slice(8, 12)) === 'WEBP'
 

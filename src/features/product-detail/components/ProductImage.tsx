@@ -7,7 +7,10 @@ interface ProductImageProps {
   imageUrl: string | null
 }
 
-export default function ProductImage({ productName, imageUrl }: ProductImageProps) {
+export default function ProductImage({
+  productName,
+  imageUrl,
+}: ProductImageProps) {
   return (
     <div className="relative flex min-h-[300px] items-center justify-center overflow-hidden bg-white px-5 py-8 sm:min-h-[390px]">
       <div className="pointer-events-none absolute inset-8 rounded-full " />

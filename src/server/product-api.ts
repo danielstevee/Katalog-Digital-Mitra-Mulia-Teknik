@@ -58,10 +58,7 @@ export function jsonError(
   errors: unknown = null,
   headers?: HeadersInit,
 ): Response {
-  return Response.json(
-    { success: false, message, errors },
-    { status, headers },
-  )
+  return Response.json({ success: false, message, errors }, { status, headers })
 }
 
 export function methodNotAllowed(allow: string): Response {
@@ -198,7 +195,9 @@ export async function readJsonBody(
   try {
     return { value: await request.json() }
   } catch {
-    return { response: jsonError('Body request harus berupa JSON yang valid.', 400) }
+    return {
+      response: jsonError('Body request harus berupa JSON yang valid.', 400),
+    }
   }
 }
 
@@ -248,9 +247,7 @@ export async function notifyAiReindex(): Promise<void> {
     })
 
     if (!response.ok) {
-      console.warn(
-        `[product-api] AI reindex returned HTTP ${response.status}.`,
-      )
+      console.warn(`[product-api] AI reindex returned HTTP ${response.status}.`)
     }
   } catch (error) {
     console.warn('[product-api] AI reindex could not be reached:', error)
@@ -286,7 +283,10 @@ export async function notifyRecommendationSync(): Promise<void> {
       )
     }
   } catch (error) {
-    console.warn('[product-api] Recommendation sync could not be reached:', error)
+    console.warn(
+      '[product-api] Recommendation sync could not be reached:',
+      error,
+    )
   }
 }
 

@@ -33,13 +33,7 @@ function clampRating(value: number): number {
   return Math.max(1, Math.min(5, Math.round(value)))
 }
 
-function StarRow({
-  rating,
-  size = 15,
-}: {
-  rating: number
-  size?: number
-}) {
+function StarRow({ rating, size = 15 }: { rating: number; size?: number }) {
   const filledCount = Math.round(rating)
 
   return (
@@ -210,8 +204,7 @@ export default function ProductFeedbacksSection({
 
         <div className="divide-y divide-[#E5E7EB] border-t border-[#E5E7EB] lg:self-start">
           {filteredFeedbacks.map((item) => {
-            const categoryLabel =
-              CATEGORY_LABELS[item.category] ?? item.category
+            const categoryLabel = CATEGORY_LABELS[item.category]
 
             return (
               <article key={item.id} className="py-6 first:pt-5 last:pb-5">

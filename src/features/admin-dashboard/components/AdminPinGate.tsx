@@ -185,7 +185,8 @@ export default function AdminPinGate({ children }: { children: ReactNode }) {
                 Memverifikasi sesi admin...
               </p>
               <p className="text-xs text-ink-2">
-                Memastikan token sesi valid di database sebelum membuka dashboard.
+                Memastikan token sesi valid di database sebelum membuka
+                dashboard.
               </p>
             </div>
           )}
