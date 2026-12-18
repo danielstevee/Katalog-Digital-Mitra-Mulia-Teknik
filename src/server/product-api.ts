@@ -253,3 +253,44 @@ export async function notifyAiReindex(): Promise<void> {
     console.warn('[product-api] AI reindex could not be reached:', error)
   }
 }
+
+/**
+ * Minta layanan rekomendasi Data Science menulis ulang tabel product_recommendations,
+ * agar produk baru langsung punya "Produk Relevan" dan produk yang dihapus tidak
+ * meninggalkan slot kosong. Kegagalan tidak membatalkan perubahan di database.
+ */
+export async function notifyRecommendationSync(): Promise<void> {
+  const configuredBase = process.env.DS_REC_BASE_URL?.trim()
+  if (!configuredBase) return
+
+  const base = configuredBase.replace(/\/+$/, '')
+  const endpoint = base.endsWith('/api/v1')
+    ? `${base}/ds/recommendations/sync`
+    : `${base}/api/v1/ds/recommendations/sync`
+
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: process.env.FEEDBACK_ADMIN_SECRET
+        ? { 'X-Admin-Secret': process.env.FEEDBACK_ADMIN_SECRET }
+        : {},
+      signal: AbortSignal.timeout(15000),
+    })
+
+    if (!response.ok) {
+      console.warn(
+        `[product-api] Recommendation sync returned HTTP ${response.status}.`,
+      )
+    }
+  } catch (error) {
+    console.warn(
+      '[product-api] Recommendation sync could not be reached:',
+      error,
+    )
+  }
+}
+
+/** Dipanggil setelah produk dibuat, diubah, atau dihapus. */
+export async function notifyCatalogChanged(): Promise<void> {
+  await Promise.all([notifyAiReindex(), notifyRecommendationSync()])
+}

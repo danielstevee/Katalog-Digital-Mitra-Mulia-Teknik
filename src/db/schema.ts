@@ -4,6 +4,7 @@ import {
   check,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   real,
@@ -107,29 +108,46 @@ export const productRecommendations = pgTable(
   ],
 )
 
-// export const productEvents = pgTable(
-//   'product_events',
-//   {
-//     id: serial().primaryKey(),
-//     productId: integer('product_id')
-//       .notNull()
-//       .references(() => products.id, { onDelete: 'cascade' }),
-//     eventType: productEventType('event_type').notNull(),
-//     sessionId: text('session_id'),
-//     createdAt: timestamp('created_at', { withTimezone: true })
-//       .notNull()
-//       .defaultNow(),
-//   },
-//   (table) => [
-//     index('product_events_product_id_idx').on(table.productId),
-//     index('product_events_event_type_idx').on(table.eventType),
-//     index('product_events_session_created_idx').on(
-//       table.sessionId,
-//       table.createdAt,
-//     ),
-//     index('product_events_created_at_idx').on(table.createdAt),
-//   ],
-// )
+/**
+ * Riwayat minat pengunjung untuk rekomendasi "Sering dicari bersama".
+ * click = halaman detail produk dibuka; rent/buy = tombol Sewa/Beli diklik (niat, bukan transaksi).
+ * Satu session_id = satu kunjungan; produk dalam sesi yang sama dianggap "dicari bersama".
+ */
+export const productEvents = pgTable(
+  'product_events',
+  {
+    id: serial().primaryKey(),
+    productId: integer('product_id')
+      .notNull()
+      .references(() => products.id, { onDelete: 'cascade' }),
+    eventType: productEventType('event_type').notNull(),
+    sessionId: text('session_id'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index('product_events_product_id_idx').on(table.productId),
+    index('product_events_event_type_idx').on(table.eventType),
+    index('product_events_session_created_idx').on(
+      table.sessionId,
+      table.createdAt,
+    ),
+    index('product_events_created_at_idx').on(table.createdAt),
+  ],
+).enableRLS()
+
+/**
+ * Hasil training rekomendasi (skor "sering dicari bersama") dari services/recommendation.
+ * Ditulis train.py tiap malam, dibaca layanan rekomendasi. Satu baris per nama artefak.
+ */
+export const recommendationArtifacts = pgTable('recommendation_artifacts', {
+  name: text().primaryKey(),
+  payload: jsonb().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+}).enableRLS()
 
 export const feedbackInvites = pgTable(
   'feedback_invites',
@@ -225,7 +243,7 @@ export const adminSessions = pgTable(
 ).enableRLS()
 
 export const productsRelations = relations(products, ({ many }) => ({
-  // events: many(productEvents),
+  events: many(productEvents),
   feedbackInvites: many(feedbackInvites),
   recommendations: many(productRecommendations, {
     relationName: 'product_recommendations_source',
@@ -251,12 +269,12 @@ export const productRecommendationsRelations = relations(
   }),
 )
 
-// export const productEventsRelations = relations(productEvents, ({ one }) => ({
-//   product: one(products, {
-//     fields: [productEvents.productId],
-//     references: [products.id],
-//   }),
-// }))
+export const productEventsRelations = relations(productEvents, ({ one }) => ({
+  product: one(products, {
+    fields: [productEvents.productId],
+    references: [products.id],
+  }),
+}))
 
 export const feedbackInvitesRelations = relations(
   feedbackInvites,
