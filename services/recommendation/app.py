@@ -77,10 +77,22 @@ _lock = threading.Lock()
 _state = {"model": None, "signature": None, "checked_at": 0.0, "catalog_error": None, "cooc": None}
 
 
-def load_cooc() -> dict:
+def load_cooc(previous: dict | None = None) -> dict:
+    """Skor "sering dicari bersama": dari database (hasil training malam) bila ada,
+    kalau belum ada / database tidak bisa dihubungi pakai file bawaan artifacts/cooc.json."""
+    if CATALOG_SOURCE == "postgres":
+        try:
+            from db import fetch_artifact
+            cooc = fetch_artifact("cooc")
+            if cooc:
+                return {**cooc, "stored_in": "database"}
+        except Exception as e:
+            print(f"[cooc] gagal membaca dari database: {e}")
+            if previous:  # gangguan sesaat: tetap pakai skor terakhir yang berhasil dimuat
+                return previous
     if COOC_PATH.exists():
-        return json.loads(COOC_PATH.read_text())
-    return {"rows": {}}
+        return {**json.loads(COOC_PATH.read_text()), "stored_in": "file"}
+    return {"rows": {}, "stored_in": "kosong"}
 
 
 def load_catalog() -> pd.DataFrame:
@@ -109,9 +121,10 @@ def get_model() -> Recommender:
             if _state["model"] is None:
                 raise
             return _state["model"]
-        if _state["cooc"] is None:
-            _state["cooc"] = load_cooc()
-        signature = pd.util.hash_pandas_object(catalog, index=False).sum()
+        # dibaca ulang tiap CACHE_TTL detik, jadi hasil training malam langsung terpakai tanpa restart
+        _state["cooc"] = load_cooc(_state["cooc"])
+        signature = (pd.util.hash_pandas_object(catalog, index=False).sum(),
+                     _state["cooc"].get("trained_at"), _state["cooc"].get("stored_in"))
         if signature != _state["signature"]:
             _state["model"] = Recommender(catalog, _state["cooc"])
             _state["signature"] = signature
@@ -192,6 +205,7 @@ def health():
         cooc = _state["cooc"] or {}
         return ok("OK", {"catalog_source": CATALOG_SOURCE, "items": len(model.keys),
                          "items_without_history": len(model.cold), "cooc_trained_at": cooc.get("trained_at"),
+                         "cooc_stored_in": cooc.get("stored_in"),
                          "catalog_warning": _state["catalog_error"]})
     except Exception as e:
         return fail("Layanan belum siap", 503, str(e))

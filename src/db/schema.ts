@@ -4,6 +4,7 @@ import {
   check,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   real,
@@ -135,6 +136,18 @@ export const productEvents = pgTable(
     index('product_events_created_at_idx').on(table.createdAt),
   ],
 )
+
+/**
+ * Hasil training rekomendasi (skor "sering dicari bersama") dari services/recommendation.
+ * Ditulis train.py tiap malam, dibaca layanan rekomendasi. Satu baris per nama artefak.
+ */
+export const recommendationArtifacts = pgTable('recommendation_artifacts', {
+  name: text().primaryKey(),
+  payload: jsonb().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+})
 
 export const feedbackInvites = pgTable(
   'feedback_invites',

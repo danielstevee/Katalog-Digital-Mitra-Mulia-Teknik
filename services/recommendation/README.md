@@ -22,7 +22,7 @@ Halaman produk ──> GET /api/v1/products/:id/recommendations (TanStack, baca 
 | Bagian model | Kapan diperbarui |
 |---|---|
 | Kemiripan produk (nama, kategori, merek, deskripsi) | Setiap katalog berubah |
-| Sering dicari bersama (`artifacts/cooc.json`) | Tiap malam lewat GitHub Actions (`train.py`), dari pola awal + kunjungan asli |
+| Sering dicari bersama (tabel `recommendation_artifacts`; cadangan awal `artifacts/cooc.json`) | Tiap malam lewat GitHub Actions (`train.py`), dari pola awal + kunjungan asli |
 
 Produk baru belum punya riwayat, sehingga skor "sering dicari bersama"-nya dipinjam dari produk sejenis. Merek dan kecocokan merek dibaca otomatis dari nama produk; admin cukup mengisi nama, kategori, dan deskripsi. Produk baru akan ikut muncul di rekomendasi produk lain setelah mulai punya riwayat (klik/pesanan).
 
@@ -98,8 +98,8 @@ Di website, pelanggan tidak memesan banyak barang sekaligus; mereka melihat prod
 
 `.github/workflows/sync-recommendations.yml` berjalan tiap pukul 00.00 WIB:
 
-1. `train.py --source postgres` menghitung ulang skor dari pola awal + tabel `product_events`.
+1. `train.py --source postgres` menghitung ulang skor dari pola awal + tabel `product_events`, lalu menyimpannya ke tabel `recommendation_artifacts` (baris `cooc`).
 2. `sync_recommendations.py` menulis ulang tabel `product_recommendations`.
-3. Skor terbaru (`artifacts/cooc.json`) di-commit, sehingga layanan di Render ikut memakai skor baru.
+3. Layanan di Render membaca ulang tabel itu tiap `CACHE_TTL_SECONDS` (bawaan 60 detik), jadi skor baru langsung terpakai tanpa commit atau deploy ulang. Selama tabel masih kosong, layanan memakai file bawaan `artifacts/cooc.json`.
 
 Butuh secret `DATABASE_URL` di **Settings → Secrets and variables → Actions** repo.

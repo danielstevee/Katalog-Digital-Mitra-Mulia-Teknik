@@ -1,5 +1,7 @@
-# Tiap malam (00.00 WIB): hitung ulang skor "sering dipesan bersama" dari product_events,
-# lalu tulis ulang tabel product_recommendations. Bisa juga dijalankan manual dari tab Actions.
+# Tiap malam (00.00 WIB): hitung ulang skor "sering dicari bersama" dari product_events,
+# simpan ke tabel recommendation_artifacts, lalu tulis ulang tabel product_recommendations.
+# Tidak ada commit ke repo: semua hasil disimpan di database.
+# Bisa juga dijalankan manual dari tab Actions.
 # Butuh secret DATABASE_URL (Settings > Secrets and variables > Actions).
 name: Sync rekomendasi produk
 
@@ -9,7 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   sync:
@@ -26,14 +28,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - name: Training co-occurrence dari product_events
+      - name: Training co-occurrence dari product_events (hasil ke tabel recommendation_artifacts)
         run: python train.py --source postgres
       - name: Tulis ulang tabel product_recommendations
         run: python sync_recommendations.py
-      - name: Commit skor terbaru (jika berubah)
-        run: |
-          git config user.name "github-actions"
-          git config user.email "github-actions@users.noreply.github.com"
-          git add artifacts/cooc.json
-          git diff --cached --quiet || git commit -m "chore(ds): retrain rekomendasi $(date -u +%Y-%m-%d)"
-          git push

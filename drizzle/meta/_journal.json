@@ -43,6 +43,13 @@
       "when": 1797587285914,
       "tag": "0005_product_events_rekomendasi",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797600259122,
+      "tag": "0006_recommendation_artifacts",
+      "breakpoints": true
     }
   ]
 }

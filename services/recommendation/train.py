@@ -1,5 +1,10 @@
 """
-Hitung ulang skor "sering dipesan bersama" (co-occurrence) -> artifacts/cooc.json.
+Hitung ulang skor "sering dicari bersama" (co-occurrence).
+
+Hasilnya disimpan ke:
+  --source postgres : tabel recommendation_artifacts (baris name='cooc') di database web
+  --source csv      : file artifacts/cooc.json (untuk mencoba di laptop; file ini juga dipakai
+                      layanan sebagai cadangan selama tabel masih kosong)
 
 Dijalankan berkala (misalnya tiap malam lewat GitHub Actions). Produk baru tidak perlu
 menunggu script ini: API tetap memberi rekomendasi lewat kemiripan konten.
@@ -12,7 +17,7 @@ Sumber data:
               asli saja setelah datanya cukup banyak.
 
 Contoh:
-  python train.py --source csv --data ../Dataset/data
+  python train.py --source csv
   DATABASE_URL=postgresql://... python train.py --source postgres
 """
 import argparse
@@ -25,6 +30,7 @@ import numpy as np
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
+COOC_NAME = "cooc"  # nama baris di tabel recommendation_artifacts
 
 
 def prior_baskets() -> pd.DataFrame:
@@ -57,8 +63,10 @@ def cooc_rows(baskets: pd.DataFrame) -> dict:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--source", choices=["csv", "postgres"], default=os.getenv("TRAIN_SOURCE", "csv"))
-    ap.add_argument("--out", default=str(HERE / "artifacts" / "cooc.json"))
+    ap.add_argument("--out", default=None,
+                    help="'db' atau path file. Bawaan: db untuk --source postgres, artifacts/cooc.json untuk csv")
     a = ap.parse_args()
+    out = a.out or ("db" if a.source == "postgres" else str(HERE / "artifacts" / "cooc.json"))
 
     use_prior = os.getenv("USE_PRIOR", "true").lower() == "true"
     parts = [prior_baskets()] if use_prior or a.source == "csv" else []
@@ -69,17 +77,29 @@ def main():
         parts.append(real)
         print(f"Riwayat asli: {n_real} sesi berisi >= 2 produk")
     baskets = pd.concat(parts, ignore_index=True)
-    rows = cooc_rows(baskets)
-    out = Path(a.out)
-    if out.exists() and json.loads(out.read_text()).get("rows") == json.loads(json.dumps(rows)):
-        print("Tidak ada perubahan data, file tidak ditulis ulang.")
+    rows = json.loads(json.dumps(cooc_rows(baskets)))
+
+    if out == "db":
+        from db import fetch_artifact, save_artifact
+        previous = fetch_artifact(COOC_NAME)
+    else:
+        path = Path(out)
+        previous = json.loads(path.read_text()) if path.exists() else None
+    if previous and previous.get("rows") == rows:
+        print("Tidak ada perubahan data, hasil training tidak ditulis ulang.")
         return
+
     payload = {"trained_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "source": a.source,
                "n_baskets": int(baskets.basket.nunique()), "n_real_sessions": n_real,
                "use_prior": use_prior, "rows": rows}
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(payload, separators=(",", ":")))
-    print(f"{len(rows)} item dengan riwayat, {payload['n_baskets']} keranjang -> {out}")
+    if out == "db":
+        save_artifact(COOC_NAME, payload)
+        target = "tabel recommendation_artifacts"
+    else:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(payload, separators=(",", ":")))
+        target = str(path)
+    print(f"{len(rows)} item dengan riwayat, {payload['n_baskets']} keranjang -> {target}")
 
 
 if __name__ == "__main__":
