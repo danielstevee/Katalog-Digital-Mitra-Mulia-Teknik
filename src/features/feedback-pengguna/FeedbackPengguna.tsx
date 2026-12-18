@@ -5,11 +5,14 @@ import FeedbackBanner from './components/FeedbackBanner'
 import ProductHero from './components/ProductHero'
 import RatingCard from './components/RatingCard'
 import ReviewFormCard from './components/ReviewFormCard'
+import { calculateWeightedRating } from './lib/rating'
+import type { CriteriaRatings, RatingCriterionId } from './lib/rating'
 
 export interface FeedbackSubmission {
   productName: string
   overallRating: number
-  criteriaRatings: Record<string, number>
+  criteriaRatings: CriteriaRatings
+  finalRating: number
   review: string
 }
 
@@ -31,9 +34,7 @@ export default function FeedbackPengguna({
   onSubmitFeedback,
 }: FeedbackPageProps) {
   const [overallRating, setOverallRating] = useState(0)
-  const [criteriaRatings, setCriteriaRatings] = useState<
-    Record<string, number>
-  >({})
+  const [criteriaRatings, setCriteriaRatings] = useState<CriteriaRatings>({})
   const [review, setReview] = useState('')
   const [errorMessage, setErrorMessage] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
@@ -44,8 +45,12 @@ export default function FeedbackPengguna({
     setErrorMessage('')
   }
 
-  const handleCriterionRatingChange = (id: string, value: number) => {
+  const handleCriterionRatingChange = (
+    id: RatingCriterionId,
+    value: number,
+  ) => {
     setCriteriaRatings((prev) => ({ ...prev, [id]: value }))
+    setErrorMessage('')
   }
 
   const handleReviewChange = (value: string) => {
@@ -72,10 +77,15 @@ export default function FeedbackPengguna({
 
     try {
       setIsSubmitting(true)
+      const finalRating = calculateWeightedRating(
+        overallRating,
+        criteriaRatings,
+      )
       await onSubmitFeedback?.({
         productName,
         overallRating,
         criteriaRatings,
+        finalRating,
         review: trimmedReview,
       })
       setSuccessMessage('Terima kasih, ulasan Anda berhasil dikirim.')

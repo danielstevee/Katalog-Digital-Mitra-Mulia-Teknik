@@ -1,23 +1,15 @@
 import StarRating from './StarRating'
+import { RATING_CRITERIA } from '../lib/rating'
+import type { CriteriaRatings, RatingCriterionId } from '../lib/rating'
 
-interface RatingCriterion {
-  id: string
-  label: string
-}
+export { RATING_CRITERIA }
 
 interface RatingCardProps {
   overallRating: number
-  criteriaRatings: Record<string, number>
+  criteriaRatings: CriteriaRatings
   onOverallRatingChange: (value: number) => void
-  onCriterionRatingChange: (id: string, value: number) => void
+  onCriterionRatingChange: (id: RatingCriterionId, value: number) => void
 }
-
-export const RATING_CRITERIA: RatingCriterion[] = [
-  { id: 'ease-of-use', label: 'Kemudahan penggunaan' },
-  { id: 'features', label: 'Kelengkapan fitur & spesifikasi' },
-  { id: 'performance', label: 'Performa produk' },
-  { id: 'durability', label: 'Ketahanan dan kualitas' },
-]
 
 export default function RatingCard({
   overallRating,
