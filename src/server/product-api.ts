@@ -1,17 +1,26 @@
 import { timingSafeEqual } from 'node:crypto'
 import { z } from 'zod'
 
+import {
+  hasProductImageExtension,
+  PRODUCT_IMAGE_URL_ERROR,
+} from '@/features/products/lib/image-rules'
+
 const imageUrlSchema = z
   .string()
   .trim()
   .url()
   .refine((value) => {
     try {
-      return ['http:', 'https:'].includes(new URL(value).protocol)
+      const url = new URL(value)
+      return (
+        ['http:', 'https:'].includes(url.protocol) &&
+        hasProductImageExtension(url.pathname)
+      )
     } catch {
       return false
     }
-  })
+  }, PRODUCT_IMAGE_URL_ERROR)
 
 export const createProductSchema = z
   .object({
@@ -52,6 +61,98 @@ export function jsonError(
   return Response.json({ success: false, message, errors }, { status, headers })
 }
 
+export function methodNotAllowed(allow: string): Response {
+  return jsonError(
+    'Metode request tidak diizinkan untuk endpoint ini.',
+    405,
+    null,
+    { Allow: allow },
+  )
+}
+
+export function optionsResponse(allow: string): Response {
+  return new Response(null, { status: 204, headers: { Allow: allow } })
+}
+
+const SERVICE_UNAVAILABLE_CODES = new Set([
+  'ECONNREFUSED',
+  'ECONNRESET',
+  'ENOTFOUND',
+  'EAI_AGAIN',
+  'ETIMEDOUT',
+  'EHOSTUNREACH',
+  'ENETUNREACH',
+  'EPIPE',
+  'CONNECT_TIMEOUT',
+  'CONNECTION_TIMEOUT',
+  'CONNECTION_CLOSED',
+  'CONNECTION_ENDED',
+  'CONNECTION_DESTROYED',
+  '57P01',
+  '57P02',
+  '57P03',
+  '53300',
+])
+
+export const SERVICE_UNAVAILABLE_MESSAGE =
+  'Layanan sedang tidak tersedia. Database belum bisa dihubungi — coba lagi beberapa saat lagi.'
+
+/** Recognise network/database outage errors that should map to HTTP 503. */
+export function isServiceUnavailable(error: unknown): boolean {
+  const pending: unknown[] = [error]
+  const seen = new Set<unknown>()
+
+  while (pending.length > 0) {
+    const current = pending.pop()
+    if (!current || typeof current !== 'object' || seen.has(current)) continue
+    seen.add(current)
+
+    const candidate = current as {
+      code?: unknown
+      message?: unknown
+      cause?: unknown
+      errors?: unknown
+    }
+
+    if (
+      typeof candidate.code === 'string' &&
+      SERVICE_UNAVAILABLE_CODES.has(candidate.code)
+    ) {
+      return true
+    }
+
+    if (typeof candidate.message === 'string') {
+      const message = candidate.message.toLowerCase()
+      if (
+        message.includes('database_url belum') ||
+        message.includes('socket hang up') ||
+        message.includes('connection terminated') ||
+        message.includes('getaddrinfo') ||
+        message.includes('timeout')
+      ) {
+        return true
+      }
+    }
+
+    if (candidate.cause) pending.push(candidate.cause)
+    if (Array.isArray(candidate.errors)) pending.push(...candidate.errors)
+  }
+
+  return false
+}
+
+export function databaseErrorResponse(
+  context: string,
+  error: unknown,
+  fallbackMessage: string,
+): Response {
+  console.error(context, error)
+  if (isServiceUnavailable(error)) {
+    return jsonError(SERVICE_UNAVAILABLE_MESSAGE, 503)
+  }
+  return jsonError(fallbackMessage, 500)
+}
+
 /** Protect all product write operations with the server-side admin secret. */
 export function requireAdminSecret(request: Request): Response | null {
   const expected = process.env.FEEDBACK_ADMIN_SECRET
@@ -81,6 +182,16 @@ export function parseProductId(value: string): number | null {
 export async function readJsonBody(
   request: Request,
 ): Promise<{ value: unknown } | { response: Response }> {
+  const mediaType = (request.headers.get('content-type') ?? '')
+    .split(';')[0]
+    .trim()
+    .toLowerCase()
+  if (mediaType !== 'application/json' && !mediaType.endsWith('+json')) {
+    return {
+      response: jsonError('Content-Type request harus application/json.', 415),
+    }
+  }
+
   try {
     return { value: await request.json() }
   } catch {

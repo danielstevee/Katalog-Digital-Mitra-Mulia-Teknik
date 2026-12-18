@@ -10,6 +10,7 @@ import {
 
 import { toProductTitle } from '@/features/product-detail/lib/format'
 import { useCatalogProducts } from '@/features/products/lib/useCatalogProducts'
+import { handleProductImageError, productImageRef } from '@/lib/image'
 
 const ALL_CATEGORIES = 'all'
 
@@ -181,6 +182,8 @@ export default function ProductShowcase() {
                       src={item.imageUrl}
                       alt={item.name}
                       loading="lazy"
+                      onError={handleProductImageError}
+                      ref={productImageRef}
                       className="block max-h-[200px] w-full object-contain max-[820px]:max-h-[160px]"
                     />
                   </div>

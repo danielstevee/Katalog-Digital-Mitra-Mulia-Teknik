@@ -9,15 +9,21 @@ import {
   WRITE_RATE_LIMIT,
 } from '@/server/rate-limit'
 import {
+  databaseErrorResponse,
   jsonError,
   jsonSuccess,
+  methodNotAllowed,
   notifyAiReindex,
+  optionsResponse,
   parseProductId,
   readJsonBody,
   requireAdminSecret,
   toProductDto,
   updateProductSchema,
 } from '@/server/product-api'
+
+const ALLOW = 'DELETE, GET, HEAD, PATCH, OPTIONS'
+const methodNotAllowedHandler = () => methodNotAllowed(ALLOW)
 
 export const Route = createFileRoute('/api/v1/products/$id')({
   server: {
@@ -41,8 +47,11 @@ export const Route = createFileRoute('/api/v1/products/$id')({
             'Product retrieved successfully',
           )
         } catch (error) {
-          console.error('[GET /api/v1/products/:id]', error)
-          return jsonError('Gagal mengambil detail produk.', 500)
+          return databaseErrorResponse(
+            '[GET /api/v1/products/:id]',
+            error,
+            'Gagal mengambil detail produk.',
+          )
         }
       },
 
@@ -108,8 +117,11 @@ export const Route = createFileRoute('/api/v1/products/$id')({
             'Product updated successfully',
           )
         } catch (error) {
-          console.error('[PATCH /api/v1/products/:id]', error)
-          return jsonError('Gagal memperbarui produk.', 500)
+          return databaseErrorResponse(
+            '[PATCH /api/v1/products/:id]',
+            error,
+            'Gagal memperbarui produk.',
+          )
         }
       },
 
@@ -149,10 +161,17 @@ export const Route = createFileRoute('/api/v1/products/$id')({
 
           return jsonSuccess(deleted, 'Product deleted successfully')
         } catch (error) {
-          console.error('[DELETE /api/v1/products/:id]', error)
-          return jsonError('Gagal menghapus produk.', 500)
+          return databaseErrorResponse(
+            '[DELETE /api/v1/products/:id]',
+            error,
+            'Gagal menghapus produk.',
+          )
         }
       },
+
+      POST: methodNotAllowedHandler,
+      PUT: methodNotAllowedHandler,
+      OPTIONS: () => optionsResponse(ALLOW),
     },
   },
 })

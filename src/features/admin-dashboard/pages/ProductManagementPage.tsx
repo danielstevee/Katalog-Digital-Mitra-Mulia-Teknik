@@ -17,10 +17,12 @@ import type {
   ProductInput,
   ProductInputErrors,
 } from '@/features/products/lib/types'
+import { validateProductImageFile } from '@/features/products/lib/image-rules'
 import {
   hasErrors,
   validateProductInput,
 } from '@/features/products/lib/validate'
+import { handleProductImageError, productImageRef } from '@/lib/image'
 
 const INPUT =
   'w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm font-normal text-ink shadow-[0_1px_2px_rgba(12,45,87,0.04)] focus:border-brand focus:outline-none'
@@ -156,6 +158,11 @@ export default function ProductManagementPage() {
 
   async function onPickImage(file: File | undefined) {
     if (!file) return
+    const fileError = validateProductImageFile(file)
+    if (fileError) {
+      setNotice({ type: 'error', text: fileError })
+      return
+    }
     if (!adminSecret.trim()) {
       setNotice({
         type: 'error',
@@ -436,13 +443,15 @@ export default function ProductManagementPage() {
               label="Foto produk"
               required={editingId === null}
               error={errors.image_url}
-              hint="JPG/PNG/WebP maks. 5 MB, atau URL gambar."
+              hint="JPG/PNG/WebP maks. 5 MB, atau URL gambar (.jpg/.png/.webp)."
             >
               <div className="flex flex-wrap items-center gap-3">
                 {imageUrl ? (
                   <img
                     src={imageUrl}
                     alt="Pratinjau foto produk"
+                    onError={handleProductImageError}
+                    ref={productImageRef}
                     className="h-20 w-20 rounded-xl border border-line object-cover"
                   />
                 ) : (
@@ -514,6 +523,8 @@ export default function ProductManagementPage() {
               <img
                 src={imageUrl}
                 alt=""
+                onError={handleProductImageError}
+                ref={productImageRef}
                 className="mb-3 h-36 w-full rounded-xl object-contain"
               />
             ) : (
@@ -573,6 +584,8 @@ export default function ProductManagementPage() {
                       <img
                         src={product.image_url}
                         alt=""
+                        onError={handleProductImageError}
+                        ref={productImageRef}
                         className="h-11 w-11 rounded-lg border border-line object-cover"
                       />
                     ) : (

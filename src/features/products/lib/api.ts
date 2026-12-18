@@ -17,14 +17,28 @@ export class ProductApiError extends Error {
   }
 }
 
+const REQUEST_TIMEOUT_MS = 15_000
+
 async function request<T>(
   input: RequestInfo | URL,
   init?: RequestInit,
 ): Promise<T> {
   let response: Response
   try {
-    response = await fetch(input, init)
-  } catch {
+    const timeoutSignal = AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+    const signal = init?.signal
+      ? AbortSignal.any([init.signal, timeoutSignal])
+      : timeoutSignal
+    response = await fetch(input, { ...init, signal })
+  } catch (error) {
+    const name = error instanceof Error ? error.name : ''
+    if (name === 'TimeoutError') {
+      throw new ProductApiError(
+        `Waktu tunggu server habis (${REQUEST_TIMEOUT_MS / 1000} detik). Silakan coba lagi.`,
+        408,
+      )
+    }
+    if (name === 'AbortError') throw error
     throw new ProductApiError(
       'Server katalog tidak dapat dihubungi. Pastikan aplikasi dan PostgreSQL berjalan.',
       0,

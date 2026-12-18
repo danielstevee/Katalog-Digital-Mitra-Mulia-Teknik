@@ -1,3 +1,5 @@
+import { handleProductImageError, productImageRef } from '@/lib/image'
+
 interface ProductHeroProps {
   productName: string
   productImageSrc?: string
@@ -40,6 +42,8 @@ export default function ProductHero({
           <img
             src={productImageSrc}
             alt={`Foto produk ${productName}`}
+            onError={handleProductImageError}
+            ref={productImageRef}
             className="h-[260px] w-auto max-w-full object-contain sm:h-[300px]"
           />
         ) : (

@@ -5,6 +5,8 @@ import type {
 import type { RecommendedProduct } from '@/features/products/lib/types'
 import { ArrowUpRight, Package, Wrench } from 'lucide-react'
 
+import { handleProductImageError, productImageRef } from '@/lib/image'
+
 import { Badge } from './ui'
 
 const REASON_STYLE: Record<string, string> = {
@@ -80,6 +82,8 @@ export default function RelatedProducts(props: RelatedProductsProps) {
                     <img
                       src={product.image_url}
                       alt={product.name}
+                      onError={handleProductImageError}
+                      ref={productImageRef}
                       className="relative max-h-full max-w-full object-contain p-4"
                     />
                   ) : (
