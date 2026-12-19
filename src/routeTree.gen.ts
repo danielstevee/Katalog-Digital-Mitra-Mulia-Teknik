@@ -23,6 +23,7 @@ import { Route as ApiV1WhatsappClicksRouteImport } from './routes/api/v1/whatsap
 import { Route as ApiV1AiSentimentRouteImport } from './routes/api/v1/ai.sentiment'
 import { Route as ApiV1ProductsIdRouteImport } from './routes/api/v1/products.$id'
 import { Route as ApiV1StatsDashboardRouteImport } from './routes/api/v1/stats/dashboard'
+import { Route as ApiV1StatsFeedbackSentimentsRouteImport } from './routes/api/v1/stats/feedback-sentiments'
 import { Route as ApiV1UploadsProductImageRouteImport } from './routes/api/v1/uploads.product-image'
 import { Route as ApiV1ProductsIdEventsRouteImport } from './routes/api/v1/products.$id.events'
 import { Route as ApiV1ProductsIdFeedbacksRouteImport } from './routes/api/v1/products.$id.feedbacks'
@@ -98,6 +99,12 @@ const ApiV1StatsDashboardRoute = ApiV1StatsDashboardRouteImport.update({
   path: '/api/v1/stats/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiV1StatsFeedbackSentimentsRoute =
+  ApiV1StatsFeedbackSentimentsRouteImport.update({
+    id: '/api/v1/stats/feedback-sentiments',
+    path: '/api/v1/stats/feedback-sentiments',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiV1UploadsProductImageRoute =
   ApiV1UploadsProductImageRouteImport.update({
     id: '/api/v1/uploads/product-image',
@@ -137,6 +144,7 @@ export interface FileRoutesByFullPath {
   '/api/v1/ai/sentiment': typeof ApiV1AiSentimentRoute
   '/api/v1/products/$id': typeof ApiV1ProductsIdRouteWithChildren
   '/api/v1/stats/dashboard': typeof ApiV1StatsDashboardRoute
+  '/api/v1/stats/feedback-sentiments': typeof ApiV1StatsFeedbackSentimentsRoute
   '/api/v1/uploads/product-image': typeof ApiV1UploadsProductImageRoute
   '/api/v1/products/$id/events': typeof ApiV1ProductsIdEventsRoute
   '/api/v1/products/$id/feedbacks': typeof ApiV1ProductsIdFeedbacksRoute
@@ -156,6 +164,7 @@ export interface FileRoutesByTo {
   '/api/v1/ai/sentiment': typeof ApiV1AiSentimentRoute
   '/api/v1/products/$id': typeof ApiV1ProductsIdRouteWithChildren
   '/api/v1/stats/dashboard': typeof ApiV1StatsDashboardRoute
+  '/api/v1/stats/feedback-sentiments': typeof ApiV1StatsFeedbackSentimentsRoute
   '/api/v1/uploads/product-image': typeof ApiV1UploadsProductImageRoute
   '/api/v1/products/$id/events': typeof ApiV1ProductsIdEventsRoute
   '/api/v1/products/$id/feedbacks': typeof ApiV1ProductsIdFeedbacksRoute
@@ -177,6 +186,7 @@ export interface FileRoutesById {
   '/api/v1/ai/sentiment': typeof ApiV1AiSentimentRoute
   '/api/v1/products/$id': typeof ApiV1ProductsIdRouteWithChildren
   '/api/v1/stats/dashboard': typeof ApiV1StatsDashboardRoute
+  '/api/v1/stats/feedback-sentiments': typeof ApiV1StatsFeedbackSentimentsRoute
   '/api/v1/uploads/product-image': typeof ApiV1UploadsProductImageRoute
   '/api/v1/products/$id/events': typeof ApiV1ProductsIdEventsRoute
   '/api/v1/products/$id/feedbacks': typeof ApiV1ProductsIdFeedbacksRoute
@@ -199,6 +209,7 @@ export interface FileRouteTypes {
     | '/api/v1/ai/sentiment'
     | '/api/v1/products/$id'
     | '/api/v1/stats/dashboard'
+    | '/api/v1/stats/feedback-sentiments'
     | '/api/v1/uploads/product-image'
     | '/api/v1/products/$id/events'
     | '/api/v1/products/$id/feedbacks'
@@ -218,6 +229,7 @@ export interface FileRouteTypes {
     | '/api/v1/ai/sentiment'
     | '/api/v1/products/$id'
     | '/api/v1/stats/dashboard'
+    | '/api/v1/stats/feedback-sentiments'
     | '/api/v1/uploads/product-image'
     | '/api/v1/products/$id/events'
     | '/api/v1/products/$id/feedbacks'
@@ -238,6 +250,7 @@ export interface FileRouteTypes {
     | '/api/v1/ai/sentiment'
     | '/api/v1/products/$id'
     | '/api/v1/stats/dashboard'
+    | '/api/v1/stats/feedback-sentiments'
     | '/api/v1/uploads/product-image'
     | '/api/v1/products/$id/events'
     | '/api/v1/products/$id/feedbacks'
@@ -256,6 +269,7 @@ export interface RootRouteChildren {
   ApiV1WhatsappClicksRoute: typeof ApiV1WhatsappClicksRoute
   ApiV1AiSentimentRoute: typeof ApiV1AiSentimentRoute
   ApiV1StatsDashboardRoute: typeof ApiV1StatsDashboardRoute
+  ApiV1StatsFeedbackSentimentsRoute: typeof ApiV1StatsFeedbackSentimentsRoute
   ApiV1UploadsProductImageRoute: typeof ApiV1UploadsProductImageRoute
 }
 
@@ -359,6 +373,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiV1StatsDashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/v1/stats/feedback-sentiments': {
+      id: '/api/v1/stats/feedback-sentiments'
+      path: '/api/v1/stats/feedback-sentiments'
+      fullPath: '/api/v1/stats/feedback-sentiments'
+      preLoaderRoute: typeof ApiV1StatsFeedbackSentimentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/v1/uploads/product-image': {
       id: '/api/v1/uploads/product-image'
       path: '/api/v1/uploads/product-image'
@@ -442,6 +463,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiV1WhatsappClicksRoute: ApiV1WhatsappClicksRoute,
   ApiV1AiSentimentRoute: ApiV1AiSentimentRoute,
   ApiV1StatsDashboardRoute: ApiV1StatsDashboardRoute,
+  ApiV1StatsFeedbackSentimentsRoute: ApiV1StatsFeedbackSentimentsRoute,
   ApiV1UploadsProductImageRoute: ApiV1UploadsProductImageRoute,
 }
 export const routeTree = rootRouteImport
