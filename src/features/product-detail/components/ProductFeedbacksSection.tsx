@@ -39,7 +39,7 @@ function StarRow({ rating, size = 15 }: { rating: number; size?: number }) {
 
   return (
     <span
-      className="inline-flex items-center gap-0.5 text-[#F59E0B]"
+      className="inline-flex items-center gap-[2px] text-warning"
       aria-label={`Rating ${rating.toFixed(1)} dari 5`}
     >
       {Array.from({ length: 5 }, (_, index) => (
@@ -83,6 +83,13 @@ export default function ProductFeedbacksSection({
     (level) => distribution[level] > 0,
   )
   const showFilter = availableLevels.length > 1
+  const ratingFilters: { value: RatingFilter; label: string }[] = [
+    { value: 'all', label: `Semua (${total})` },
+    ...availableLevels.map((level) => ({
+      value: level,
+      label: `Bintang ${level}`,
+    })),
+  ]
 
   const filteredFeedbacks =
     activeFilter === 'all'
@@ -94,68 +101,30 @@ export default function ProductFeedbacksSection({
       aria-labelledby="product-feedbacks-title"
       className="border-b border-[#ECEDEF] py-10 sm:py-14"
     >
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
           <h2
             id="product-feedbacks-title"
-            className="text-2xl font-semibold tracking-tight text-[#16181D] sm:text-3xl"
+            className="text-2xl font-semibold text-[#16181D] sm:text-3xl"
           >
             Ulasan Pelanggan
           </h2>
-          <p className="mt-2 max-w-[60ch] text-sm leading-6 text-[#5F6368] sm:text-[15px]">
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[#5F6368]">
             Pengalaman pelanggan dari transaksi terverifikasi untuk produk ini.
           </p>
         </div>
-
-        {showFilter && (
-          <div
-            role="tablist"
-            aria-label="Filter ulasan berdasarkan bintang"
-            className="inline-flex w-fit divide-x divide-[#D8DEE6] border border-[#D8DEE6] bg-white"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeFilter === 'all'}
-              onClick={() => setActiveFilter('all')}
-              className={`cursor-pointer px-3.5 py-2 text-[13px] font-medium tabular-nums transition-colors duration-150 ${
-                activeFilter === 'all'
-                  ? 'bg-[#0142BC] text-white'
-                  : 'bg-white text-[#252A31] hover:bg-[#F3F6FB] hover:text-[#0142BC]'
-              }`}
-            >
-              Semua ({total})
-            </button>
-            {availableLevels.map((level) => (
-              <button
-                key={level}
-                type="button"
-                role="tab"
-                aria-selected={activeFilter === level}
-                onClick={() => setActiveFilter(level)}
-                className={`cursor-pointer px-3 py-2 text-[13px] font-medium tabular-nums transition-colors duration-150 ${
-                  activeFilter === level
-                    ? 'bg-[#0142BC] text-white'
-                    : 'bg-white text-[#252A31] hover:bg-[#F3F6FB] hover:text-[#0142BC]'
-                }`}
-              >
-                {level} Bintang
-              </button>
-            ))}
-          </div>
-        )}
       </div>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-12">
+      <div className="mt-11 grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] items-stretch gap-14 max-[900px]:mt-9 max-[900px]:grid-cols-1 max-[900px]:gap-7">
         <aside
           aria-label="Ringkasan penilaian produk"
-          className="border border-[#E5E7EB] border-t-[3px] border-t-[#0142BC] bg-[#F8FAFC] p-6 lg:sticky lg:top-24 lg:self-start"
+          className="border border-[var(--line)] bg-white p-6"
         >
           <div className="flex items-baseline gap-1.5">
-            <span className="text-5xl leading-none font-semibold tracking-tight text-[#16181D] tabular-nums">
+            <span className="text-5xl leading-none font-normal tracking-[-0.02em] text-[var(--sea-ink)] tabular-nums">
               {average.toFixed(1)}
             </span>
-            <span className="text-base font-medium text-[#5F6368] tabular-nums">
+            <span className="text-base font-normal text-[var(--sea-ink-soft)] tabular-nums">
               / 5
             </span>
           </div>
@@ -164,11 +133,11 @@ export default function ProductFeedbacksSection({
             <StarRow rating={average} size={17} />
           </div>
 
-          <p className="mt-2 text-[13px] leading-5 text-[#5F6368] tabular-nums">
+          <p className="mt-2 text-[13px] leading-5 text-[var(--sea-ink-soft)] tabular-nums">
             Berdasarkan {total} ulasan terverifikasi
           </p>
 
-          <div className="mt-5 space-y-2.5 border-t border-[#E5E7EB] pt-5">
+          <div className="mt-5 space-y-3 border-t border-[var(--line)] pt-5">
             {RATING_LEVELS.map((level) => {
               const count = distribution[level]
               const percent = total > 0 ? (count / total) * 100 : 0
@@ -176,25 +145,24 @@ export default function ProductFeedbacksSection({
               return (
                 <div
                   key={level}
-                  className="grid grid-cols-[34px_minmax(0,1fr)_28px] items-center gap-3"
+                  className="grid grid-cols-[44px_minmax(0,1fr)_56px] items-center gap-3.5"
                 >
-                  <span className="inline-flex items-center gap-1 text-[13px] font-medium text-[#3B424D] tabular-nums">
+                  <span className="inline-flex items-center gap-1 text-sm text-[var(--sea-ink-soft)] tabular-nums [&_svg]:text-warning">
                     {level}
                     <Star
-                      size={12}
-                      strokeWidth={1.6}
+                      size={14}
+                      strokeWidth={1.5}
                       fill="currentColor"
-                      className="text-[#F59E0B]"
                       aria-hidden="true"
                     />
                   </span>
-                  <span className="block h-1.5 overflow-hidden bg-[#E5EAF2]">
+                  <span className="block h-2.5 overflow-hidden rounded-[999px]! bg-[#eef2f7]">
                     <span
-                      className="block h-full bg-[#0142BC] transition-[width] duration-200"
+                      className="block h-full rounded-[999px]! bg-warning transition-[width] duration-200"
                       style={{ width: `${percent}%` }}
                     />
                   </span>
-                  <span className="text-right text-[13px] text-[#5F6368] tabular-nums">
+                  <span className="text-right text-[13px] text-[var(--sea-ink-soft)] tabular-nums">
                     {count}
                   </span>
                 </div>
@@ -203,51 +171,78 @@ export default function ProductFeedbacksSection({
           </div>
         </aside>
 
-        <div className="divide-y divide-[#E5E7EB] border-t border-[#E5E7EB] lg:self-start">
-          {filteredFeedbacks.map((item) => {
-            const categoryLabel =
-              CATEGORY_LABELS[item.category] ?? item.category
-
-            return (
-              <article key={item.id} className="py-6 first:pt-5 last:pb-5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="inline-flex items-center gap-2.5">
-                    <StarRow rating={item.rating} size={15} />
-                    <span className="text-[13px] font-semibold text-[#17191D] tabular-nums">
-                      {item.rating.toFixed(1)}
-                    </span>
-                  </div>
-                  <time
-                    dateTime={item.created_at}
-                    className="text-[13px] text-[#5F6368] tabular-nums"
+        <div className="relative min-w-0">
+          <div className="flex min-w-0 flex-col gap-6 max-[900px]:gap-5 min-[901px]:absolute min-[901px]:inset-0">
+            {showFilter && (
+              <div
+                className="flex flex-wrap gap-2.5"
+                role="group"
+                aria-label="Filter ulasan berdasarkan bintang"
+              >
+                {ratingFilters.map((filter) => (
+                  <button
+                    key={filter.value}
+                    type="button"
+                    aria-pressed={activeFilter === filter.value}
+                    onClick={() => setActiveFilter(filter.value)}
+                    className={`cursor-pointer border px-4 py-[9px] text-sm transition-colors ${
+                      activeFilter === filter.value
+                        ? 'border-[var(--brand-blue)] bg-[var(--brand-blue)] text-white'
+                        : 'border-[rgba(17,24,39,0.3)] bg-white text-[var(--sea-ink)] hover:border-[var(--brand-blue)] hover:text-[var(--brand-blue)]'
+                    }`}
                   >
-                    {shortDate(item.created_at)}
-                  </time>
-                </div>
+                    {filter.label}
+                  </button>
+                ))}
+              </div>
+            )}
 
-                <p className="mt-3 max-w-[65ch] text-sm leading-7 whitespace-pre-line text-[#252A31] sm:text-[15px]">
-                  {item.message}
-                </p>
+            <div className="scroll-thin flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain pb-3 min-[901px]:min-h-0 min-[901px]:flex-1">
+              {filteredFeedbacks.map((item) => {
+                const categoryLabel =
+                  CATEGORY_LABELS[item.category] ?? item.category
 
-                <div className="mt-4 flex items-center gap-3">
-                  <span
-                    aria-hidden="true"
-                    className="flex h-9 w-9 shrink-0 items-center justify-center bg-[#EEF3FF] text-[13px] font-semibold text-[#0142BC]"
+                return (
+                  <article
+                    key={item.id}
+                    className="group flex w-[calc(50%_-_0.625rem)] shrink-0 snap-start flex-col border border-[var(--line)] bg-white p-6 text-[var(--sea-ink)] transition-colors duration-200 hover:border-[var(--brand-blue)] hover:bg-[var(--brand-blue)] hover:text-white max-[900px]:w-[min(85vw,340px)]"
                   >
-                    {getInitials(item.customer_name)}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-[#17191D]">
-                      {item.customer_name}
-                    </p>
-                    <p className="text-[13px] text-[#5F6368]">
-                      Transaksi {categoryLabel.toLowerCase()} terverifikasi
-                    </p>
-                  </div>
-                </div>
-              </article>
-            )
-          })}
+                    <div className="scroll-thin min-h-0 flex-1 overflow-y-auto">
+                      <p className="m-0 text-left text-[15px] leading-[1.75] whitespace-pre-line text-[var(--sea-ink-soft)] transition-colors duration-200 group-hover:text-white/95">
+                        “{item.message}”
+                      </p>
+                      <p className="mt-2 text-xs text-[var(--sea-ink-soft)] tabular-nums transition-colors duration-200 group-hover:text-white/75">
+                        {categoryLabel} · {shortDate(item.created_at)}
+                      </p>
+                    </div>
+
+                    <div className="mt-6 flex shrink-0 items-center gap-3 border-t border-[var(--line)] pt-4 transition-colors duration-200 group-hover:border-white/20">
+                      <span
+                        aria-hidden="true"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center bg-[#eef2f7] text-xs font-semibold text-[var(--brand-blue)] transition-colors duration-200 group-hover:bg-white/15 group-hover:text-white"
+                      >
+                        {getInitials(item.customer_name)}
+                      </span>
+                      <div className="min-w-0">
+                        <h3 className="m-0 truncate text-[15px] font-semibold">
+                          {item.customer_name}
+                        </h3>
+                        <div className="mt-0.5 flex items-center gap-2">
+                          <StarRow rating={item.rating} size={14} />
+                          <span className="text-xs text-[var(--sea-ink-soft)] tabular-nums transition-colors duration-200 group-hover:text-white/80">
+                            {item.rating.toFixed(1)}
+                          </span>
+                        </div>
+                      </div>
+                      <span className="ml-auto text-[10px] whitespace-nowrap text-[var(--sea-ink-soft)] transition-colors duration-200 group-hover:text-white/75">
+                        Terverifikasi
+                      </span>
+                    </div>
+                  </article>
+                )
+              })}
+            </div>
+          </div>
         </div>
       </div>
     </section>
