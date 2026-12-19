@@ -49,7 +49,7 @@ export default function RecommendationPage() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Cari nama, kategori, atau merek..."
-          className="w-full rounded-xl border border-line bg-page px-3 py-2.5 text-sm focus:border-brand focus:bg-white focus:outline-none"
+          className="w-full border border-line bg-page px-3 py-2.5 text-sm focus:border-[var(--brand-blue)] focus:bg-white focus:outline-none"
         />
         <ul className="mt-3 max-h-[440px] space-y-1 overflow-y-auto pr-1">
           {filtered.map((p) => (
@@ -57,16 +57,16 @@ export default function RecommendationPage() {
               <button
                 type="button"
                 onClick={() => setSelectedId(p.id)}
-                className={`w-full rounded-xl px-3 py-2 text-left text-sm transition-colors ${
+                className={`w-full px-3 py-2 text-left text-sm transition-colors ${
                   p.id === product.id
-                    ? 'bg-navy text-white'
-                    : 'hover:bg-brand-soft'
+                    ? 'bg-[var(--brand-blue)] text-white'
+                    : 'hover:bg-[var(--link-bg-hover)]'
                 }`}
               >
                 <span className="block font-medium leading-snug">{p.name}</span>
                 <span
                   className={`block text-xs ${
-                    p.id === product.id ? 'text-white/80' : 'text-ink-2'
+                    p.id === product.id ? 'text-white/80' : 'text-[var(--sea-ink-soft)]'
                   }`}
                 >
                   {p.subcategory}
@@ -75,7 +75,7 @@ export default function RecommendationPage() {
             </li>
           ))}
           {!filtered.length && (
-            <li className="px-3 py-2 text-sm text-ink-2">
+            <li className="px-3 py-2 text-sm text-[var(--sea-ink-soft)]">
               Tidak ada produk yang cocok.
             </li>
           )}
@@ -83,7 +83,7 @@ export default function RecommendationPage() {
       </Card>
 
       <div className="space-y-5">
-        <section className="rounded-2xl bg-navy p-6 text-white">
+        <section className=" bg-[var(--brand-blue)] p-6 text-white">
           <div className="flex flex-wrap gap-2">
             <Badge className="bg-white/15 text-white">{product.category}</Badge>
             <Badge className="bg-white/15 text-white">
@@ -107,7 +107,7 @@ export default function RecommendationPage() {
         </section>
 
         <Card title="Produk dan jasa terkait">
-          <div className="mb-4 flex items-center gap-3 text-[13px] text-ink-2">
+          <div className="mb-4 flex items-center gap-3 text-[13px] text-[var(--sea-ink-soft)]">
             Tampilkan
             <input
               type="range"
@@ -115,9 +115,9 @@ export default function RecommendationPage() {
               max={10}
               value={limit}
               onChange={(e) => setLimit(Number(e.target.value))}
-              className="accent-brand"
+              className="accent-[var(--brand-blue)]"
             />
-            <span className="tabular-nums font-semibold text-navy">
+            <span className="tabular-nums font-semibold text-[var(--sea-ink)]">
               {limit} item
             </span>
           </div>

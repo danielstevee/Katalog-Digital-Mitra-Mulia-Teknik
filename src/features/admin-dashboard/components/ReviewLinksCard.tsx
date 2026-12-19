@@ -20,8 +20,8 @@ type StatusFilter = 'all' | ReviewLinkStatus
 
 const STATUS_BADGE: Record<ReviewLinkStatus, string> = {
   active: 'bg-good/10 text-good',
-  used: 'bg-brand-soft text-brand',
-  expired: 'bg-line text-ink-2',
+  used: 'bg-[var(--link-bg-hover)] text-[var(--brand-blue)]',
+  expired: 'bg-line text-[var(--sea-ink-soft)]',
 }
 
 const FILTERS: { value: StatusFilter; label: string }[] = [
@@ -66,14 +66,14 @@ export default function ReviewLinksCard() {
                 type="button"
                 onClick={() => setFilter(option.value)}
                 aria-pressed={active}
-                className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                className={` border px-3 py-1.5 text-xs font-semibold transition ${
                   active
-                    ? 'border-brand bg-brand-soft text-navy'
-                    : 'border-line bg-white text-ink-2 hover:bg-page'
+                    ? 'border-[var(--brand-blue)] bg-[var(--link-bg-hover)] text-[var(--sea-ink)]'
+                    : 'border-line bg-white text-[var(--sea-ink-soft)] hover:bg-[var(--line)]'
                 }`}
               >
                 {option.label}
-                <span className="ml-1.5 tabular-nums text-ink-2">
+                <span className="ml-1.5 tabular-nums text-[var(--sea-ink-soft)]">
                   {counts[option.value]}
                 </span>
               </button>
@@ -87,8 +87,8 @@ export default function ReviewLinksCard() {
       {error && <ErrorBox error={error} />}
 
       {ready && !error && rows.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-line bg-page px-4 py-8 text-center">
-          <p className="text-sm font-semibold text-ink">
+        <div className=" border border-dashed border-line bg-page px-4 py-8 text-center">
+          <p className="text-sm font-semibold text-[var(--sea-ink)]">
             {links.length === 0
               ? 'Belum ada magic link review.'
               : `Tidak ada link berstatus ${filter} saat ini.`}
@@ -100,7 +100,7 @@ export default function ReviewLinksCard() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] border-collapse text-sm">
             <thead>
-              <tr className="border-b border-line text-left text-[13px] text-ink-2">
+              <tr className="border-b border-line text-left text-[13px] text-[var(--sea-ink-soft)]">
                 <th className="py-2 pr-3 font-semibold">Produk & token</th>
                 <th className="py-2 pr-3 font-semibold">Customer</th>
                 <th className="py-2 pr-3 font-semibold">Status</th>
@@ -116,10 +116,10 @@ export default function ReviewLinksCard() {
                   className="border-b border-line/70 align-middle"
                 >
                   <td className="py-2.5 pr-3">
-                    <p className="font-semibold text-ink">
+                    <p className="font-semibold text-[var(--sea-ink)]">
                       {link.product_name}
                     </p>
-                    <p className="text-xs text-ink-2">
+                    <p className="text-xs text-[var(--sea-ink-soft)]">
                       {link.order_ref} ·{' '}
                       {FEEDBACK_CATEGORY_LABEL[link.category]} ·{' '}
                       <code className="text-[11px]">
@@ -127,20 +127,20 @@ export default function ReviewLinksCard() {
                       </code>
                     </p>
                   </td>
-                  <td className="py-2.5 pr-3 text-ink-2">
+                  <td className="py-2.5 pr-3 text-[var(--sea-ink-soft)]">
                     {link.customer_name}
                   </td>
                   <td className="py-2.5 pr-3">
                     <span
-                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_BADGE[link.status]}`}
+                      className={`inline-flex items-center px-2.5 py-0.5 text-xs font-semibold ${STATUS_BADGE[link.status]}`}
                     >
                       {REVIEW_LINK_STATUS_LABEL[link.status]}
                     </span>
                   </td>
-                  <td className="py-2.5 pr-3 text-ink-2">
+                  <td className="py-2.5 pr-3 text-[var(--sea-ink-soft)]">
                     {dateTime(link.expires_at)}
                   </td>
-                  <td className="py-2.5 pr-3 text-ink-2">
+                  <td className="py-2.5 pr-3 text-[var(--sea-ink-soft)]">
                     {dateTime(link.created_at)}
                   </td>
                   <td className="py-2.5">
@@ -148,10 +148,10 @@ export default function ReviewLinksCard() {
                       <ReviewLinkActions link={link} compact />
                     ) : (
                       <span
-                        className="text-xs text-ink-2"
+                        className="text-xs text-[var(--sea-ink-soft)]"
                         title={`Link berstatus ${link.status} tidak dapat digunakan lagi.`}
                       >
-                        —
+                        Tidak ada aksi
                       </span>
                     )}
                   </td>

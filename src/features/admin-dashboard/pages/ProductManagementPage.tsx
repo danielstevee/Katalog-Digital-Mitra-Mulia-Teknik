@@ -25,7 +25,10 @@ import {
 import { handleProductImageError, productImageRef } from '@/lib/image'
 
 const INPUT =
-  'w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm font-normal text-ink shadow-[0_1px_2px_rgba(12,45,87,0.04)] focus:border-brand focus:outline-none'
+  'w-full border border-line bg-white px-3 py-2.5 text-sm font-normal text-[var(--sea-ink)] focus:border-[var(--brand-blue)] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-blue)]'
+
+const ACTION_BTN =
+  'inline-flex items-center justify-center gap-1 border px-3 py-1.5 text-xs font-semibold transition'
 
 interface FieldProps {
   label: string
@@ -38,7 +41,7 @@ interface FieldProps {
 function Field({ label, hint, error, required, children }: FieldProps) {
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="text-[13px] font-medium text-ink-2">
+      <span className="text-[13px] font-medium text-[var(--sea-ink-soft)]">
         {label}
         {required && <span className="text-critical"> *</span>}
       </span>
@@ -46,7 +49,7 @@ function Field({ label, hint, error, required, children }: FieldProps) {
       {error ? (
         <span className="text-xs font-normal text-critical">{error}</span>
       ) : hint ? (
-        <span className="text-xs font-normal text-ink-2">{hint}</span>
+        <span className="text-xs font-normal text-[var(--sea-ink-soft)]">{hint}</span>
       ) : null}
     </label>
   )
@@ -224,8 +227,8 @@ export default function ProductManagementPage() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h2 className="text-lg font-bold text-navy">Kelola produk katalog</h2>
-        <div className="flex items-center gap-3 text-sm text-ink-2">
+        <h2 className="text-base font-semibold text-[var(--sea-ink)]">Kelola produk katalog</h2>
+        <div className="flex items-center gap-3 text-sm text-[var(--sea-ink-soft)]">
           <span>{ready ? products.length : '—'} produk tersimpan</span>
           <button
             type="button"
@@ -240,7 +243,7 @@ export default function ProductManagementPage() {
                 }),
               )
             }
-            className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 font-semibold text-ink-2 transition hover:bg-page"
+            className="inline-flex items-center gap-1.5 border border-line px-3 py-1.5 font-semibold text-[var(--sea-ink-soft)] transition hover:bg-[var(--line)]"
           >
             <RefreshCw size={14} /> Muat ulang
           </button>
@@ -250,10 +253,10 @@ export default function ProductManagementPage() {
       {notice && (
         <div
           role="status"
-          className={`rounded-2xl border px-4 py-3 text-sm ${
+          className={` border px-4 py-3 text-sm ${
             notice.type === 'success'
-              ? 'border-good/40 bg-good/5 text-ink'
-              : 'border-critical/40 bg-critical/5 text-ink'
+              ? 'border-good/40 bg-good/5 text-[var(--sea-ink)]'
+              : 'border-critical/40 bg-critical/5 text-[var(--sea-ink)]'
           }`}
         >
           <b
@@ -270,7 +273,7 @@ export default function ProductManagementPage() {
       {loadError && (
         <div
           role="alert"
-          className="rounded-2xl border border-critical/30 bg-critical/5 p-4 text-sm text-critical"
+          className=" border border-critical/30 bg-critical/5 p-4 text-sm text-critical"
         >
           Gagal memuat produk dari backend: {loadError.message}
         </div>
@@ -286,7 +289,7 @@ export default function ProductManagementPage() {
               <button
                 type="button"
                 onClick={clearForm}
-                className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-ink-2 hover:bg-page"
+                className="inline-flex items-center gap-1 border border-line px-2.5 py-1.5 text-xs font-semibold text-[var(--sea-ink-soft)] hover:bg-[var(--line)]"
               >
                 <X size={13} /> Batal edit
               </button>
@@ -359,15 +362,15 @@ export default function ProductManagementPage() {
                     alt="Pratinjau foto produk"
                     onError={handleProductImageError}
                     ref={productImageRef}
-                    className="h-20 w-20 rounded-xl border border-line object-cover"
+                    className="h-20 w-20 border border-line object-cover"
                   />
                 ) : (
-                  <div className="flex h-20 w-20 items-center justify-center rounded-xl border border-dashed border-line text-xs text-ink-2">
+                  <div className="flex h-20 w-20 items-center justify-center border border-dashed border-line text-xs text-[var(--sea-ink-soft)]">
                     Tanpa foto
                   </div>
                 )}
                 <label
-                  className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-white px-3 py-2 text-sm font-semibold text-ink transition hover:bg-page ${imageBusy ? 'opacity-60' : ''}`}
+                  className={`inline-flex cursor-pointer items-center gap-2 border border-line bg-white px-3 py-2 text-sm font-semibold text-[var(--sea-ink)] transition hover:bg-[var(--line)] ${imageBusy ? 'opacity-60' : ''}`}
                 >
                   <Upload size={15} />{' '}
                   {imageBusy ? 'Mengunggah…' : 'Unggah foto'}
@@ -392,7 +395,7 @@ export default function ProductManagementPage() {
                   <button
                     type="button"
                     onClick={() => setImageUrl('')}
-                    className="rounded-xl border border-line px-3 py-2 text-sm text-ink-2 transition hover:bg-page"
+                    className=" border border-line px-3 py-2 text-sm text-[var(--sea-ink-soft)] transition hover:bg-[var(--line)]"
                   >
                     Hapus foto
                   </button>
@@ -404,7 +407,7 @@ export default function ProductManagementPage() {
               <button
                 type="submit"
                 disabled={saving || imageBusy}
-                className="inline-flex items-center gap-2 rounded-xl bg-navy px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-navy-2 disabled:opacity-60"
+                className="inline-flex items-center gap-2 bg-[var(--brand-blue)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--brand-blue-hover)] disabled:opacity-60"
               >
                 {editingId === null ? <Plus size={15} /> : <Pencil size={15} />}
                 {saving
@@ -416,7 +419,7 @@ export default function ProductManagementPage() {
               <button
                 type="button"
                 onClick={clearForm}
-                className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold text-ink-2 transition hover:bg-page"
+                className=" border border-line px-4 py-2.5 text-sm font-semibold text-[var(--sea-ink-soft)] transition hover:bg-[var(--line)]"
               >
                 Kosongkan form
               </button>
@@ -425,34 +428,34 @@ export default function ProductManagementPage() {
         </Card>
 
         <Card title="Pratinjau kartu katalog">
-          <div className="rounded-2xl border border-line bg-white p-4">
+          <div className=" border border-line bg-white p-4">
             {imageUrl ? (
               <img
                 src={imageUrl}
                 alt=""
                 onError={handleProductImageError}
                 ref={productImageRef}
-                className="mb-3 h-36 w-full rounded-xl object-contain"
+                className="mb-3 h-36 w-full object-contain"
               />
             ) : (
-              <div className="mb-3 flex h-36 w-full items-center justify-center rounded-xl bg-brand-soft text-3xl font-bold text-brand">
+              <div className="mb-3 flex h-36 w-full items-center justify-center bg-[var(--link-bg-hover)] text-3xl font-bold text-[var(--brand-blue)]">
                 {(name.trim().charAt(0) || '?').toUpperCase()}
               </div>
             )}
-            <p className="text-xs font-semibold uppercase tracking-wide text-ink-2">
+            <p className="text-xs font-medium text-[var(--sea-ink-soft)]">
               {category.trim() || 'Tanpa kategori'}
             </p>
-            <h4 className="mt-1 line-clamp-2 text-base font-bold text-ink">
+            <h4 className="mt-1 line-clamp-2 text-base font-bold text-[var(--sea-ink)]">
               {name.trim() || 'Nama produk'}
             </h4>
-            <p className="mt-1 text-sm font-semibold text-brand">
+            <p className="mt-1 text-sm font-semibold text-[var(--brand-blue)]">
               {parsedPrice === null
                 ? 'Hubungi untuk harga'
                 : Number.isSafeInteger(parsedPrice)
                   ? rupiah(parsedPrice)
                   : 'Harga tidak valid'}
             </p>
-            <p className="mt-2 line-clamp-4 text-[13px] leading-5 text-ink-2">
+            <p className="mt-2 line-clamp-4 text-[13px] leading-5 text-[var(--sea-ink-soft)]">
               {description.trim() || 'Deskripsi produk tampil di sini.'}
             </p>
           </div>
@@ -474,7 +477,7 @@ export default function ProductManagementPage() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[780px] border-collapse text-sm">
             <thead>
-              <tr className="border-b border-line text-left text-[13px] text-ink-2">
+              <tr className="border-b border-line text-left text-[13px] text-[var(--sea-ink-soft)]">
                 <th className="py-2 pr-3 font-semibold">Foto</th>
                 <th className="py-2 pr-3 font-semibold">Produk</th>
                 <th className="py-2 pr-3 font-semibold">Kategori</th>
@@ -493,23 +496,23 @@ export default function ProductManagementPage() {
                         alt=""
                         onError={handleProductImageError}
                         ref={productImageRef}
-                        className="h-11 w-11 rounded-lg border border-line object-cover"
+                        className="h-11 w-11 border border-line object-cover"
                       />
                     ) : (
-                      <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-brand-soft text-sm font-bold text-brand">
+                      <div className="flex h-11 w-11 items-center justify-center bg-[var(--link-bg-hover)] text-sm font-bold text-[var(--brand-blue)]">
                         {product.name.charAt(0)}
                       </div>
                     )}
                   </td>
                   <td className="py-2.5 pr-3">
-                    <p className="font-semibold text-ink">{product.name}</p>
-                    <p className="text-xs text-ink-2">ID {product.id}</p>
+                    <p className="font-semibold text-[var(--sea-ink)]">{product.name}</p>
+                    <p className="text-xs text-[var(--sea-ink-soft)]">ID {product.id}</p>
                   </td>
-                  <td className="py-2.5 pr-3 text-ink-2">{product.category}</td>
-                  <td className="py-2.5 pr-3 text-right tabular-nums text-ink">
+                  <td className="py-2.5 pr-3 text-[var(--sea-ink-soft)]">{product.category}</td>
+                  <td className="py-2.5 pr-3 text-right tabular-nums text-[var(--sea-ink)]">
                     {product.price === null ? '—' : rupiah(product.price)}
                   </td>
-                  <td className="py-2.5 pr-3 text-ink-2">
+                  <td className="py-2.5 pr-3 text-[var(--sea-ink-soft)]">
                     {shortDate(product.updated_at)}
                   </td>
                   <td className="py-2.5">
@@ -517,7 +520,7 @@ export default function ProductManagementPage() {
                       <button
                         type="button"
                         onClick={() => beginEdit(product)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-ink-2 transition hover:bg-page"
+                        className={`${ACTION_BTN} border-line text-[var(--sea-ink-soft)] hover:bg-[var(--line)]`}
                         title={`Edit ${product.name}`}
                       >
                         <Pencil size={13} /> Edit
@@ -525,7 +528,7 @@ export default function ProductManagementPage() {
                       <button
                         type="button"
                         onClick={() => setMagicLinkProduct(product)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-brand transition hover:bg-brand-soft"
+                        className={`${ACTION_BTN} border-line text-[var(--brand-blue)] hover:bg-[var(--link-bg-hover)]`}
                         title={`Buat magic link review untuk ${product.name}`}
                       >
                         <Link2 size={13} /> Magic Link
@@ -533,7 +536,7 @@ export default function ProductManagementPage() {
                       <button
                         type="button"
                         onClick={() => void onDelete(product)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-critical/30 px-2.5 py-1.5 text-xs font-semibold text-critical transition hover:bg-critical/5"
+                        className={`${ACTION_BTN} border-critical/40 text-critical hover:bg-critical/5`}
                         title={`Hapus ${product.name}`}
                       >
                         <Trash2 size={13} /> Hapus
@@ -544,7 +547,7 @@ export default function ProductManagementPage() {
               ))}
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-ink-2">
+                  <td colSpan={6} className="py-8 text-center text-[var(--sea-ink-soft)]">
                     {ready
                       ? 'Tidak ada produk untuk pencarian ini.'
                       : 'Memuat produk dari PostgreSQL…'}

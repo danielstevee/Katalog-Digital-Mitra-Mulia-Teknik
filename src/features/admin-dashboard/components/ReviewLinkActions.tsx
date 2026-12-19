@@ -50,10 +50,10 @@ export default function ReviewLinkActions({
         type="button"
         onClick={() => void onCopy()}
         title={copyFailed ? 'Gagal menyalin link' : 'Salin link'}
-        className={`inline-flex items-center justify-center rounded-xl font-semibold transition disabled:opacity-60 ${sharedClass} ${
+        className={`inline-flex items-center justify-center font-semibold transition disabled:opacity-60 ${sharedClass} ${
           copied
             ? 'border border-good/40 bg-good/10 text-good'
-            : 'border border-line bg-white text-ink-2 hover:bg-page'
+            : 'border border-line bg-white text-[var(--sea-ink-soft)] hover:bg-[var(--line)]'
         }`}
       >
         {copied ? (
@@ -76,7 +76,7 @@ export default function ReviewLinkActions({
         type="button"
         onClick={onShare}
         title="Bagikan link lewat WhatsApp"
-        className={`inline-flex items-center justify-center rounded-xl border border-line bg-white font-semibold text-ink-2 transition hover:bg-page ${sharedClass}`}
+        className={`inline-flex items-center justify-center border border-line bg-white font-semibold text-[var(--sea-ink-soft)] transition hover:bg-[var(--line)] ${sharedClass}`}
       >
         <MessageCircle size={compact ? 13 : 15} aria-hidden="true" />
         <span className={labelClass}>

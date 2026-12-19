@@ -58,7 +58,7 @@ export default function CancelRiskPage() {
 
   return (
     <div className="space-y-5">
-      <h2 className="text-lg font-bold text-navy">Risiko inquiry batal</h2>
+      <h2 className="text-lg font-bold text-[var(--sea-ink)]">Risiko inquiry batal</h2>
 
       <div className="grid gap-5 lg:grid-cols-[320px_1fr]">
         <Card title="Kondisi inquiry">
@@ -78,10 +78,10 @@ export default function CancelRiskPage() {
               onChange={setDay}
               options={DAYS}
             />
-            <label className="block text-[13px] font-medium text-ink-2">
+            <label className="block text-[13px] font-medium text-[var(--sea-ink-soft)]">
               <span className="flex justify-between">
                 Jam masuk{' '}
-                <span className="tabular-nums text-sm font-semibold text-navy">
+                <span className="tabular-nums text-sm font-semibold text-[var(--sea-ink)]">
                   {String(hour).padStart(2, '0')}.00
                 </span>
               </span>
@@ -91,13 +91,13 @@ export default function CancelRiskPage() {
                 max={23}
                 value={hour}
                 onChange={(e) => setHour(Number(e.target.value))}
-                className="mt-2 w-full accent-brand"
+                className="mt-2 w-full accent-[var(--brand-blue)]"
               />
             </label>
-            <label className="block text-[13px] font-medium text-ink-2">
+            <label className="block text-[13px] font-medium text-[var(--sea-ink-soft)]">
               <span className="flex justify-between">
                 Dibalas setelah{' '}
-                <span className="tabular-nums text-sm font-semibold text-navy">
+                <span className="tabular-nums text-sm font-semibold text-[var(--sea-ink)]">
                   {dec(data.response_hours[respIdx])} jam
                 </span>
               </span>
@@ -107,7 +107,7 @@ export default function CancelRiskPage() {
                 max={data.response_hours.length - 1}
                 value={respIdx}
                 onChange={(e) => setRespIdx(Number(e.target.value))}
-                className="mt-2 w-full accent-brand"
+                className="mt-2 w-full accent-[var(--brand-blue)]"
               />
             </label>
           </div>
@@ -123,7 +123,7 @@ export default function CancelRiskPage() {
               />
             </div>
             <div>
-              <p className="text-[15px] font-semibold text-ink">
+              <p className="text-[15px] font-semibold text-[var(--sea-ink)]">
                 Peluang batal menurut lama respon
               </p>
               <ResponsiveContainer width="100%" height={240} className="mt-2">
@@ -198,7 +198,7 @@ export default function CancelRiskPage() {
       <Card title="Inquiry yang perlu dibalas lebih dulu">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] whitespace-nowrap text-left text-sm">
-            <thead className="border-b border-line bg-page text-xs text-ink-2">
+            <thead className="border-b border-line bg-page text-xs text-[var(--sea-ink-soft)]">
               <tr>
                 <th className="py-2.5 pr-3 pl-2 font-semibold">Order</th>
                 <th className="py-2 pr-3 font-medium">Masuk</th>
@@ -219,12 +219,12 @@ export default function CancelRiskPage() {
                     key={r.order_id}
                     className="border-b border-line/70 last:border-0"
                   >
-                    <td className="tabular-nums py-2.5 pr-3 pl-2 font-semibold text-navy">
+                    <td className="tabular-nums py-2.5 pr-3 pl-2 font-semibold text-[var(--sea-ink)]">
                       {r.order_id}
                     </td>
                     <td className="py-2 pr-3 tabular-nums">{r.date}</td>
                     <td className="py-2 pr-3">{r.scenario}</td>
-                    <td className="py-2 pr-3 text-ink-2">
+                    <td className="py-2 pr-3 text-[var(--sea-ink-soft)]">
                       {r.sector}, {r.city}
                     </td>
                     <td className="py-2 pr-3 text-right tabular-nums">
@@ -240,7 +240,7 @@ export default function CancelRiskPage() {
                         className={
                           r.status === 'batal'
                             ? 'bg-critical/10 text-critical'
-                            : 'bg-good/10 text-[#006c10]'
+                            : 'bg-good/10 text-good'
                         }
                       >
                         {r.status}

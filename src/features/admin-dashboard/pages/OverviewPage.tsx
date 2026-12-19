@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
+import { Star } from 'lucide-react'
 import {
   Bar,
   BarChart,
@@ -25,6 +26,12 @@ import {
 import { dec, monthLabel, num } from '@/features/admin-dashboard/lib/format'
 import type { DashboardStats } from '@/features/admin-dashboard/lib/api'
 import { fetchDashboardStats } from '@/features/admin-dashboard/lib/api'
+import { useProducts } from '@/features/products/lib/store'
+import {
+  handleProductImageError,
+  PRODUCT_IMAGE_FALLBACK,
+  productImageRef,
+} from '@/lib/image'
 
 type StatsState =
   | { status: 'loading'; data: null; error: null }
@@ -64,6 +71,45 @@ function ratingLabel(value: number | null): string {
   return dec(value, 1)
 }
 
+function RatingStars({ value }: { value: number | null }) {
+  const pct =
+    value === null ? 0 : Math.max(0, Math.min(100, (value / 5) * 100))
+
+  return (
+    <span
+      className="relative inline-flex shrink-0"
+      role="img"
+      aria-label={
+        value === null
+          ? 'Belum ada rating'
+          : `Rating ${ratingLabel(value)} dari 5`
+      }
+    >
+      <span className="flex gap-0.5 text-[var(--sea-ink-soft)]/35">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <Star key={i} size={22} strokeWidth={1.3} aria-hidden="true" />
+        ))}
+      </span>
+      <span
+        className="absolute inset-0 flex gap-0.5 overflow-hidden text-warning"
+        style={{ width: `${pct}%` }}
+        aria-hidden="true"
+      >
+        {[0, 1, 2, 3, 4].map((i) => (
+          <Star
+            key={i}
+            size={22}
+            strokeWidth={1.3}
+            fill="currentColor"
+            className="shrink-0"
+            aria-hidden="true"
+          />
+        ))}
+      </span>
+    </span>
+  )
+}
+
 function EmptyCard({
   title,
   children,
@@ -73,7 +119,7 @@ function EmptyCard({
 }) {
   return (
     <Card title={title}>
-      <div className="flex min-h-[180px] items-center justify-center rounded-xl border border-dashed border-line bg-page/50 p-5 text-center text-sm text-ink-2">
+      <div className="flex min-h-[180px] items-center justify-center border border-dashed border-line bg-page/50 p-5 text-center text-sm text-[var(--sea-ink-soft)]">
         {children}
       </div>
     </Card>
@@ -81,6 +127,7 @@ function EmptyCard({
 }
 
 export default function OverviewPage() {
+  const { products } = useProducts()
   const [state, setState] = useState<StatsState>({
     status: 'loading',
     data: null,
@@ -108,6 +155,10 @@ export default function OverviewPage() {
   const stats = state.data
   const hasFeedback = stats.total_feedback > 0
   const hasClicks = stats.whatsapp_clicks > 0
+  const topProductImage = stats.top_product
+    ? products.find((p) => p.id === stats.top_product?.id)?.image_url ||
+      PRODUCT_IMAGE_FALLBACK
+    : null
 
   const sentimentData = [
     {
@@ -140,12 +191,9 @@ export default function OverviewPage() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h2 className="text-lg font-bold text-navy">
+        <h2 className="text-base font-semibold text-[var(--sea-ink)]">
           Ringkasan katalog &amp; umpan balik
         </h2>
-        <p className="text-sm text-ink-2">
-          Data langsung dari backend · diperbarui saat halaman dimuat
-        </p>
       </div>
 
       <StatStrip
@@ -226,7 +274,7 @@ export default function OverviewPage() {
           </Card>
         ) : (
           <EmptyCard title="Distribusi rating">
-            Belum ada feedback — kirim tautan ulasan ke pelanggan untuk mulai
+            Belum ada feedback. Kirim tautan ulasan ke pelanggan untuk mulai
             mengumpulkan penilaian.
           </EmptyCard>
         )}
@@ -255,18 +303,18 @@ export default function OverviewPage() {
                 {sentimentData.map((d) => (
                   <li key={d.name} className="flex items-center gap-2">
                     <span
-                      className="h-3 w-3 rounded-sm"
+                      className="h-3 w-3"
                       style={{ backgroundColor: d.color }}
                       aria-hidden="true"
                     />
-                    <span className="text-ink-2">{d.name}</span>
-                    <span className="font-semibold text-navy tabular-nums">
+                    <span className="text-[var(--sea-ink-soft)]">{d.name}</span>
+                    <span className="font-semibold text-[var(--sea-ink)] tabular-nums">
                       {num(d.value)}
                     </span>
                   </li>
                 ))}
                 {sentimentData.length === 0 && (
-                  <li className="text-ink-2">Belum ada sentimen tercatat.</li>
+                  <li className="text-[var(--sea-ink-soft)]">Belum ada sentimen tercatat.</li>
                 )}
               </ul>
             </div>
@@ -407,17 +455,26 @@ export default function OverviewPage() {
       <div className="grid gap-5 lg:grid-cols-2">
         <Card title="Produk paling diminati">
           {stats.top_product ? (
-            <div>
-              <p className="text-base font-semibold text-navy">
+            <div className="flex flex-col items-center">
+              <div className="flex h-48 w-full items-center justify-center bg-[var(--link-bg-hover)] p-[18px]">
+                <img
+                  src={topProductImage ?? PRODUCT_IMAGE_FALLBACK}
+                  alt={stats.top_product.name}
+                  onError={handleProductImageError}
+                  ref={productImageRef}
+                  className="block max-h-[200px] w-full object-contain"
+                />
+              </div>
+              <p className="mt-4 text-center text-base font-semibold text-[var(--sea-ink)]">
                 {stats.top_product.name}
               </p>
-              <p className="mt-1 text-sm text-ink-2">
+              <p className="mt-1 text-center text-sm text-[var(--sea-ink-soft)]">
                 Menerima {num(stats.top_product.feedback_count)} feedback dari
-                pelanggan — produk dengan umpan balik terbanyak saat ini.
+                pelanggan, produk dengan umpan balik terbanyak saat ini.
               </p>
             </div>
           ) : (
-            <p className="text-sm text-ink-2">
+            <p className="text-sm text-[var(--sea-ink-soft)]">
               Belum ada feedback terkait produk. Kirim tautan ulasan ke
               pelanggan untuk mulai mengumpulkan penilaian.
             </p>
@@ -425,13 +482,14 @@ export default function OverviewPage() {
         </Card>
 
         <Card title="Kualitas layanan">
-          <div className="flex items-baseline gap-3">
-            <p className="text-3xl font-bold text-navy tabular-nums">
+          <div className="flex flex-wrap items-center gap-3">
+            <RatingStars value={stats.average_rating} />
+            <p className="text-3xl font-bold text-[var(--sea-ink)] tabular-nums">
               {ratingLabel(stats.average_rating)}
             </p>
-            <p className="text-sm text-ink-2">rating rata-rata</p>
+            <p className="text-sm text-[var(--sea-ink-soft)]">rating rata-rata</p>
           </div>
-          <p className="mt-2 text-sm text-ink-2">
+          <p className="mt-2 text-sm text-[var(--sea-ink-soft)]">
             Dihitung dari {num(stats.total_feedback)} feedback pelanggan (skala
             1–5).
           </p>

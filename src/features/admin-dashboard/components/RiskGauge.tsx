@@ -105,10 +105,10 @@ export default function RiskGauge({ value, threshold, label }: RiskGaugeProps) {
         <circle cx={CX} cy={CY} r="3.5" fill="#ffffff" />
       </svg>
       <figcaption className="mt-2 text-center">
-        <span className="tabular-nums block text-4xl font-bold tracking-tight text-navy">
+        <span className="tabular-nums block text-4xl font-bold tracking-tight text-[var(--sea-ink)]">
           {pct(value)}
         </span>
-        <span className="text-sm text-ink-2">{label}</span>
+        <span className="text-sm text-[var(--sea-ink-soft)]">{label}</span>
       </figcaption>
     </figure>
   )

@@ -20,7 +20,7 @@ interface ReviewLinkModalProps {
 }
 
 const INPUT =
-  'w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm font-normal text-ink shadow-[0_1px_2px_rgba(12,45,87,0.04)] focus:border-brand focus:outline-none'
+  'w-full border border-line bg-white px-3 py-2.5 text-sm font-normal text-[var(--sea-ink)] focus:border-[var(--brand-blue)] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-blue)]'
 
 const CATEGORY_OPTIONS: { value: FeedbackCategory; label: string }[] = [
   { value: 'purchase', label: FEEDBACK_CATEGORY_LABEL.purchase },
@@ -127,7 +127,7 @@ export default function ReviewLinkModal({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#101828]/55 p-4"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/55 p-4"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose()
@@ -137,17 +137,17 @@ export default function ReviewLinkModal({
         aria-labelledby="review-link-modal-title"
         aria-modal="true"
         role="dialog"
-        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-xl bg-white p-6 shadow-2xl sm:p-7"
+        className="max-h-[92vh] w-full max-w-lg overflow-y-auto bg-white p-6 sm:p-7"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="mb-2 flex items-center gap-1.5 text-xs font-bold tracking-[0.16em] text-brand uppercase">
+            <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-[var(--brand-blue)]">
               <Link2 size={14} aria-hidden="true" />
               Magic Link Review
             </p>
             <h2
               id="review-link-modal-title"
-              className="text-xl font-semibold text-ink"
+              className="text-xl font-semibold text-[var(--sea-ink)]"
             >
               {createdLink ? 'Link berhasil dibuat' : 'Generate Magic Link'}
             </h2>
@@ -156,13 +156,13 @@ export default function ReviewLinkModal({
             type="button"
             onClick={onClose}
             aria-label="Tutup dialog"
-            className="rounded-full p-2 text-ink-2 transition hover:bg-page hover:text-ink"
+            className=" p-2 text-[var(--sea-ink-soft)] transition hover:bg-[var(--line)] hover:text-[var(--sea-ink)]"
           >
             <X size={19} aria-hidden="true" />
           </button>
         </div>
 
-        <div className="mt-5 rounded-xl border border-line bg-page p-4">
+        <div className="mt-5 border border-line bg-page p-4">
           <div className="flex items-center gap-3">
             {product.image_url ? (
               <img
@@ -170,18 +170,18 @@ export default function ReviewLinkModal({
                 alt=""
                 onError={handleProductImageError}
                 ref={productImageRef}
-                className="h-12 w-12 shrink-0 rounded-lg border border-line object-cover"
+                className="h-12 w-12 shrink-0 border border-line object-cover"
               />
             ) : (
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-base font-bold text-brand">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center bg-[var(--link-bg-hover)] text-base font-bold text-[var(--brand-blue)]">
                 {(product.name.charAt(0) || '?').toUpperCase()}
               </div>
             )}
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-ink">
+              <p className="truncate text-sm font-semibold text-[var(--sea-ink)]">
                 {product.name}
               </p>
-              <p className="text-xs text-ink-2">
+              <p className="text-xs text-[var(--sea-ink-soft)]">
                 ID {product.id} · {product.category}
               </p>
             </div>
@@ -191,7 +191,7 @@ export default function ReviewLinkModal({
         {error && (
           <p
             role="alert"
-            className="mt-4 rounded-xl border border-critical/40 bg-critical/5 px-3 py-2.5 text-sm text-critical"
+            className="mt-4 border border-critical/40 bg-critical/5 px-3 py-2.5 text-sm text-critical"
           >
             {error}
           </p>
@@ -199,42 +199,42 @@ export default function ReviewLinkModal({
 
         {createdLink ? (
           <div className="mt-5 space-y-4">
-            <div className="rounded-xl border border-good/40 bg-good/5 p-4">
+            <div className=" border border-good/40 bg-good/5 p-4">
               <p className="flex items-center gap-2 text-sm font-semibold text-good">
                 <CheckCircle2 size={16} aria-hidden="true" />
                 Magic link siap digunakan
               </p>
               <dl className="mt-3 space-y-1.5 text-sm">
                 <div className="flex justify-between gap-3">
-                  <dt className="text-ink-2">Referensi pesanan</dt>
-                  <dd className="text-right font-medium text-ink">
+                  <dt className="text-[var(--sea-ink-soft)]">Referensi pesanan</dt>
+                  <dd className="text-right font-medium text-[var(--sea-ink)]">
                     {createdLink.order_ref}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-3">
-                  <dt className="text-ink-2">Kategori</dt>
-                  <dd className="text-right font-medium text-ink">
+                  <dt className="text-[var(--sea-ink-soft)]">Kategori</dt>
+                  <dd className="text-right font-medium text-[var(--sea-ink)]">
                     {FEEDBACK_CATEGORY_LABEL[createdLink.category]}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-3">
-                  <dt className="text-ink-2">Customer</dt>
-                  <dd className="text-right font-medium text-ink">
+                  <dt className="text-[var(--sea-ink-soft)]">Customer</dt>
+                  <dd className="text-right font-medium text-[var(--sea-ink)]">
                     {createdLink.customer_name}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-3">
-                  <dt className="text-ink-2">Berlaku sampai</dt>
-                  <dd className="text-right font-medium text-ink">
+                  <dt className="text-[var(--sea-ink-soft)]">Berlaku sampai</dt>
+                  <dd className="text-right font-medium text-[var(--sea-ink)]">
                     {dateTime(createdLink.expires_at)}
                   </dd>
                 </div>
               </dl>
             </div>
 
-            <div className="rounded-xl border border-line bg-page p-4">
-              <p className="text-[13px] font-medium text-ink-2">Magic URL</p>
-              <code className="mt-1.5 block break-all rounded-lg bg-white px-3 py-2 text-[13px] text-brand shadow-[0_1px_2px_rgba(12,45,87,0.04)]">
+            <div className=" border border-line bg-page p-4">
+              <p className="text-[13px] font-medium text-[var(--sea-ink-soft)]">Magic URL</p>
+              <code className="mt-1.5 block break-all bg-white px-3 py-2 text-[13px] text-[var(--brand-blue)]">
                 {createdLink.magic_url}
               </code>
               <div className="mt-3">
@@ -246,14 +246,14 @@ export default function ReviewLinkModal({
               <button
                 type="button"
                 onClick={resetForm}
-                className="rounded-xl bg-navy px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-navy-2"
+                className=" bg-[var(--brand-blue)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--brand-blue-hover)]"
               >
                 Buat link lain
               </button>
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold text-ink-2 transition hover:bg-page"
+                className=" border border-line px-4 py-2.5 text-sm font-semibold text-[var(--sea-ink-soft)] transition hover:bg-[var(--line)]"
               >
                 Tutup
               </button>
@@ -264,7 +264,7 @@ export default function ReviewLinkModal({
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="review-order-ref"
-                className="text-[13px] font-medium text-ink-2"
+                className="text-[13px] font-medium text-[var(--sea-ink-soft)]"
               >
                 Referensi pesanan <span className="text-critical">*</span>
               </label>
@@ -278,7 +278,7 @@ export default function ReviewLinkModal({
                 required
                 autoFocus
               />
-              <span className="text-xs font-normal text-ink-2">
+              <span className="text-xs font-normal text-[var(--sea-ink-soft)]">
                 Nomor invoice atau referensi pesanan unik untuk link ini.
               </span>
             </div>
@@ -286,7 +286,7 @@ export default function ReviewLinkModal({
             <div className="flex flex-col gap-1.5">
               <label
                 htmlFor="review-customer-name"
-                className="text-[13px] font-medium text-ink-2"
+                className="text-[13px] font-medium text-[var(--sea-ink-soft)]"
               >
                 Nama customer <span className="text-critical">*</span>
               </label>
@@ -299,7 +299,7 @@ export default function ReviewLinkModal({
                 maxLength={80}
                 required
               />
-              <span className="text-xs font-normal text-ink-2">
+              <span className="text-xs font-normal text-[var(--sea-ink-soft)]">
                 Nama customer ditampilkan pada halaman ulasan dan pesan
                 WhatsApp.
               </span>
@@ -309,7 +309,7 @@ export default function ReviewLinkModal({
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="review-category"
-                  className="text-[13px] font-medium text-ink-2"
+                  className="text-[13px] font-medium text-[var(--sea-ink-soft)]"
                 >
                   Jenis transaksi <span className="text-critical">*</span>
                 </label>
@@ -332,7 +332,7 @@ export default function ReviewLinkModal({
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="review-expiry"
-                  className="text-[13px] font-medium text-ink-2"
+                  className="text-[13px] font-medium text-[var(--sea-ink-soft)]"
                 >
                   Masa berlaku link
                 </label>
@@ -355,7 +355,7 @@ export default function ReviewLinkModal({
               <button
                 type="submit"
                 disabled={busy}
-                className="inline-flex items-center gap-2 rounded-xl bg-navy px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-navy-2 disabled:opacity-60"
+                className="inline-flex items-center gap-2 bg-[var(--brand-blue)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--brand-blue-hover)] disabled:opacity-60"
               >
                 {busy && (
                   <span
@@ -368,7 +368,7 @@ export default function ReviewLinkModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold text-ink-2 transition hover:bg-page"
+                className=" border border-line px-4 py-2.5 text-sm font-semibold text-[var(--sea-ink-soft)] transition hover:bg-[var(--line)]"
               >
                 Batal
               </button>
