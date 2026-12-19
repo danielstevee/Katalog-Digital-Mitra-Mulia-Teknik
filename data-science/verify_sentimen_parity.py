@@ -28,7 +28,7 @@ from export_sentimen_model import (  # noqa: E402
 warnings.filterwarnings("ignore")
 
 TS_SCRIPT = ROOT / "data-science" / "verify_sentimen_parity.ts"
-DATASET = ROOT / "Dataset_Sentimen_CV_Mitra_Mulia_Teknik_500_Review.xlsx"
+DATASET = ROOT / "Dataset_Sentimen_CV_Mitra_Mulia_Teknik_1200_Review.xlsx"
 TOLERANSI = 1e-6
 
 

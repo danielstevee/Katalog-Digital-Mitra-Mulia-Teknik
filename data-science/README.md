@@ -30,7 +30,7 @@ Bagian Data Science menyediakan:
 data-science/
 ├── 02_rekomendasi.ipynb          kode & evaluasi model rekomendasi produk
 ├── 03_prediksi_batal.ipynb       kode & evaluasi model risiko batal
-├── 04_sentimen_review.ipynb      kode & evaluasi model sentimen review (dijalankan di Colab)
+├── 04_sentimen_review.ipynb      kode pembuatan dataset, pelatihan & evaluasi model sentimen (Colab / lokal)
 ├── export_sentimen_model.py      ekspor model joblib -> src/server/sentiment/model.json
 ├── verify_sentimen_parity.py     uji kesetaraan prediksi Python vs TypeScript (pemanggil sisi TS)
 ├── verify_sentimen_parity.ts     sisi TypeScript dari uji kesetaraan
@@ -42,7 +42,7 @@ data-science/
 └── README.md
 ```
 
-Folder `Dataset/` (data mentah, generator, dan EDA), notebook `01_eda.ipynb`, serta dashboard Streamlit **tidak disertakan lagi** agar repositori lebih ringan. Semuanya tetap tersedia di repositori arsip di atas. Pengecualian: dataset sentimen `Dataset_Sentimen_CV_Mitra_Mulia_Teknik_500_Review.xlsx` (sintetis, 35 KB) disertakan di **root repo** agar notebook 04 bisa dijalankan ulang.
+Folder `Dataset/` (data mentah, generator, dan EDA), notebook `01_eda.ipynb`, serta dashboard Streamlit **tidak disertakan lagi** agar repositori lebih ringan. Semuanya tetap tersedia di repositori arsip di atas. Pengecualian: dataset sentimen `Dataset_Sentimen_CV_Mitra_Mulia_Teknik_1200_Review.xlsx` (sintetis bebas kebocoran template, 101 KB, dibangun langsung di dalam `04_sentimen_review.ipynb`) disertakan di **root repo** agar notebook 04 bisa dijalankan ulang.
 
 ## 3. Model Rekomendasi Produk (`02_rekomendasi.ipynb`)
 
@@ -123,24 +123,33 @@ ROC-AUC berada di kisaran menengah karena sebagian pembatalan memang acak (harga
 ## 5. Model Sentimen Review (`04_sentimen_review.ipynb`)
 
 Mengklasifikasikan ulasan konsumen menjadi **Positif / Netral / Negatif**. Dataset
-`Dataset_Sentimen_CV_Mitra_Mulia_Teknik_500_Review.xlsx` (di root repo): 500 ulasan berlabel
-(Positif 200, Negatif 150, Netral 150) dengan kolom `id_review, kategori_layanan, produk_terkait, teks_review, sentimen`.
+`Dataset_Sentimen_CV_Mitra_Mulia_Teknik_1200_Review.xlsx` (di root repo, sekaligus otomatis
+dibangun di bagian 1 `04_sentimen_review.ipynb` bila belum ada): 1.200 ulasan berlabel seimbang
+(Negatif 400, Netral 400, Positif 400) dengan kolom
+`id_review, kategori_layanan, produk_terkait, teks_review, sentimen`.
 
 ### Pra-pemrosesan (tanpa stemming)
 
 1. Lowercase; buang URL, angka, simbol, dan karakter tak terbaca.
-2. Normalisasi kata tidak baku (43 pasang kata, mis. `nggak` → `tidak`).
+2. Normalisasi kata tidak baku & bahasa WhatsApp (69 pasang kata single-token, mis. `nggak`/`gak` → `tidak`, `gercep` → `cepat`, `lemot` → `lambat`).
 3. Buang stopword bahasa Indonesia (96 kata) — **kata negasi dipertahankan** (`tidak`, `kurang`, `belum`, `tanpa`) agar makna ulasan tidak terbalik.
 4. Buang token ≤ 2 karakter.
 
-Kamrus preprocessing berada di cell notebook dan **dieksekusi ulang oleh `export_sentimen_model.py`**, sehingga Colab dan server memakai definisi yang sama.
+Kamus preprocessing berada di cell notebook dan **dieksekusi ulang oleh `export_sentimen_model.py`**, sehingga Colab dan server memakai definisi yang sama.
 
-### Model
+### Model & evaluasi bebas kebocoran template
 
-- TF-IDF unigram + bigram (1278 fitur) + **Multinomial Naive Bayes** (α = 0,01 hasil grid search).
-- Threshold per kelas (0,3) disetel di data validasi; bila tidak ada kelas yang lolos threshold, pakai argmax probabilitas.
-- Pembagian latih/validasi/uji 70/10/20 stratified, seed 42.
-- Metrik data uji ada di `outputs/metrics_sentimen.json` (akurasi & F1 makro 1,000). Angka ini **ilustratif** pada data sintetis seimbang — bukan ukuran kinerja pada data nyata.
+- Pembagian berbasis asal data (`id_review`) dengan verifikasi `assert` **0 kalimat ber-masking bocor lintas split**:
+  - **Train (`1–840`, 70%):** 840 ulasan (280/kelas) dari 15 kelompok skenario terpisah (kalimat konteks muncul di ketiga kelas, mencakup gaya formal B2B, santai, slang, keluhan halus, dan sentimen campuran).
+  - **Validation (`841–1020`, 15%):** 180 ulasan independen unik per baris (60/kelas).
+  - **Test (`1021–1200`, 15%):** 180 ulasan independen unik per baris (60/kelas), tidak pernah disentuh saat tuning.
+- TF-IDF unigram + bigram (4.434 fitur) + **Multinomial Naive Bayes** (`alpha = 0,1` hasil grid search pada validation).
+- **Stratified Group K-Fold (5-fold)** pada `train + validation` (1.020 baris, 195 grup komponen kalimat terpisah): akurasi **0,8683 ± 0,0211**, F1 makro **0,8678 ± 0,0215**.
+- Threshold per kelas disetel di validation (grid 0,35–0,75 langkah 0,05, margin 0,005): `Negatif=0,35`, `Netral=0,35`, `Positif=0,45` (fallback argmax bila tidak ada kelas lolos).
+- Metrik lengkap ada di `outputs/metrics_sentimen.json`:
+  - **Validation:** akurasi `0,8556` / F1 makro `0,8552` (default) → `0,8611` / `0,8607` (tuned).
+  - **Test (180 ulasan unik):** akurasi `0,7889` / F1 makro `0,7890` (default) · `0,7889` / `0,7884` (tuned).
+  - Angka ini **ilustratif** pada data sintetis bebas kebocoran template — tetap perlu dilatih ulang ketika data ulasan nyata UMKM terkumpul.
 
 ### Menjalankan (Google Colab)
 
@@ -227,7 +236,7 @@ Kesepakatan format data dan ID: [`docs/API_CONTRACT_DS_usulan.md`](docs/API_CONT
 
 ## 9. Catatan Dataset
 
-Dataset mentah dan notebook EDA dipindahkan keluar repo ini untuk mengurangi ukuran. Notebook `02_rekomendasi.ipynb` dan `03_prediksi_batal.ipynb` disimpan sebagai dokumentasi kode dan evaluasi model, tetapi **tidak dapat dijalankan ulang** tanpa mengembalikan folder `Dataset/data/` (format kolom sama seperti di repositori arsip). Notebook `04_sentimen_review.ipynb` **dapat dijalankan ulang** karena dataset sentimennya (`Dataset_Sentimen_CV_Mitra_Mulia_Teknik_500_Review.xlsx`) disertakan di root repo — unggah file tersebut ke Colab bila diminta.
+Dataset mentah dan notebook EDA dipindahkan keluar repo ini untuk mengurangi ukuran. Notebook `02_rekomendasi.ipynb` dan `03_prediksi_batal.ipynb` disimpan sebagai dokumentasi kode dan evaluasi model, tetapi **tidak dapat dijalankan ulang** tanpa mengembalikan folder `Dataset/data/` (format kolom sama seperti di repositori arsip). Notebook `04_sentimen_review.ipynb` **dapat dijalankan ulang secara mandiri** (cukup jalankan di Colab atau lokal; bagian 1 otomatis membangun `Dataset_Sentimen_CV_Mitra_Mulia_Teknik_1200_Review.xlsx` bila file belum tersedia).
 
 Untuk mengganti data sintetis dengan data asli di masa depan:
 
