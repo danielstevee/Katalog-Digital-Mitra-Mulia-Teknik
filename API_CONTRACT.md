@@ -11,7 +11,7 @@ Dokumen ini berisi kesepakatan komunikasi API antara Frontend, AI, dan Data Scie
 ## 1. API Overview
 
 - Katalog publik dan endpoint feedback dijalankan di dalam TanStack Start.
-- Endpoint AI dan webhook WhatsApp dijalankan di layanan FastAPI (`AI_BASE_URL`).
+- Layanan AI berjalan di FastAPI (`AI_BASE_URL`) dan diakses frontend melalui server proxy TanStack Start.
 - Dashboard Streamlit memanggil endpoint yang sama untuk membuat link feedback dan melihat analitik.
 - Endpoint Magic Link Review (bagian 5) berjalan di TanStack Start; endpoint admin dipanggil dashboard dan endpoint publik dipakai halaman review.
 - Komunikasi menggunakan REST dengan format JSON dan penamaan field `snake_case`.
@@ -546,93 +546,84 @@ Untuk submit bersamaan pada token yang sama, hanya satu request yang mendapat `2
 
 ## 6. AI Service
 
-Endpoint sentimen dijalankan **in-process di server Node** (`src/server/sentiment`) memakai model yang dilatih di Colab (`data-science/04_sentimen_review.ipynb`) lalu diekspor ke `src/server/sentiment/model.json` — tanpa layanan Python tambahan. Request divalidasi dengan Zod.
+Analisis sentimen tetap dijalankan **in-process di server Node** (`src/server/sentiment`) memakai model dari `data-science/04_sentimen_review.ipynb` yang diekspor ke `src/server/sentiment/model.json`. Web Chat, pencarian katalog, analisis foto, dan sinkronisasi indeks dijalankan di FastAPI. Request sentimen divalidasi dengan Zod; request FastAPI divalidasi dengan Pydantic.
 
-| Method | Endpoint                          | Fungsi                            | Status         |
-| ------ | --------------------------------- | --------------------------------- | -------------- |
-| POST   | `/ai/sentiment`                   | Menganalisis sentimen teks        | Diimplementasi |
-| GET    | `/ai/recommendations/:product_id` | Rekomendasi produk                | Proposed       |
-| POST   | `/ai/reindex`                     | Sinkron data produk ke OpenSearch | Proposed       |
-| GET    | `/ai/search/semantic`             | Pencarian produk bahasa alami     | Proposed       |
+| Method | Endpoint | Layanan | Fungsi | Status |
+| ------ | -------- | ------- | ------ | ------ |
+| POST | `/ai/sentiment` | TanStack / Node | Menganalisis sentimen teks | Diimplementasi |
+| GET | `/ai/recommendations/:product_id` | TanStack | Rekomendasi produk berbasis event | Proposed |
+| POST | `/api/v1/ai/chat` | FastAPI | Web Chat dengan guardrail, intent, pencarian katalog, dan RAG | Diimplementasi |
+| POST | `/api/v1/ai/chat-image` | FastAPI | Analisis foto nameplate/sparepart sementara | Diimplementasi |
+| POST | `/api/v1/ai/reindex` | FastAPI | Sinkronisasi katalog dan pembaruan indeks OpenSearch | Diimplementasi |
+| GET | `/api/v1/ai/search/semantic` | FastAPI | Pencarian produk bahasa alami | Diimplementasi |
 
 ### 6.1 POST `/ai/sentiment`
 
-Request: `{ "message": "Pelayanan sangat baik" }`
+Request: `{ "message": "Pelayanan sangat baik" }`. `message` wajib 1–2000 karakter dan body harus strict. Rate limit 60 permintaan/menit per IP; `422` untuk payload tidak valid dan `400` bila body bukan JSON.
 
-- `message`: string wajib, setelah `trim` panjangnya 1–2000 karakter, objek harus `strict` (field tambahan ditolak).
-- Rate limit 60 permintaan/menit per IP (`429` + header `Retry-After` bila terlampaui).
-- `422` bila payload tidak valid, `400` bila body bukan JSON.
-
-Response `data`: `{ "label": "positive", "score": 0.98 }`.
-
-- `label`: salah satu dari `positive`, `negative`, `neutral`.
-- `score`: probabilitas kelas terpilih (0–1), dipakai sebagai `sentiment_score` di tabel `feedback`.
-
-Contoh response:
-
-```json
-{
-  "success": true,
-  "message": "Sentiment analyzed successfully",
-  "data": {
-    "label": "positive",
-    "score": 0.98
-  }
-}
-```
-
-Model, preprocessing, dan ambang batas per kelas sama persis dengan jalur penyimpanan feedback di bagian 4.3; verifikasi kesetaraan Python ↔ TypeScript ada di `data-science/verify_sentimen_parity.py`.
+Response `data`: `{ "label": "positive", "score": 0.98 }`. `label` bernilai `positive`, `negative`, atau `neutral`; `score` adalah probabilitas kelas terpilih dan dipakai sebagai `sentiment_score` pada tabel `feedback`. Model, preprocessing, dan ambang batas mengikuti jalur penyimpanan feedback di bagian 4.3; verifikasi Python ↔ TypeScript ada di `data-science/verify_sentimen_parity.py`.
 
 ### 6.2 GET `/ai/recommendations/:product_id`
 
-Berdasarkan event `click` (popularitas dan co-click). Produk saat ini dikecualikan. Response `data`: array produk sesuai format katalog.
+Endpoint proposed: rekomendasi berdasarkan event `click` (popularitas dan co-click), dengan produk saat ini dikecualikan. Response `data` berupa array produk sesuai format katalog.
 
-### 6.3 POST `/ai/reindex`
+### 6.3 POST `/api/v1/ai/chat`
 
-Response `data`: `{ "indexed_count": 42 }`. Dipanggil dashboard setelah produk ditambah, diubah, atau dihapus.
-
-### 6.4 GET `/ai/search/semantic`
-
-Query: `q` (wajib), `limit` (opsional, default 10). Response `data`:
+FastAPI menerima pesan terbaru dan maksimal 10 turn percakapan sebelumnya. TanStack Start meneruskan request browser ke layanan AI melalui server proxy.
 
 ```json
 {
-  "results": [
-    {
-      "product_id": 1,
-      "name": "Kompresor Angin",
-      "similarity_score": 0.95
-    }
+  "message": "Harganya berapa?",
+  "history": [
+    { "role": "user", "content": "Saya mencari oil filter Atlas Copco." },
+    { "role": "assistant", "content": "Saya menemukan referensi oil filter." }
   ]
 }
 ```
 
+`message` wajib 1–1000 karakter. `history` opsional; setiap `content` wajib 1–1500 karakter dan `role` bernilai `user` atau `assistant`. Response `data` berisi `intent`, `reply`, `escalate_to_wa`, `show_wa_button`, `wa_cta_label`, `whatsapp_url`, dan `sources`. Source produk menyertakan `db_id` serta `price` referensi katalog jika tersedia. FastAPI membatasi chat hingga 20 request per IP per menit.
+
+### 6.4 POST `/api/v1/ai/chat-image`
+
+Menerima `multipart/form-data` dengan field `image` wajib, `message` opsional (maksimal 500 karakter), serta `history` opsional berupa JSON maksimal enam turn teks. Tipe gambar JPEG, PNG, atau WebP, maksimal 3 MB. Foto diproses sementara di memori request dan tidak disimpan ke disk, database, atau object storage. FastAPI membatasi endpoint ini hingga 5 request per IP per menit. Response `data` menyertakan `extracted_info`, `sources`, `show_wa_button`, `wa_cta_label`, `escalate_to_wa`, dan `whatsapp_url`. Pengguna perlu melampirkan ulang foto saat WhatsApp terbuka.
+
+### 6.5 POST `/api/v1/ai/reindex`
+
+Dipanggil setelah katalog berubah. Request memakai header `X-Admin-Secret`, yang harus cocok dengan `FEEDBACK_ADMIN_SECRET`. FastAPI mengambil `GET {CATALOG_API_URL}/api/v1/products` dengan timeout 5 detik, memperbarui cache produk, lalu menjadwalkan embedding dan bulk upsert OpenSearch di background.
+
+Response `data`: `{ "indexed_count": 79, "status": "queued" }`. Jika `CATALOG_API_URL` kosong atau tidak dapat diakses, FastAPI menggunakan katalog lokal.
+
+### 6.6 GET `/api/v1/ai/search/semantic`
+
+Query `q` wajib dan `limit` opsional (default 5). Response `data.results` menyertakan `db_id`, nama produk, merek, jenis part, skor kemiripan, harga jika tersedia, dan status konfirmasi.
+
 ---
 
-## 7. Webhook WhatsApp
+## 7. Web Chat TanStack Proxy
 
-Dijalankan di FastAPI.
+Browser hanya memanggil route TanStack Start berikut. Proxy meneruskan request ke FastAPI menggunakan `AI_BASE_URL` dari environment server.
 
-| Method | Endpoint            | Fungsi                      |
-| ------ | ------------------- | --------------------------- |
-| GET    | `/whatsapp/webhook` | Verifikasi webhook Meta     |
-| POST   | `/whatsapp/webhook` | Menerima dan membalas pesan |
+| Method | Endpoint browser | Fungsi |
+| ------ | ---------------- | ------ |
+| POST | `/api/v1/ai/chat` | Validasi payload, rate limit per IP 20 request/menit, proxy ke FastAPI dengan timeout 20 detik. |
+| POST | `/api/v1/ai/chat-image` | Proxy multipart foto; validasi JPG/PNG/WebP maksimal 3 MB, rate limit 6 request/menit, timeout 30 detik. |
+| GET | `/api/v1/ai/search/semantic?q=...&limit=...` | Proxy pencarian semantik dengan timeout 8 detik. |
 
-Verifikasi memakai `hub.verify_token` (`WHATSAPP_VERIFY_TOKEN`) dan mengembalikan `hub.challenge`. Balasan memakai konteks produk dari katalog melalui Gemini/OpenAI API.
+Jika FastAPI tidak dapat dijangkau atau timeout, proxy mengembalikan HTTP 503 dengan envelope error. Chat Widget mengirim maksimal enam pesan sebelumnya sebagai history, menampilkan sumber produk dan tautan detail, serta menyediakan CTA WhatsApp. Foto chat hanya dipratinjau memakai Object URL; riwayat hanya berisi teks/ringkasan. Foto tidak disimpan ke browser storage, database, atau object storage dan harus dilampirkan ulang saat WhatsApp terbuka.
 
 ---
 
 ## 8. Perubahan dari Draft v1.0
 
-| Endpoint lama                                    | Keputusan                                     |
-| ------------------------------------------------ | --------------------------------------------- |
-| `GET /services`                                  | Dihapus; konten layanan statis di frontend    |
-| `GET /portfolio`, `GET /portfolio/:id`           | Dihapus; konten portofolio statis di frontend |
-| `GET` / `POST /products/:id/reviews`             | Diganti alur undangan feedback di bagian 4    |
-| `POST /search/semantic`                          | Diganti `GET /ai/search/semantic`             |
-| `GET /products/:id/recommendations`              | Diganti `GET /ai/recommendations/:product_id` |
-| `GET /products/:id/sentiment`, `/review-summary` | Dihapus; analitik tampil di dashboard         |
-| `POST /chat`                                     | Diganti webhook WhatsApp di bagian 7          |
+| Endpoint lama                                    | Keputusan                                      |
+| ------------------------------------------------ | ---------------------------------------------- |
+| `GET /services`                                  | Dihapus; konten layanan statis di frontend     |
+| `GET /portfolio`, `GET /portfolio/:id`           | Dihapus; konten portofolio statis di frontend  |
+| `GET` / `POST /products/:id/reviews`             | Diganti alur undangan feedback di bagian 4     |
+| `POST /search/semantic`                          | Diganti `GET /ai/search/semantic`              |
+| `GET /products/:id/recommendations`              | Diganti `GET /ai/recommendations/:product_id`  |
+| `GET /products/:id/sentiment`, `/review-summary` | Dihapus; analitik tampil di dashboard          |
+| `POST /chat`                                     | Diganti Web Chat `/api/v1/ai/chat` di bagian 7 |
 
 ---
 
@@ -656,7 +647,7 @@ Verifikasi memakai `hub.verify_token` (`WHATSAPP_VERIFY_TOKEN`) dan mengembalika
 ## 10. Ketentuan Integrasi
 
 1. Frontend memanggil endpoint katalog dan feedback yang disediakan TanStack Start.
-2. Endpoint AI dan WhatsApp dipanggil melalui `AI_BASE_URL`.
+2. Browser memanggil proxy AI TanStack; hanya server TanStack yang meneruskan request ke `AI_BASE_URL`. WhatsApp hanya dipakai sebagai tautan kontak pada respons chat.
 3. Dashboard dan layanan AI memakai database yang sama seperti yang didefinisikan di `docs/SCHEMA_CONTRACT.md`.
 4. API key dan kredensial disimpan di environment server, bukan di frontend.
 5. Semua perubahan endpoint atau struktur response harus dikomunikasikan kepada anggota terkait.
