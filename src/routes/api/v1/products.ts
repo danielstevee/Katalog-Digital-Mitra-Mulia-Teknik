@@ -15,10 +15,10 @@ import {
   jsonError,
   jsonSuccess,
   methodNotAllowed,
-  notifyAiReindex,
+  notifyCatalogChanged,
   optionsResponse,
   readJsonBody,
-  requireAdminSecret,
+  requireAdminAuth,
   toProductDto,
 } from '@/server/product-api'
 
@@ -68,7 +68,7 @@ export const Route = createFileRoute('/api/v1/products')({
       },
 
       POST: async ({ request }) => {
-        const authError = requireAdminSecret(request)
+        const authError = await requireAdminAuth(request)
         if (authError) return authError
 
         const limit = checkRateLimit(
@@ -76,9 +76,14 @@ export const Route = createFileRoute('/api/v1/products')({
           WRITE_RATE_LIMIT,
         )
         if (!limit.ok) {
-          return jsonError('Terlalu banyak permintaan. Coba lagi nanti.', 429, null, {
-            'Retry-After': String(limit.retryAfterSeconds),
-          })
+          return jsonError(
+            'Terlalu banyak permintaan. Coba lagi nanti.',
+            429,
+            null,
+            {
+              'Retry-After': String(limit.retryAfterSeconds),
+            },
+          )
         }
 
         const body = await readJsonBody(request)
@@ -108,7 +113,7 @@ export const Route = createFileRoute('/api/v1/products')({
           const created = createdRows.at(0)
 
           if (!created) return jsonError('Produk gagal dibuat.', 500)
-          await notifyAiReindex()
+          await notifyCatalogChanged()
 
           return jsonSuccess(
             toProductDto(created),

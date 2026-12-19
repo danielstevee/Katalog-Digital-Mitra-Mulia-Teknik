@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { MessageCircle } from 'lucide-react'
 
 import { contactInfo } from '@/data/home'
+import { trackWhatsAppClick } from '@/lib/track'
 
 interface ContactErrors {
   name?: string
@@ -26,6 +27,7 @@ export default function Contact() {
     if (nextErrors.name || nextErrors.message) return
 
     const text = `Halo ${contactInfo.company},\n\nNama: ${name}\nPesan: ${message}`
+    trackWhatsAppClick('contact')
     window.open(
       `${contactInfo.whatsappUrl}?text=${encodeURIComponent(text)}`,
       '_blank',
@@ -97,7 +99,9 @@ export default function Contact() {
                 placeholder="Tulis nama Anda"
                 autoComplete="name"
                 aria-invalid={errors.name ? true : undefined}
-                aria-describedby={errors.name ? 'contact-name-error' : undefined}
+                aria-describedby={
+                  errors.name ? 'contact-name-error' : undefined
+                }
                 onChange={() =>
                   setErrors((current) =>
                     current.name ? { ...current, name: undefined } : current,

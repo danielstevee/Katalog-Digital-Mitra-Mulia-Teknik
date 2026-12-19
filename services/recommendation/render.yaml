@@ -1,0 +1,16 @@
+# Blueprint Render (opsional). Bisa juga diisi manual di dashboard Render, lihat README.
+services:
+  - type: web
+    name: mmt-rec-api
+    runtime: python
+    rootDir: services/recommendation
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: CATALOG_SOURCE
+        value: postgres
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_SECRET
+        sync: false

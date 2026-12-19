@@ -5,6 +5,7 @@ import {
   hasProductImageExtension,
   PRODUCT_IMAGE_URL_ERROR,
 } from '@/features/products/lib/image-rules'
+import { verifyAdminSessionInDb } from '@/server/admin-auth'
 
 const imageUrlSchema = z
   .string()
@@ -58,10 +59,7 @@ export function jsonError(
   errors: unknown = null,
   headers?: HeadersInit,
 ): Response {
-  return Response.json(
-    { success: false, message, errors },
-    { status, headers },
-  )
+  return Response.json({ success: false, message, errors }, { status, headers })
 }
 
 export function methodNotAllowed(allow: string): Response {
@@ -176,6 +174,37 @@ export function requireAdminSecret(request: Request): Response | null {
   return valid ? null : jsonError('Autentikasi admin tidak valid.', 401)
 }
 
+function extractAdminSessionToken(request: Request): string | null {
+  const authorization = request.headers.get('authorization')?.trim()
+  if (authorization && /^Bearer\s+/i.test(authorization)) {
+    const token = authorization.replace(/^Bearer\s+/i, '').trim()
+    if (token) return token
+  }
+  const headerToken = request.headers.get('x-admin-session')?.trim()
+  return headerToken || null
+}
+
+/**
+ * Protect product write operations via either an active DB-backed admin PIN
+ * session (`Authorization: Bearer <token>` / `X-Admin-Session`) or the legacy
+ * `X-Admin-Secret` header for server/script callers.
+ */
+export async function requireAdminAuth(
+  request: Request,
+): Promise<Response | null> {
+  const sessionToken = extractAdminSessionToken(request)
+  if (sessionToken) {
+    const result = await verifyAdminSessionInDb(sessionToken)
+    return result.ok ? null : jsonError(result.message, result.status)
+  }
+
+  if (request.headers.has('x-admin-secret')) {
+    return requireAdminSecret(request)
+  }
+
+  return jsonError('Autentikasi admin tidak valid.', 401)
+}
+
 export function parseProductId(value: string): number | null {
   if (!/^\d+$/.test(value)) return null
   const id = Number(value)
@@ -198,7 +227,9 @@ export async function readJsonBody(
   try {
     return { value: await request.json() }
   } catch {
-    return { response: jsonError('Body request harus berupa JSON yang valid.', 400) }
+    return {
+      response: jsonError('Body request harus berupa JSON yang valid.', 400),
+    }
   }
 }
 
@@ -248,11 +279,50 @@ export async function notifyAiReindex(): Promise<void> {
     })
 
     if (!response.ok) {
-      console.warn(
-        `[product-api] AI reindex returned HTTP ${response.status}.`,
-      )
+      console.warn(`[product-api] AI reindex returned HTTP ${response.status}.`)
     }
   } catch (error) {
     console.warn('[product-api] AI reindex could not be reached:', error)
   }
+}
+
+/**
+ * Minta layanan rekomendasi Data Science menulis ulang tabel product_recommendations,
+ * agar produk baru langsung punya "Produk Relevan" dan produk yang dihapus tidak
+ * meninggalkan slot kosong. Kegagalan tidak membatalkan perubahan di database.
+ */
+export async function notifyRecommendationSync(): Promise<void> {
+  const configuredBase = process.env.DS_REC_BASE_URL?.trim()
+  if (!configuredBase) return
+
+  const base = configuredBase.replace(/\/+$/, '')
+  const endpoint = base.endsWith('/api/v1')
+    ? `${base}/ds/recommendations/sync`
+    : `${base}/api/v1/ds/recommendations/sync`
+
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: process.env.FEEDBACK_ADMIN_SECRET
+        ? { 'X-Admin-Secret': process.env.FEEDBACK_ADMIN_SECRET }
+        : {},
+      signal: AbortSignal.timeout(15000),
+    })
+
+    if (!response.ok) {
+      console.warn(
+        `[product-api] Recommendation sync returned HTTP ${response.status}.`,
+      )
+    }
+  } catch (error) {
+    console.warn(
+      '[product-api] Recommendation sync could not be reached:',
+      error,
+    )
+  }
+}
+
+/** Dipanggil setelah produk dibuat, diubah, atau dihapus. */
+export async function notifyCatalogChanged(): Promise<void> {
+  await Promise.all([notifyAiReindex(), notifyRecommendationSync()])
 }

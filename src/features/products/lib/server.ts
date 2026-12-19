@@ -31,44 +31,42 @@ export const getProductDetailFn = createServerFn({ method: 'GET' })
 
     if (!product) return null
 
-    const [recommendationsResult, feedbacksResult] = await Promise.allSettled(
-      [
-        db
-          .select({
-            rank: schema.productRecommendations.rank,
-            score: schema.productRecommendations.score,
-            reason: schema.productRecommendations.reason,
-            product: schema.products,
-          })
-          .from(schema.productRecommendations)
-          .innerJoin(
-            schema.products,
-            eq(
-              schema.productRecommendations.recommendedProductId,
-              schema.products.id,
-            ),
-          )
-          .where(eq(schema.productRecommendations.productId, productId))
-          .orderBy(asc(schema.productRecommendations.rank)),
+    const [recommendationsResult, feedbacksResult] = await Promise.allSettled([
+      db
+        .select({
+          rank: schema.productRecommendations.rank,
+          score: schema.productRecommendations.score,
+          reason: schema.productRecommendations.reason,
+          product: schema.products,
+        })
+        .from(schema.productRecommendations)
+        .innerJoin(
+          schema.products,
+          eq(
+            schema.productRecommendations.recommendedProductId,
+            schema.products.id,
+          ),
+        )
+        .where(eq(schema.productRecommendations.productId, productId))
+        .orderBy(asc(schema.productRecommendations.rank)),
 
-        db
-          .select({
-            id: schema.feedback.id,
-            customerName: schema.feedback.customerName,
-            category: schema.feedback.category,
-            rating: schema.feedback.rating,
-            message: schema.feedback.message,
-            createdAt: schema.feedback.createdAt,
-          })
-          .from(schema.feedback)
-          .innerJoin(
-            schema.feedbackInvites,
-            eq(schema.feedback.inviteId, schema.feedbackInvites.id),
-          )
-          .where(eq(schema.feedbackInvites.productId, productId))
-          .orderBy(desc(schema.feedback.createdAt), desc(schema.feedback.id)),
-      ],
-    )
+      db
+        .select({
+          id: schema.feedback.id,
+          customerName: schema.feedback.customerName,
+          category: schema.feedback.category,
+          rating: schema.feedback.rating,
+          message: schema.feedback.message,
+          createdAt: schema.feedback.createdAt,
+        })
+        .from(schema.feedback)
+        .innerJoin(
+          schema.feedbackInvites,
+          eq(schema.feedback.inviteId, schema.feedbackInvites.id),
+        )
+        .where(eq(schema.feedbackInvites.productId, productId))
+        .orderBy(desc(schema.feedback.createdAt), desc(schema.feedback.id)),
+    ])
 
     if (recommendationsResult.status === 'rejected') {
       console.warn(

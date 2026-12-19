@@ -300,7 +300,8 @@ export default function ReviewLinkModal({
                 required
               />
               <span className="text-xs font-normal text-ink-2">
-                Nama customer ditampilkan pada halaman ulasan dan pesan WhatsApp.
+                Nama customer ditampilkan pada halaman ulasan dan pesan
+                WhatsApp.
               </span>
             </div>
 

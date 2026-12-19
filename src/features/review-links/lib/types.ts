@@ -1,3 +1,5 @@
+import type { CriteriaRatings } from '@/features/feedback-pengguna/lib/rating'
+
 export type ReviewLinkStatus = 'active' | 'used' | 'expired'
 
 export type FeedbackCategory = 'service' | 'purchase' | 'rental'
@@ -65,7 +67,10 @@ export interface PublicReviewLink {
 /** Payload pengiriman ulasan dari halaman publik /review/$token. */
 export interface SubmitReviewInput {
   token: string
+  /** Penilaian keseluruhan (bintang besar di bagian atas form, 1-5). */
   rating: number
+  /** Penilaian opsional per kriteria (masing-masing 1-5). */
+  criteria_ratings?: CriteriaRatings
   comment: string
 }
 

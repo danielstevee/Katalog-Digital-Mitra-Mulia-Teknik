@@ -228,6 +228,7 @@ function ReviewMagicLinkRoute() {
       const review = await submitReviewByToken({
         token,
         rating: payload.overallRating,
+        criteria_ratings: payload.criteriaRatings,
         comment: payload.review,
       })
       setState({ status: 'submitted', invite, review })

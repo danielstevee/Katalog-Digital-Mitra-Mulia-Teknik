@@ -1,9 +1,17 @@
 import { useMemo, useState } from 'react'
 
 import RelatedProducts from '@/features/admin-dashboard/components/RelatedProducts'
-import { Badge, Card, ErrorBox, Loading } from '@/features/admin-dashboard/components/ui'
+import {
+  Badge,
+  Card,
+  ErrorBox,
+  Loading,
+} from '@/features/admin-dashboard/components/ui'
 import { rupiah } from '@/features/admin-dashboard/lib/format'
-import type { CatalogItem, RecommendationsData } from '@/features/admin-dashboard/lib/types'
+import type {
+  CatalogItem,
+  RecommendationsData,
+} from '@/features/admin-dashboard/lib/types'
 import { useJson } from '@/features/admin-dashboard/lib/useJson'
 
 const PREP_HINT =

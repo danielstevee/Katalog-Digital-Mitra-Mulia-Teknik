@@ -12,8 +12,7 @@ const buckets = new Map<string, RateLimitEntry>()
 const MAX_BUCKETS = 2000
 
 export type RateLimitResult =
-  | { ok: true; remaining: number }
-  | { ok: false; retryAfterSeconds: number }
+  { ok: true; remaining: number } | { ok: false; retryAfterSeconds: number }
 
 function pruneBuckets(now: number): void {
   if (buckets.size <= MAX_BUCKETS) return
