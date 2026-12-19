@@ -5,6 +5,7 @@ import {
   hasProductImageExtension,
   PRODUCT_IMAGE_URL_ERROR,
 } from '@/features/products/lib/image-rules'
+import { verifyAdminSessionInDb } from '@/server/admin-auth'
 
 const imageUrlSchema = z
   .string()
@@ -171,6 +172,37 @@ export function requireAdminSecret(request: Request): Response | null {
     timingSafeEqual(expectedBuffer, suppliedBuffer)
 
   return valid ? null : jsonError('Autentikasi admin tidak valid.', 401)
+}
+
+function extractAdminSessionToken(request: Request): string | null {
+  const authorization = request.headers.get('authorization')?.trim()
+  if (authorization && /^Bearer\s+/i.test(authorization)) {
+    const token = authorization.replace(/^Bearer\s+/i, '').trim()
+    if (token) return token
+  }
+  const headerToken = request.headers.get('x-admin-session')?.trim()
+  return headerToken || null
+}
+
+/**
+ * Protect product write operations via either an active DB-backed admin PIN
+ * session (`Authorization: Bearer <token>` / `X-Admin-Session`) or the legacy
+ * `X-Admin-Secret` header for server/script callers.
+ */
+export async function requireAdminAuth(
+  request: Request,
+): Promise<Response | null> {
+  const sessionToken = extractAdminSessionToken(request)
+  if (sessionToken) {
+    const result = await verifyAdminSessionInDb(sessionToken)
+    return result.ok ? null : jsonError(result.message, result.status)
+  }
+
+  if (request.headers.has('x-admin-secret')) {
+    return requireAdminSecret(request)
+  }
+
+  return jsonError('Autentikasi admin tidak valid.', 401)
 }
 
 export function parseProductId(value: string): number | null {

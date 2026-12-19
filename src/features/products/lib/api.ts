@@ -1,3 +1,4 @@
+import { getStoredSessionToken } from '@/features/admin-dashboard/lib/auth'
 import type {
   ApiEnvelope,
   Product,
@@ -63,11 +64,23 @@ async function request<T>(
   return payload.data
 }
 
-function adminHeaders(adminSecret: string): HeadersInit {
-  return {
-    'Content-Type': 'application/json',
-    'X-Admin-Secret': adminSecret,
+function adminAuthHeaders(json = false): HeadersInit {
+  const sessionToken = getStoredSessionToken()
+  if (!sessionToken) {
+    throw new ProductApiError(
+      'Sesi admin tidak ditemukan. Silakan masuk ulang ke dashboard.',
+      401,
+    )
   }
+
+  return json
+    ? {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${sessionToken}`,
+      }
+    : {
+        Authorization: `Bearer ${sessionToken}`,
+      }
 }
 
 export function fetchProducts(): Promise<Product[]> {
@@ -88,13 +101,10 @@ export function fetchProductFeedbacks(id: number): Promise<ProductFeedback[]> {
   return request<ProductFeedback[]>(`/api/v1/products/${id}/feedbacks`)
 }
 
-export function createProduct(
-  input: ProductInput,
-  adminSecret: string,
-): Promise<Product> {
+export function createProduct(input: ProductInput): Promise<Product> {
   return request<Product>('/api/v1/products', {
     method: 'POST',
-    headers: adminHeaders(adminSecret),
+    headers: adminAuthHeaders(true),
     body: JSON.stringify(input),
   })
 }
@@ -102,29 +112,22 @@ export function createProduct(
 export function updateProduct(
   id: number,
   input: ProductInput,
-  adminSecret: string,
 ): Promise<Product> {
   return request<Product>(`/api/v1/products/${id}`, {
     method: 'PATCH',
-    headers: adminHeaders(adminSecret),
+    headers: adminAuthHeaders(true),
     body: JSON.stringify(input),
   })
 }
 
-export function deleteProduct(
-  id: number,
-  adminSecret: string,
-): Promise<{ id: number }> {
+export function deleteProduct(id: number): Promise<{ id: number }> {
   return request<{ id: number }>(`/api/v1/products/${id}`, {
     method: 'DELETE',
-    headers: { 'X-Admin-Secret': adminSecret },
+    headers: adminAuthHeaders(),
   })
 }
 
-export async function uploadProductImage(
-  file: File,
-  adminSecret: string,
-): Promise<string> {
+export async function uploadProductImage(file: File): Promise<string> {
   const form = new FormData()
   form.set('file', file)
 
@@ -132,7 +135,7 @@ export async function uploadProductImage(
     '/api/v1/uploads/product-image',
     {
       method: 'POST',
-      headers: { 'X-Admin-Secret': adminSecret },
+      headers: adminAuthHeaders(),
       body: form,
     },
   )

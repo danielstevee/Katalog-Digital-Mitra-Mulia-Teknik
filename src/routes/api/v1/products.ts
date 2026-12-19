@@ -18,7 +18,7 @@ import {
   notifyCatalogChanged,
   optionsResponse,
   readJsonBody,
-  requireAdminSecret,
+  requireAdminAuth,
   toProductDto,
 } from '@/server/product-api'
 
@@ -68,7 +68,7 @@ export const Route = createFileRoute('/api/v1/products')({
       },
 
       POST: async ({ request }) => {
-        const authError = requireAdminSecret(request)
+        const authError = await requireAdminAuth(request)
         if (authError) return authError
 
         const limit = checkRateLimit(

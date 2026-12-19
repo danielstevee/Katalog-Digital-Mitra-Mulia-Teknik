@@ -64,6 +64,13 @@
       "when": 1797617830207,
       "tag": "0008_add_neutral_sentiment",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797644566176,
+      "tag": "0009_enable_whatsapp_clicks_rls",
+      "breakpoints": true
     }
   ]
 }

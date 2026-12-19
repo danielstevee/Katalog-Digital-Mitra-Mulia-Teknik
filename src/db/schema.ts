@@ -170,7 +170,7 @@ export const whatsappClicks = pgTable(
     index('whatsapp_clicks_product_id_idx').on(table.productId),
     index('whatsapp_clicks_created_at_idx').on(table.createdAt),
   ],
-)
+).enableRLS()
 
 export const feedbackInvites = pgTable(
   'feedback_invites',

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link2, Pencil, Plus, RefreshCw, Trash2, Upload, X } from 'lucide-react'
 
 import { Card } from '@/features/admin-dashboard/components/ui'
@@ -26,7 +26,6 @@ import { handleProductImageError, productImageRef } from '@/lib/image'
 
 const INPUT =
   'w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm font-normal text-ink shadow-[0_1px_2px_rgba(12,45,87,0.04)] focus:border-brand focus:outline-none'
-const ADMIN_SECRET_STORAGE_KEY = 'mmt-admin-secret-session'
 
 interface FieldProps {
   label: string
@@ -61,8 +60,6 @@ interface Notice {
 export default function ProductManagementPage() {
   const { products, ready, error: loadError, refresh } = useProducts()
 
-  const [adminSecret, setAdminSecret] = useState('')
-  const [secretSaved, setSecretSaved] = useState(false)
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [priceText, setPriceText] = useState('')
@@ -75,14 +72,6 @@ export default function ProductManagementPage() {
   const [query, setQuery] = useState('')
   const [editingId, setEditingId] = useState<number | null>(null)
   const [magicLinkProduct, setMagicLinkProduct] = useState<Product | null>(null)
-
-  useEffect(() => {
-    const saved = window.sessionStorage.getItem(ADMIN_SECRET_STORAGE_KEY)
-    if (saved) {
-      setAdminSecret(saved)
-      setSecretSaved(true)
-    }
-  }, [])
 
   const rows = useMemo(() => {
     const q = query.trim().toLocaleLowerCase('id-ID')
@@ -105,34 +94,6 @@ export default function ProductManagementPage() {
 
   const parsedPrice =
     priceText.trim() === '' ? null : Number(priceText.replace(/\D/g, ''))
-
-  function saveAdminSecret() {
-    const value = adminSecret.trim()
-    if (!value) {
-      setNotice({
-        type: 'error',
-        text: 'Masukkan X-Admin-Secret terlebih dahulu.',
-      })
-      return
-    }
-    window.sessionStorage.setItem(ADMIN_SECRET_STORAGE_KEY, value)
-    setAdminSecret(value)
-    setSecretSaved(true)
-    setNotice({
-      type: 'success',
-      text: 'Kunci admin disimpan sementara di sesi tab ini.',
-    })
-  }
-
-  function clearAdminSecret() {
-    window.sessionStorage.removeItem(ADMIN_SECRET_STORAGE_KEY)
-    setAdminSecret('')
-    setSecretSaved(false)
-    setNotice({
-      type: 'success',
-      text: 'Kunci admin dihapus dari sesi browser.',
-    })
-  }
 
   function clearForm() {
     setEditingId(null)
@@ -163,17 +124,10 @@ export default function ProductManagementPage() {
       setNotice({ type: 'error', text: fileError })
       return
     }
-    if (!adminSecret.trim()) {
-      setNotice({
-        type: 'error',
-        text: 'Simpan X-Admin-Secret sebelum mengunggah foto.',
-      })
-      return
-    }
     setImageBusy(true)
     setNotice(null)
     try {
-      const uploadedUrl = await uploadProductImage(file, adminSecret.trim())
+      const uploadedUrl = await uploadProductImage(file)
       setImageUrl(uploadedUrl)
       setErrors((prev) => ({ ...prev, image_url: undefined }))
       setNotice({
@@ -195,13 +149,6 @@ export default function ProductManagementPage() {
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!adminSecret.trim()) {
-      setNotice({
-        type: 'error',
-        text: 'Masukkan dan simpan X-Admin-Secret sebelum menyimpan produk.',
-      })
-      return
-    }
 
     const input: ProductInput = {
       name: name.trim(),
@@ -225,8 +172,8 @@ export default function ProductManagementPage() {
     try {
       const saved =
         editingId === null
-          ? await createProduct(input, adminSecret.trim())
-          : await updateProduct(editingId, input, adminSecret.trim())
+          ? await createProduct(input)
+          : await updateProduct(editingId, input)
       await refresh()
       setNotice({
         type: 'success',
@@ -250,20 +197,13 @@ export default function ProductManagementPage() {
   }
 
   async function onDelete(product: Product) {
-    if (!adminSecret.trim()) {
-      setNotice({
-        type: 'error',
-        text: 'Masukkan X-Admin-Secret untuk menghapus produk.',
-      })
-      return
-    }
     const confirmed = window.confirm(
       `Hapus “${product.name}” (ID ${product.id}) secara permanen? Relasi rekomendasi dan event produk terkait juga akan terhapus otomatis.`,
     )
     if (!confirmed) return
 
     try {
-      await deleteProduct(product.id, adminSecret.trim())
+      await deleteProduct(product.id)
       if (editingId === product.id) clearForm()
       await refresh()
       setNotice({
@@ -306,39 +246,6 @@ export default function ProductManagementPage() {
           </button>
         </div>
       </div>
-
-      <Card title="Autentikasi admin">
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <input
-            className={INPUT}
-            type="password"
-            autoComplete="off"
-            value={adminSecret}
-            onChange={(event) => {
-              setAdminSecret(event.target.value)
-              setSecretSaved(false)
-            }}
-            placeholder="Masukkan nilai FEEDBACK_ADMIN_SECRET"
-            aria-label="X-Admin-Secret"
-          />
-          <button
-            type="button"
-            onClick={saveAdminSecret}
-            className="rounded-xl bg-navy px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-navy-2"
-          >
-            Simpan kunci
-          </button>
-          {secretSaved && (
-            <button
-              type="button"
-              onClick={clearAdminSecret}
-              className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold text-ink-2 transition hover:bg-page"
-            >
-              Hapus kunci
-            </button>
-          )}
-        </div>
-      </Card>
 
       {notice && (
         <div

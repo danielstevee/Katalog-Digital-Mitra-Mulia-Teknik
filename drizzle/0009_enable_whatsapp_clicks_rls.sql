@@ -1,0 +1,1 @@
+ALTER TABLE "whatsapp_clicks" ENABLE ROW LEVEL SECURITY;
