@@ -57,6 +57,13 @@
       "when": 1797609568541,
       "tag": "0007_third_bishop",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797644566176,
+      "tag": "0008_enable_whatsapp_clicks_rls",
+      "breakpoints": true
     }
   ]
 }
