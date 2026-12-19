@@ -17,7 +17,7 @@ import {
   optionsResponse,
   parseProductId,
   readJsonBody,
-  requireAdminSecret,
+  requireAdminAuth,
   toProductDto,
   updateProductSchema,
 } from '@/server/product-api'
@@ -56,7 +56,7 @@ export const Route = createFileRoute('/api/v1/products/$id')({
       },
 
       PATCH: async ({ request, params }) => {
-        const authError = requireAdminSecret(request)
+        const authError = await requireAdminAuth(request)
         if (authError) return authError
 
         const limit = checkRateLimit(
@@ -126,7 +126,7 @@ export const Route = createFileRoute('/api/v1/products/$id')({
       },
 
       DELETE: async ({ request, params }) => {
-        const authError = requireAdminSecret(request)
+        const authError = await requireAdminAuth(request)
         if (authError) return authError
 
         const limit = checkRateLimit(

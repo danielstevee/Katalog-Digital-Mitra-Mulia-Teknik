@@ -17,7 +17,7 @@ import {
   jsonSuccess,
   methodNotAllowed,
   optionsResponse,
-  requireAdminSecret,
+  requireAdminAuth,
 } from '@/server/product-api'
 
 const ALLOW = 'POST, OPTIONS'
@@ -28,7 +28,7 @@ export const Route = createFileRoute('/api/v1/uploads/product-image')({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const authError = requireAdminSecret(request)
+        const authError = await requireAdminAuth(request)
         if (authError) return authError
 
         const limit = checkRateLimit(
