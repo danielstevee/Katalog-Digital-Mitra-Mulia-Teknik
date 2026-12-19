@@ -47,7 +47,7 @@ type StatsState =
 
 const AXIS = { fontSize: 12, fill: '#666666' }
 
-// Warna konsisten dengan halaman Risiko batal: hijau → kuning → merah.
+// Warna status rating: hijau → kuning → merah.
 const RATING_COLORS: Record<number, string> = {
   5: '#0aac23',
   4: '#0aac23',

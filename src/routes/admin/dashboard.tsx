@@ -1,16 +1,9 @@
 import { useState } from 'react'
 
-import { createFileRoute } from '@tanstack/react-router'
-import {
-  LayoutDashboard,
-  LogOut,
-  Package,
-  ShieldAlert,
-  Sparkles,
-} from 'lucide-react'
+import { Link, createFileRoute } from '@tanstack/react-router'
+import { LayoutDashboard, LogOut, Package, Sparkles } from 'lucide-react'
 
 import { useAdminAuth } from '@/features/admin-dashboard/components/AdminPinGate'
-import CancelRiskPage from '@/features/admin-dashboard/pages/CancelRiskPage'
 import OverviewPage from '@/features/admin-dashboard/pages/OverviewPage'
 import ProductManagementPage from '@/features/admin-dashboard/pages/ProductManagementPage'
 import RecommendationPage from '@/features/admin-dashboard/pages/RecommendationPage'
@@ -41,12 +34,6 @@ const TABS = [
     icon: Sparkles,
     Page: RecommendationPage,
   },
-  {
-    key: 'risk',
-    label: 'Risiko batal',
-    icon: ShieldAlert,
-    Page: CancelRiskPage,
-  },
 ]
 
 function DashboardPage() {
@@ -56,16 +43,20 @@ function DashboardPage() {
   const Page = active.Page
 
   return (
-    <div className="min-h-dvh bg-page font-sans text-[var(--sea-ink)]">
+    <div className="min-h-dvh bg-[var(--link-bg-hover)] font-sans text-[var(--sea-ink)]">
       <div className="lg:flex">
         <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-[var(--line)] bg-white lg:flex">
-          <div className="flex items-center gap-2.5 border-b border-[var(--line)] px-5 py-4">
+          <Link
+            to="/"
+            aria-label="Kembali ke katalog publik (sesi admin tetap tersimpan)"
+            className="flex items-center justify-center border-b border-[var(--line)] px-5 py-6 transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-blue)]"
+          >
             <img
               src="/logo.svg"
               alt="CV. Mitra Mulia Teknik"
-              className="h-9 w-auto max-w-[140px] object-contain"
+              className="h-14 w-auto max-w-[200px] object-contain"
             />
-          </div>
+          </Link>
 
           <nav
             className="flex-1 space-y-1 overflow-y-auto px-3 py-4"
@@ -83,10 +74,10 @@ function DashboardPage() {
                   type="button"
                   onClick={() => setTab(t.key)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`flex w-full items-center gap-2.5 border-b-2 px-3 py-2 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-blue)] ${
+                  className={`flex w-full cursor-pointer items-center gap-2.5 px-3 py-2.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-blue)] ${
                     isActive
-                      ? 'border-[var(--brand-blue)] font-semibold text-[var(--brand-blue)]'
-                      : 'border-transparent font-medium text-[var(--sea-ink)] hover:bg-[var(--line)]'
+                      ? 'bg-[var(--brand-blue)] font-semibold text-white'
+                      : 'font-medium text-[var(--sea-ink)] hover:bg-[var(--line)]'
                   }`}
                 >
                   <Icon size={17} aria-hidden="true" />
@@ -113,11 +104,17 @@ function DashboardPage() {
 
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-3 border-b border-[var(--line)] bg-white px-4 py-3 lg:hidden">
-            <img
-              src="/logo.svg"
-              alt="CV. Mitra Mulia Teknik"
-              className="h-8 w-auto max-w-[120px] object-contain"
-            />
+            <Link
+              to="/"
+              aria-label="Kembali ke katalog publik (sesi admin tetap tersimpan)"
+              className="inline-flex focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-blue)]"
+            >
+              <img
+                src="/logo.svg"
+                alt="CV. Mitra Mulia Teknik"
+                className="h-8 w-auto max-w-[120px] object-contain"
+              />
+            </Link>
             <button
               type="button"
               onClick={() => void logout()}

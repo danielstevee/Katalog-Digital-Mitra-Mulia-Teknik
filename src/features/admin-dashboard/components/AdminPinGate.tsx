@@ -227,7 +227,7 @@ export default function AdminPinGate({
           {status === 'checking' && (
             <div
               role="status"
-              className="mt-8 flex flex-col items-center justify-center gap-3 rounded-2xl border border-[var(--line)] bg-white px-6 py-10 text-center"
+              className="mt-8 flex flex-col items-center justify-center gap-3  border border-[var(--line)] bg-white px-6 py-10 text-center"
             >
               <span className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--brand-blue)] border-t-transparent motion-reduce:animate-none" />
 
@@ -247,7 +247,7 @@ export default function AdminPinGate({
             <div className="mt-8 space-y-4">
               <div
                 role="alert"
-                className="flex items-start gap-3 rounded-2xl border border-[var(--line)] bg-white p-4 text-sm"
+                className="flex items-start gap-3  border border-[var(--line)] bg-white p-4 text-sm"
               >
                 <ShieldAlert
                   className="mt-0.5 h-5 w-5 shrink-0 text-[var(--brand-blue)]"
@@ -270,7 +270,7 @@ export default function AdminPinGate({
                 <button
                   type="button"
                   onClick={() => void validateStoredSession()}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--brand-blue)] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--brand-blue-hover)]"
+                  className="inline-flex flex-1 items-center justify-center gap-2  bg-[var(--brand-blue)] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--brand-blue-hover)]"
                 >
                   <RefreshCw className="h-4 w-4" aria-hidden="true" />
                   Coba validasi lagi
@@ -283,7 +283,7 @@ export default function AdminPinGate({
                     setValidationError(null)
                     setStatus('locked')
                   }}
-                  className="inline-flex items-center justify-center rounded-xl border border-[var(--line)] bg-white px-4 py-3 text-sm font-semibold text-[var(--brand-blue)] transition-colors hover:bg-[var(--link-bg-hover)]"
+                  className="inline-flex items-center justify-center  border border-[var(--line)] bg-white px-4 py-3 text-sm font-semibold text-[var(--brand-blue)] transition-colors hover:bg-[var(--link-bg-hover)]"
                 >
                   Masukkan PIN
                 </button>
@@ -325,7 +325,7 @@ export default function AdminPinGate({
                     placeholder="Masukkan PIN"
                     disabled={submitting}
                     aria-invalid={errorMessage ? true : undefined}
-                    className="w-full rounded-xl border border-[var(--line)] bg-white py-3.5 pr-12 pl-5 text-base font-semibold tracking-[0.22em] text-[var(--sea-ink)] placeholder:font-normal placeholder:tracking-normal placeholder:text-[var(--sea-ink-soft)] focus:border-[var(--brand-blue)] focus:outline-none disabled:opacity-60"
+                    className="w-full  border border-[var(--line)] bg-white py-3.5 pr-12 pl-5 text-base font-semibold tracking-[0.22em] text-[var(--sea-ink)] placeholder:font-normal placeholder:tracking-normal placeholder:text-[var(--sea-ink-soft)] focus:border-[var(--brand-blue)] focus:outline-none disabled:opacity-60"
                   />
 
                   <button
@@ -334,7 +334,7 @@ export default function AdminPinGate({
                     aria-label={
                       showPin ? 'Sembunyikan PIN' : 'Tampilkan PIN'
                     }
-                    className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-lg p-2 text-[var(--sea-ink-soft)] transition-colors hover:bg-[var(--line)] hover:text-[var(--sea-ink)]"
+                    className="absolute top-1/2 right-2.5 -translate-y-1/2 p-2 text-[var(--sea-ink-soft)] transition-colors hover:bg-[var(--line)] hover:text-[var(--sea-ink)]"
                   >
                     {showPin ? (
                       <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -359,7 +359,7 @@ export default function AdminPinGate({
               <button
                 type="submit"
                 disabled={submitting}
-                className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand-blue)] px-4 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--brand-blue-hover)] active:bg-[var(--brand-blue)] disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-4 inline-flex w-full items-center justify-center gap-2  bg-[var(--brand-blue)] px-4 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--brand-blue-hover)] active:bg-[var(--brand-blue)] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {submitting ? (
                   <>
