@@ -18,6 +18,7 @@ export interface RatingBucket {
 export interface SentimentSummary {
   positive: number
   negative: number
+  neutral: number
   unlabeled: number
 }
 
@@ -150,12 +151,15 @@ export const Route = createFileRoute('/api/v1/stats/dashboard')({
           const sentiment_summary: SentimentSummary = {
             positive: 0,
             negative: 0,
+            neutral: 0,
             unlabeled: 0,
           }
           for (const row of sentimentRows) {
             if (row.label === 'positive') sentiment_summary.positive = row.count
             else if (row.label === 'negative')
               sentiment_summary.negative = row.count
+            else if (row.label === 'neutral')
+              sentiment_summary.neutral = row.count
             else sentiment_summary.unlabeled += row.count
           }
 

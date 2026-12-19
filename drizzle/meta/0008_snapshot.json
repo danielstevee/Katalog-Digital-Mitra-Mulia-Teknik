@@ -1,5 +1,5 @@
 {
-  "id": "7f1291d0-c21b-47e7-bebd-c47561723af6",
+  "id": "9825715d-1dce-454f-bd73-0c9f534141d6",
   "prevId": "0b341eaf-574b-462d-8a4d-72269df488b1",
   "version": "7",
   "dialect": "postgresql",
@@ -955,7 +955,7 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
-      "isRLSEnabled": true
+      "isRLSEnabled": false
     }
   },
   "enums": {
@@ -982,7 +982,8 @@
       "schema": "public",
       "values": [
         "positive",
-        "negative"
+        "negative",
+        "neutral"
       ]
     }
   },

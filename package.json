@@ -19,6 +19,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "node --env-file=.env.local --import tsx src/db/seed.ts",
+    "db:backfill-sentiment": "node --env-file-if-exists=.env --import tsx src/db/backfill-sentiment.ts",
     "db:set-pin": "tsx src/db/set-pin.ts",
     "db:push": "drizzle-kit push",
     "db:pull": "drizzle-kit pull",

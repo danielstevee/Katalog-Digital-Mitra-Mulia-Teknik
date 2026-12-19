@@ -1,0 +1,1 @@
+ALTER TYPE "public"."sentiment_label" ADD VALUE 'neutral';

@@ -45,7 +45,8 @@ const RATING_COLORS: Record<number, string> = {
 const SENTIMENT_COLORS = {
   positive: '#0aac23',
   negative: '#dc3c3d',
-  unlabeled: '#c2c2c2',
+  neutral: '#c2c2c2',
+  unlabeled: '#e5e7eb',
 }
 
 const SOURCE_LABELS: Record<string, string> = {
@@ -118,6 +119,11 @@ export default function OverviewPage() {
       name: 'Negatif',
       value: stats.sentiment_summary.negative,
       color: SENTIMENT_COLORS.negative,
+    },
+    {
+      name: 'Netral',
+      value: stats.sentiment_summary.neutral,
+      color: SENTIMENT_COLORS.neutral,
     },
     {
       name: 'Tanpa label',

@@ -9,6 +9,7 @@ import {
   isValidStarRating,
   validateCriteriaRatings,
 } from '@/features/feedback-pengguna/lib/rating'
+import { safePredictSentiment } from '@/server/sentiment'
 import type {
   CreateReviewLinkInput,
   FeedbackCategory,
@@ -382,6 +383,10 @@ export async function submitReviewByTokenInDb(
         )
       }
 
+      // Analisis sentimen in-process (model Data Science). Gagal analisis tidak boleh
+      // memblokir pengiriman ulasan — kolom sentimen dibiarkan null.
+      const sentimen = safePredictSentiment(comment)
+
       const insertedRows = await tx
         .insert(feedback)
         .values({
@@ -392,6 +397,8 @@ export async function submitReviewByTokenInDb(
           customerName: claimed.customerName,
           rating: finalRating,
           message: comment,
+          sentimentLabel: sentimen?.label ?? null,
+          sentimentScore: sentimen?.score ?? null,
         })
         .returning()
 
@@ -411,6 +418,8 @@ export async function submitReviewByTokenInDb(
           customer_name: created.customerName,
           rating: created.rating,
           comment: created.message,
+          sentiment_label: sentimen?.label ?? null,
+          sentiment_score: sentimen?.score ?? null,
           created_at: created.createdAt.toISOString(),
           link: {
             status: 'used',

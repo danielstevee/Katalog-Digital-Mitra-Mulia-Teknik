@@ -8,6 +8,7 @@ export interface RatingBucket {
 export interface SentimentSummary {
   positive: number
   negative: number
+  neutral: number
   unlabeled: number
 }
 

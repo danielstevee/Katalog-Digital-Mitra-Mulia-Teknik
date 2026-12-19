@@ -59,19 +59,19 @@ Katalog publik hanya menampilkan `status = 'published'`.
 
 ### `feedback`
 
-| Field             | Tipe                | Catatan                                                 |
-| ----------------- | ------------------- | ------------------------------------------------------- |
-| `id`              | serial              | Primary key                                             |
-| `invite_id`       | integer             | Unik, FK ke `feedback_invites.id`, `ON DELETE SET NULL` |
-| `order_ref`       | text                | Unik, satu order = satu feedback                        |
-| `category`        | `feedback_category` | Diambil dari undangan                                   |
-| `item_name`       | text                | Diambil dari undangan                                   |
-| `customer_name`   | text                | Diambil dari undangan                                   |
-| `rating`          | smallint            | Wajib, 1–5                                              |
-| `message`         | text                | Wajib                                                   |
-| `sentiment_label` | `sentiment_label`   | `positive` atau `negative`, diisi FastAPI               |
-| `sentiment_score` | real                | Rentang 0–1, diisi FastAPI                              |
-| `created_at`      | timestamptz         | Default waktu sekarang                                  |
+| Field             | Tipe                | Catatan                                                                                                         |
+| ----------------- | ------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `id`              | serial              | Primary key                                                                                                     |
+| `invite_id`       | integer             | Unik, FK ke `feedback_invites.id`, `ON DELETE SET NULL`                                                         |
+| `order_ref`       | text                | Unik, satu order = satu feedback                                                                                |
+| `category`        | `feedback_category` | Diambil dari undangan                                                                                           |
+| `item_name`       | text                | Diambil dari undangan                                                                                           |
+| `customer_name`   | text                | Diambil dari undangan                                                                                           |
+| `rating`          | smallint            | Wajib, 1–5                                                                                                      |
+| `message`         | text                | Wajib                                                                                                           |
+| `sentiment_label` | `sentiment_label`   | `positive`, `negative`, atau `neutral`, diisi model sentimen in-process saat submit; `NULL` bila analisis gagal |
+| `sentiment_score` | real                | Rentang 0–1, diisi model sentimen in-process; `NULL` bila analisis gagal                                        |
+| `created_at`      | timestamptz         | Default waktu sekarang                                                                                          |
 
 ## Kontrak ID Produk (Data Science)
 
@@ -88,12 +88,12 @@ Konsekuensi untuk implementasi:
 
 ## Enum
 
-| Enum                 | Nilai                           |
-| -------------------- | ------------------------------- |
-| `product_status`     | `draft`, `published`            |
-| `product_event_type` | `click`, `rent`, `buy`          |
-| `feedback_category`  | `service`, `purchase`, `rental` |
-| `sentiment_label`    | `positive`, `negative`          |
+| Enum                 | Nilai                             |
+| -------------------- | --------------------------------- |
+| `product_status`     | `draft`, `published`              |
+| `product_event_type` | `click`, `rent`, `buy`            |
+| `feedback_category`  | `service`, `purchase`, `rental`   |
+| `sentiment_label`    | `positive`, `negative`, `neutral` |
 
 ## Menjalankan Migrasi (Development)
 
@@ -102,5 +102,6 @@ Konsekuensi untuk implementasi:
 3. Pastikan Docker Desktop berjalan, lalu jalankan `docker compose up -d db`.
 4. Jalankan `pnpm db:migrate`.
 5. Verifikasi dengan `docker compose exec db psql -U mmt -d mmt_catalog -c '\dt'`.
+6. (Opsional, sekali saja setelah integrasi sentimen) Isi label untuk feedback lama: `pnpm db:backfill-sentiment`.
 
 Saat deploy, ganti `DATABASE_URL` dengan connection string Supabase. Schema dan migrasinya tetap sama.

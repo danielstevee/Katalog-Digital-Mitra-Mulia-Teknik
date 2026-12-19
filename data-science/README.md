@@ -22,6 +22,7 @@ Bagian Data Science menyediakan:
 1. **Rekomendasi produk** untuk halaman detail katalog.
 2. **Prediksi risiko pesanan batal** untuk menunjukkan prioritas balasan inquiry.
 3. **Dashboard admin** ringkas untuk pemilik usaha: permintaan pelanggan, rekomendasi, dan risiko batal.
+4. **Klasifikasi sentimen ulasan** (positif/netral/negatif) yang otomatis mengisi ringkasan sentimen di dashboard admin.
 
 ## 2. Struktur Folder
 
@@ -29,6 +30,10 @@ Bagian Data Science menyediakan:
 data-science/
 ├── 02_rekomendasi.ipynb          kode & evaluasi model rekomendasi produk
 ├── 03_prediksi_batal.ipynb       kode & evaluasi model risiko batal
+├── 04_sentimen_review.ipynb      kode & evaluasi model sentimen review (dijalankan di Colab)
+├── export_sentimen_model.py      ekspor model joblib -> src/server/sentiment/model.json
+├── verify_sentimen_parity.py     uji kesetaraan prediksi Python vs TypeScript (pemanggil sisi TS)
+├── verify_sentimen_parity.ts     sisi TypeScript dari uji kesetaraan
 ├── outputs/                      artifact model (joblib, CSV, JSON)
 ├── docs/
 │   ├── ADMIN_DASHBOARD.md        penjelasan dashboard admin React
@@ -37,7 +42,7 @@ data-science/
 └── README.md
 ```
 
-Folder `Dataset/` (data mentah, generator, dan EDA), notebook `01_eda.ipynb`, serta dashboard Streamlit **tidak disertakan lagi** agar repositori lebih ringan. Semuanya tetap tersedia di repositori arsip di atas.
+Folder `Dataset/` (data mentah, generator, dan EDA), notebook `01_eda.ipynb`, serta dashboard Streamlit **tidak disertakan lagi** agar repositori lebih ringan. Semuanya tetap tersedia di repositori arsip di atas. Pengecualian: dataset sentimen `Dataset_Sentimen_CV_Mitra_Mulia_Teknik_500_Review.xlsx` (sintetis, 35 KB) disertakan di **root repo** agar notebook 04 bisa dijalankan ulang.
 
 ## 3. Model Rekomendasi Produk (`02_rekomendasi.ipynb`)
 
@@ -115,7 +120,46 @@ Waktu respon adalah fitur paling berpengaruh. Fitur riwayat pelanggan justru men
 
 ROC-AUC berada di kisaran menengah karena sebagian pembatalan memang acak (harga, stok, kebutuhan berubah). Model dilatih dengan data sintetis dan perlu dilatih ulang dengan data inquiry asli sebelum dipakai untuk keputusan nyata.
 
-## 5. Dashboard Admin
+## 5. Model Sentimen Review (`04_sentimen_review.ipynb`)
+
+Mengklasifikasikan ulasan konsumen menjadi **Positif / Netral / Negatif**. Dataset
+`Dataset_Sentimen_CV_Mitra_Mulia_Teknik_500_Review.xlsx` (di root repo): 500 ulasan berlabel
+(Positif 200, Negatif 150, Netral 150) dengan kolom `id_review, kategori_layanan, produk_terkait, teks_review, sentimen`.
+
+### Pra-pemrosesan (tanpa stemming)
+
+1. Lowercase; buang URL, angka, simbol, dan karakter tak terbaca.
+2. Normalisasi kata tidak baku (43 pasang kata, mis. `nggak` → `tidak`).
+3. Buang stopword bahasa Indonesia (96 kata) — **kata negasi dipertahankan** (`tidak`, `kurang`, `belum`, `tanpa`) agar makna ulasan tidak terbalik.
+4. Buang token ≤ 2 karakter.
+
+Kamrus preprocessing berada di cell notebook dan **dieksekusi ulang oleh `export_sentimen_model.py`**, sehingga Colab dan server memakai definisi yang sama.
+
+### Model
+
+- TF-IDF unigram + bigram (1278 fitur) + **Multinomial Naive Bayes** (α = 0,01 hasil grid search).
+- Threshold per kelas (0,3) disetel di data validasi; bila tidak ada kelas yang lolos threshold, pakai argmax probabilitas.
+- Pembagian latih/validasi/uji 70/10/20 stratified, seed 42.
+- Metrik data uji ada di `outputs/metrics_sentimen.json` (akurasi & F1 makro 1,000). Angka ini **ilustratif** pada data sintetis seimbang — bukan ukuran kinerja pada data nyata.
+
+### Menjalankan (Google Colab)
+
+Buka notebook di Colab lalu **Run all**; bila diminta, unggah file xlsx dari root repo. Notebook menghasilkan `outputs/model_sentimen.joblib` dan `outputs/metrics_sentimen.json`. Section IndoBert terakhir otomatis memakai GPU bila tersedia, selain itu jatuh ke CPU (kartu grafis AMD Radeon tidak didukung PyTorch di Windows).
+
+### Integrasi ke web (full-stack)
+
+```bash
+python data-science/export_sentimen_model.py        # joblib -> src/server/sentiment/model.json
+python data-science/verify_sentimen_parity.py       # wajib lalu setiap kali model diganti
+pnpm db:backfill-sentiment                         # opsional: isi label feedback lama
+```
+
+- `src/server/sentiment/index.ts` meniru jalur inferensi notebook **in-process** di server Node (pra-pemrosesan → TF-IDF → Naive Bayes → threshold), sehingga tidak ada layanan Python tambahan yang perlu dideploy.
+- Dipakai otomatis saat ulasan dikirim lewat link review (`API_CONTRACT.md` bagian 4.3) dan lewat endpoint `POST /api/v1/ai/sentiment` (bagian 6.1).
+- `verify_sentimen_parity.py` membandingkan 19 teks (ulasan asli tiap kelas + kasus khusus seperti URL, huruf besar, kata tak dikenal) antara model joblib dan implementasi TypeScript; lolos bila semua label identik dan selisih probabilitas ≤ 1e-6.
+- Jika model dilatih ulang: jalankan notebook → export → parity → `pnpm db:backfill-sentiment` (hanya untuk baris yang belum berlabel).
+
+## 6. Dashboard Admin
 
 Dashboard admin (read-only, bukan CMS) tersedia di route `/admin/dashboard`:
 
@@ -144,7 +188,7 @@ pnpm dev
 
 Detail teknis dashboard: [`docs/ADMIN_DASHBOARD.md`](docs/ADMIN_DASHBOARD.md).
 
-## 6. Hasil Model (`outputs/`)
+## 7. Hasil Model (`outputs/`)
 
 | File | Isi |
 |---|---|
@@ -153,6 +197,8 @@ Detail teknis dashboard: [`docs/ADMIN_DASHBOARD.md`](docs/ADMIN_DASHBOARD.md).
 | `cancel_risk.json` | Metrik model, kurva simulasi, dan contoh prioritas inquiry |
 | `model_comparison.csv` | Perbandingan model rekomendasi |
 | `cancel_model_comparison.csv` | Perbandingan model risiko batal |
+| `model_sentimen.joblib` | Bundle model sentimen (TF-IDF + Multinomial NB + threshold), diekspor ke `src/server/sentiment/model.json` |
+| `metrics_sentimen.json` | Metrik model sentimen (akurasi, precision/recall/F1 per kelas, `best_alpha`, threshold) |
 
 Contoh memuat model:
 
@@ -166,7 +212,7 @@ pipeline = bundle["pipeline"]
 # sesuai 03_prediksi_batal.ipynb untuk mengubahnya menjadi peluang batal.
 ```
 
-## 7. Cara Tim Lain Memakai Hasil DS
+## 8. Cara Tim Lain Memakai Hasil DS
 
 | Untuk | File | Cara pakai |
 |---|---|---|
@@ -174,13 +220,14 @@ pipeline = bundle["pipeline"]
 | Full-stack (versi tabel) | `outputs/product_recommendations.csv` | Import ke Supabase, query `WHERE product_id = :id ORDER BY rank` |
 | Full-stack (dashboard admin) | `src/features/admin-dashboard/` | Sudah terpasang sebagai route `/admin/dashboard` |
 | Backend (data & ID produk) | `public/data/ds/recommendations.json` (array `products` dan `services`) | `id` = nomor urut list UMKM 1–80, jasa 1–6; wajib sama dengan `products.id` saat seed, lihat `docs/SCHEMA_CONTRACT.md` |
-| Analisis sentimen & semantic search | Repositori arsip Data Science (`Dataset/data/items.csv`, `reviews.csv`) | File dataset tidak lagi disertakan di repo ini |
+| Backend (sentimen ulasan) | `src/server/sentiment/` (dihasilkan `export_sentimen_model.py`) | Sudah terpasang: otomatis saat submit feedback dan di `POST /api/v1/ai/sentiment` |
+| Analisis semantic search | Repositori arsip Data Science (`Dataset/data/items.csv`, `reviews.csv`) | File dataset tidak lagi disertakan di repo ini |
 
 Kesepakatan format data dan ID: [`docs/API_CONTRACT_DS_usulan.md`](docs/API_CONTRACT_DS_usulan.md).
 
-## 8. Catatan Dataset
+## 9. Catatan Dataset
 
-Dataset mentah dan notebook EDA dipindahkan keluar repo ini untuk mengurangi ukuran. Notebook `02_rekomendasi.ipynb` dan `03_prediksi_batal.ipynb` disimpan sebagai dokumentasi kode dan evaluasi model, tetapi **tidak dapat dijalankan ulang** tanpa mengembalikan folder `Dataset/data/` (format kolom sama seperti di repositori arsip).
+Dataset mentah dan notebook EDA dipindahkan keluar repo ini untuk mengurangi ukuran. Notebook `02_rekomendasi.ipynb` dan `03_prediksi_batal.ipynb` disimpan sebagai dokumentasi kode dan evaluasi model, tetapi **tidak dapat dijalankan ulang** tanpa mengembalikan folder `Dataset/data/` (format kolom sama seperti di repositori arsip). Notebook `04_sentimen_review.ipynb` **dapat dijalankan ulang** karena dataset sentimennya (`Dataset_Sentimen_CV_Mitra_Mulia_Teknik_500_Review.xlsx`) disertakan di root repo — unggah file tersebut ke Colab bila diminta.
 
 Untuk mengganti data sintetis dengan data asli di masa depan:
 
@@ -188,7 +235,7 @@ Untuk mengganti data sintetis dengan data asli di masa depan:
 2. Jalankan ulang notebook 02 dan 03.
 3. Perbarui `public/data/ds/*.json` agar dashboard dan halaman katalog memakai hasil terbaru.
 
-## 9. Library
+## 10. Library
 
 Python: pandas, numpy, scikit-learn, matplotlib, joblib, jupyter.
 
