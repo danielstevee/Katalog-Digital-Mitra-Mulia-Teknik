@@ -39,6 +39,21 @@ services:
       timeout: 5s
       retries: 5
 
+  ai:
+    build:
+      context: ./services/ai
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - path: ./services/ai/.env
+        required: false
+    environment:
+      OPENSEARCH_URL: ${AI_OPENSEARCH_URL:-http://opensearch:9200}
+    ports:
+      - '8000:8000'
+    depends_on:
+      - opensearch
+
 volumes:
   pgdata:
   osdata:

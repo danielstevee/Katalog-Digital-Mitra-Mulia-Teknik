@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { ArrowUpRight, Search } from 'lucide-react'
 
@@ -7,43 +7,143 @@ import { useCatalogProducts } from '@/features/products/lib/useCatalogProducts'
 
 const MAX_RESULTS = 8
 
+type SearchResult = {
+  id: number
+  name: string
+  category: string
+}
+
+type SemanticSearchResponse = {
+  success: boolean
+  message?: string
+  data?: {
+    results?: Array<{
+      db_id?: number | null
+      name?: string | null
+      brand?: string | null
+      part_type?: string | null
+    }>
+  }
+}
+
+function searchLocally(
+  products: ReturnType<typeof useCatalogProducts>['products'],
+  query: string,
+): SearchResult[] {
+  const terms = query.toLocaleLowerCase('id').split(/\s+/).filter(Boolean)
+  return products
+    .map((product) => {
+      const name = product.name.toLocaleLowerCase('id')
+      const category = product.category.toLocaleLowerCase('id')
+      const description = product.description.toLocaleLowerCase('id')
+      const score = terms.reduce(
+        (total, term) =>
+          total +
+          Number(name.includes(term)) * 3 +
+          Number(category.includes(term)) * 2 +
+          Number(description.includes(term)),
+        0,
+      )
+      return { product, score }
+    })
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, MAX_RESULTS)
+    .map(({ product }) => ({
+      id: product.id,
+      name: product.name,
+      category: product.category,
+    }))
+}
+
 export default function ProductSearch() {
   const navigate = useNavigate()
-  const { products, isLoading, error } = useCatalogProducts()
+  const { products } = useCatalogProducts()
   const [query, setQuery] = useState('')
+  const [results, setResults] = useState<SearchResult[]>([])
   const [isOpen, setIsOpen] = useState(false)
-  const containerRef = useRef<HTMLDivElement>(null)
+  const [isSearching, setIsSearching] = useState(false)
+  const [searchError, setSearchError] = useState<string | null>(null)
 
   const trimmed = query.trim()
-  const results = useMemo(() => {
-    const q = trimmed.toLowerCase()
-    if (!q) return []
-
-    const matches = products.filter(
-      (item) =>
-        item.name.toLowerCase().includes(q) ||
-        item.description.toLowerCase().includes(q) ||
-        item.category.toLowerCase().includes(q),
-    )
-
-    matches.sort(
-      (a, b) =>
-        Number(b.name.toLowerCase().includes(q)) -
-        Number(a.name.toLowerCase().includes(q)),
-    )
-
-    return matches.slice(0, MAX_RESULTS)
-  }, [products, trimmed])
-
   const showDropdown = isOpen && trimmed.length > 0
+
+  useEffect(() => {
+    if (!trimmed) {
+      setResults([])
+      setSearchError(null)
+      setIsSearching(false)
+      return
+    }
+
+    const controller = new AbortController()
+    setIsSearching(true)
+    setSearchError(null)
+
+    const timer = window.setTimeout(async () => {
+      try {
+        const params = new URLSearchParams({
+          q: trimmed,
+          limit: String(MAX_RESULTS),
+        })
+        const response = await fetch(
+          `/api/v1/ai/search/semantic?${params.toString()}`,
+          { signal: controller.signal },
+        )
+        const payload = (await response.json()) as SemanticSearchResponse
+        if (!response.ok || !payload.success) {
+          throw new Error(payload.message || 'Pencarian AI tidak tersedia.')
+        }
+
+        const semanticResults = (payload.data?.results ?? [])
+          .filter(
+            (item) =>
+              Number.isInteger(item.db_id) &&
+              Number(item.db_id) > 0 &&
+              typeof item.name === 'string' &&
+              item.name.length > 0,
+          )
+          .slice(0, MAX_RESULTS)
+          .map((item) => ({
+            id: Number(item.db_id),
+            name: item.name as string,
+            category: [item.brand, item.part_type].filter(Boolean).join(' · '),
+          }))
+
+        if (!controller.signal.aborted) {
+          setResults(
+            semanticResults.length > 0
+              ? semanticResults
+              : searchLocally(products, trimmed),
+          )
+          setSearchError(null)
+        }
+      } catch {
+        if (controller.signal.aborted) return
+        const localResults = searchLocally(products, trimmed)
+        setResults(localResults)
+        setSearchError(
+          localResults.length === 0
+            ? 'Pencarian AI sedang tidak tersedia dan tidak ada kecocokan kata di katalog.'
+            : null,
+        )
+      } finally {
+        if (!controller.signal.aborted) setIsSearching(false)
+      }
+    }, 250)
+
+    return () => {
+      window.clearTimeout(timer)
+      controller.abort()
+    }
+  }, [products, trimmed])
 
   useEffect(() => {
     if (!showDropdown) return
 
     const handlePointerDown = (event: MouseEvent) => {
-      if (!containerRef.current?.contains(event.target as Node)) {
-        setIsOpen(false)
-      }
+      const target = event.target as HTMLElement
+      if (!target.closest('[data-product-search]')) setIsOpen(false)
     }
 
     document.addEventListener('mousedown', handlePointerDown)
@@ -52,6 +152,7 @@ export default function ProductSearch() {
 
   const closeAndClear = () => {
     setQuery('')
+    setResults([])
     setIsOpen(false)
   }
 
@@ -61,7 +162,7 @@ export default function ProductSearch() {
   }
 
   return (
-    <div ref={containerRef} className="relative max-[820px]:hidden">
+    <div data-product-search className="relative max-[820px]:hidden">
       <label className="flex h-[38px] items-center gap-2 border border-[var(--line)] px-2.5 text-[var(--sea-ink-soft)] transition-colors focus-within:border-[var(--brand-blue)]">
         <Search size={16} aria-hidden="true" />
         <input
@@ -100,13 +201,13 @@ export default function ProductSearch() {
           aria-label="Hasil pencarian produk"
           className="scroll-thin absolute top-[44px] right-0 z-50 max-h-[360px] w-[340px] max-w-[calc(100vw-2rem)] overflow-y-auto border border-[var(--line)] bg-white"
         >
-          {isLoading ? (
+          {isSearching ? (
             <p className="m-0 px-4 py-4 text-sm text-[var(--sea-ink-soft)]">
-              Memuat produk...
+              Mencari produk...
             </p>
-          ) : error ? (
+          ) : searchError ? (
             <p className="m-0 px-4 py-4 text-sm text-[#B42318]" role="alert">
-              Gagal memuat produk.
+              {searchError}
             </p>
           ) : results.length === 0 ? (
             <p className="m-0 px-4 py-4 text-sm text-[var(--sea-ink-soft)]">

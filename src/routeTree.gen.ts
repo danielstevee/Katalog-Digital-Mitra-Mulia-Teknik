@@ -20,10 +20,13 @@ import { Route as ReviewTokenRouteImport } from './routes/review.$token'
 import { Route as ApiV1ProductsRouteImport } from './routes/api/v1/products'
 import { Route as ApiV1TestimonialsRouteImport } from './routes/api/v1/testimonials'
 import { Route as ApiV1WhatsappClicksRouteImport } from './routes/api/v1/whatsapp-clicks'
+import { Route as ApiV1AiChatRouteImport } from './routes/api/v1/ai.chat'
+import { Route as ApiV1AiChatImageRouteImport } from './routes/api/v1/ai.chat-image'
 import { Route as ApiV1AiSentimentRouteImport } from './routes/api/v1/ai.sentiment'
 import { Route as ApiV1ProductsIdRouteImport } from './routes/api/v1/products.$id'
 import { Route as ApiV1StatsDashboardRouteImport } from './routes/api/v1/stats/dashboard'
 import { Route as ApiV1UploadsProductImageRouteImport } from './routes/api/v1/uploads.product-image'
+import { Route as ApiV1AiSearchSemanticRouteImport } from './routes/api/v1/ai.search.semantic'
 import { Route as ApiV1ProductsIdEventsRouteImport } from './routes/api/v1/products.$id.events'
 import { Route as ApiV1ProductsIdFeedbacksRouteImport } from './routes/api/v1/products.$id.feedbacks'
 import { Route as ApiV1ProductsIdRecommendationsRouteImport } from './routes/api/v1/products.$id.recommendations'
@@ -83,6 +86,16 @@ const ApiV1WhatsappClicksRoute = ApiV1WhatsappClicksRouteImport.update({
   path: '/api/v1/whatsapp-clicks',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiV1AiChatRoute = ApiV1AiChatRouteImport.update({
+  id: '/api/v1/ai/chat',
+  path: '/api/v1/ai/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1AiChatImageRoute = ApiV1AiChatImageRouteImport.update({
+  id: '/api/v1/ai/chat-image',
+  path: '/api/v1/ai/chat-image',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiV1AiSentimentRoute = ApiV1AiSentimentRouteImport.update({
   id: '/api/v1/ai/sentiment',
   path: '/api/v1/ai/sentiment',
@@ -104,6 +117,11 @@ const ApiV1UploadsProductImageRoute =
     path: '/api/v1/uploads/product-image',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiV1AiSearchSemanticRoute = ApiV1AiSearchSemanticRouteImport.update({
+  id: '/api/v1/ai/search/semantic',
+  path: '/api/v1/ai/search/semantic',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiV1ProductsIdEventsRoute = ApiV1ProductsIdEventsRouteImport.update({
   id: '/events',
   path: '/events',
@@ -134,10 +152,13 @@ export interface FileRoutesByFullPath {
   '/api/v1/products': typeof ApiV1ProductsRouteWithChildren
   '/api/v1/testimonials': typeof ApiV1TestimonialsRoute
   '/api/v1/whatsapp-clicks': typeof ApiV1WhatsappClicksRoute
+  '/api/v1/ai/chat': typeof ApiV1AiChatRoute
+  '/api/v1/ai/chat-image': typeof ApiV1AiChatImageRoute
   '/api/v1/ai/sentiment': typeof ApiV1AiSentimentRoute
   '/api/v1/products/$id': typeof ApiV1ProductsIdRouteWithChildren
   '/api/v1/stats/dashboard': typeof ApiV1StatsDashboardRoute
   '/api/v1/uploads/product-image': typeof ApiV1UploadsProductImageRoute
+  '/api/v1/ai/search/semantic': typeof ApiV1AiSearchSemanticRoute
   '/api/v1/products/$id/events': typeof ApiV1ProductsIdEventsRoute
   '/api/v1/products/$id/feedbacks': typeof ApiV1ProductsIdFeedbacksRoute
   '/api/v1/products/$id/recommendations': typeof ApiV1ProductsIdRecommendationsRoute
@@ -153,10 +174,13 @@ export interface FileRoutesByTo {
   '/api/v1/products': typeof ApiV1ProductsRouteWithChildren
   '/api/v1/testimonials': typeof ApiV1TestimonialsRoute
   '/api/v1/whatsapp-clicks': typeof ApiV1WhatsappClicksRoute
+  '/api/v1/ai/chat': typeof ApiV1AiChatRoute
+  '/api/v1/ai/chat-image': typeof ApiV1AiChatImageRoute
   '/api/v1/ai/sentiment': typeof ApiV1AiSentimentRoute
   '/api/v1/products/$id': typeof ApiV1ProductsIdRouteWithChildren
   '/api/v1/stats/dashboard': typeof ApiV1StatsDashboardRoute
   '/api/v1/uploads/product-image': typeof ApiV1UploadsProductImageRoute
+  '/api/v1/ai/search/semantic': typeof ApiV1AiSearchSemanticRoute
   '/api/v1/products/$id/events': typeof ApiV1ProductsIdEventsRoute
   '/api/v1/products/$id/feedbacks': typeof ApiV1ProductsIdFeedbacksRoute
   '/api/v1/products/$id/recommendations': typeof ApiV1ProductsIdRecommendationsRoute
@@ -174,10 +198,13 @@ export interface FileRoutesById {
   '/api/v1/products': typeof ApiV1ProductsRouteWithChildren
   '/api/v1/testimonials': typeof ApiV1TestimonialsRoute
   '/api/v1/whatsapp-clicks': typeof ApiV1WhatsappClicksRoute
+  '/api/v1/ai/chat': typeof ApiV1AiChatRoute
+  '/api/v1/ai/chat-image': typeof ApiV1AiChatImageRoute
   '/api/v1/ai/sentiment': typeof ApiV1AiSentimentRoute
   '/api/v1/products/$id': typeof ApiV1ProductsIdRouteWithChildren
   '/api/v1/stats/dashboard': typeof ApiV1StatsDashboardRoute
   '/api/v1/uploads/product-image': typeof ApiV1UploadsProductImageRoute
+  '/api/v1/ai/search/semantic': typeof ApiV1AiSearchSemanticRoute
   '/api/v1/products/$id/events': typeof ApiV1ProductsIdEventsRoute
   '/api/v1/products/$id/feedbacks': typeof ApiV1ProductsIdFeedbacksRoute
   '/api/v1/products/$id/recommendations': typeof ApiV1ProductsIdRecommendationsRoute
@@ -196,10 +223,13 @@ export interface FileRouteTypes {
     | '/api/v1/products'
     | '/api/v1/testimonials'
     | '/api/v1/whatsapp-clicks'
+    | '/api/v1/ai/chat'
+    | '/api/v1/ai/chat-image'
     | '/api/v1/ai/sentiment'
     | '/api/v1/products/$id'
     | '/api/v1/stats/dashboard'
     | '/api/v1/uploads/product-image'
+    | '/api/v1/ai/search/semantic'
     | '/api/v1/products/$id/events'
     | '/api/v1/products/$id/feedbacks'
     | '/api/v1/products/$id/recommendations'
@@ -215,10 +245,13 @@ export interface FileRouteTypes {
     | '/api/v1/products'
     | '/api/v1/testimonials'
     | '/api/v1/whatsapp-clicks'
+    | '/api/v1/ai/chat'
+    | '/api/v1/ai/chat-image'
     | '/api/v1/ai/sentiment'
     | '/api/v1/products/$id'
     | '/api/v1/stats/dashboard'
     | '/api/v1/uploads/product-image'
+    | '/api/v1/ai/search/semantic'
     | '/api/v1/products/$id/events'
     | '/api/v1/products/$id/feedbacks'
     | '/api/v1/products/$id/recommendations'
@@ -235,10 +268,13 @@ export interface FileRouteTypes {
     | '/api/v1/products'
     | '/api/v1/testimonials'
     | '/api/v1/whatsapp-clicks'
+    | '/api/v1/ai/chat'
+    | '/api/v1/ai/chat-image'
     | '/api/v1/ai/sentiment'
     | '/api/v1/products/$id'
     | '/api/v1/stats/dashboard'
     | '/api/v1/uploads/product-image'
+    | '/api/v1/ai/search/semantic'
     | '/api/v1/products/$id/events'
     | '/api/v1/products/$id/feedbacks'
     | '/api/v1/products/$id/recommendations'
@@ -254,9 +290,12 @@ export interface RootRouteChildren {
   ApiV1ProductsRoute: typeof ApiV1ProductsRouteWithChildren
   ApiV1TestimonialsRoute: typeof ApiV1TestimonialsRoute
   ApiV1WhatsappClicksRoute: typeof ApiV1WhatsappClicksRoute
+  ApiV1AiChatRoute: typeof ApiV1AiChatRoute
+  ApiV1AiChatImageRoute: typeof ApiV1AiChatImageRoute
   ApiV1AiSentimentRoute: typeof ApiV1AiSentimentRoute
   ApiV1StatsDashboardRoute: typeof ApiV1StatsDashboardRoute
   ApiV1UploadsProductImageRoute: typeof ApiV1UploadsProductImageRoute
+  ApiV1AiSearchSemanticRoute: typeof ApiV1AiSearchSemanticRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -338,6 +377,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiV1WhatsappClicksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/v1/ai/chat': {
+      id: '/api/v1/ai/chat'
+      path: '/api/v1/ai/chat'
+      fullPath: '/api/v1/ai/chat'
+      preLoaderRoute: typeof ApiV1AiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/ai/chat-image': {
+      id: '/api/v1/ai/chat-image'
+      path: '/api/v1/ai/chat-image'
+      fullPath: '/api/v1/ai/chat-image'
+      preLoaderRoute: typeof ApiV1AiChatImageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/v1/ai/sentiment': {
       id: '/api/v1/ai/sentiment'
       path: '/api/v1/ai/sentiment'
@@ -364,6 +417,13 @@ declare module '@tanstack/react-router' {
       path: '/api/v1/uploads/product-image'
       fullPath: '/api/v1/uploads/product-image'
       preLoaderRoute: typeof ApiV1UploadsProductImageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/ai/search/semantic': {
+      id: '/api/v1/ai/search/semantic'
+      path: '/api/v1/ai/search/semantic'
+      fullPath: '/api/v1/ai/search/semantic'
+      preLoaderRoute: typeof ApiV1AiSearchSemanticRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/v1/products/$id/events': {
@@ -440,9 +500,12 @@ const rootRouteChildren: RootRouteChildren = {
   ApiV1ProductsRoute: ApiV1ProductsRouteWithChildren,
   ApiV1TestimonialsRoute: ApiV1TestimonialsRoute,
   ApiV1WhatsappClicksRoute: ApiV1WhatsappClicksRoute,
+  ApiV1AiChatRoute: ApiV1AiChatRoute,
+  ApiV1AiChatImageRoute: ApiV1AiChatImageRoute,
   ApiV1AiSentimentRoute: ApiV1AiSentimentRoute,
   ApiV1StatsDashboardRoute: ApiV1StatsDashboardRoute,
   ApiV1UploadsProductImageRoute: ApiV1UploadsProductImageRoute,
+  ApiV1AiSearchSemanticRoute: ApiV1AiSearchSemanticRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

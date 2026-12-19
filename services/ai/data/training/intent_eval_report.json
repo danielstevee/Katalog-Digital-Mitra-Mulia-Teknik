@@ -1,0 +1,24 @@
+{
+  "dataset_total": 136,
+  "class_distribution": {
+    "tanya_produk_sparepart": 34,
+    "layanan_servis": 34,
+    "prosedur_pemesanan": 34,
+    "keluhan_teknis_berat": 34
+  },
+  "selected_model": "LinearSVC",
+  "comparison": {
+    "Logistic Regression": {
+      "cv_macro_f1_mean": 0.7764,
+      "cv_macro_f1_std": 0.0681,
+      "test_accuracy": 0.8929,
+      "test_macro_f1": 0.8927
+    },
+    "LinearSVC": {
+      "cv_macro_f1_mean": 0.777,
+      "cv_macro_f1_std": 0.0528,
+      "test_accuracy": 0.8929,
+      "test_macro_f1": 0.8927
+    }
+  }
+}
