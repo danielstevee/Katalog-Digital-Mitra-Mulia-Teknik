@@ -1,6 +1,8 @@
 import { ArrowUpRight } from 'lucide-react'
 
 import { serviceItems } from '@/data/home'
+import { trackWhatsAppClick } from '@/lib/track'
+import { buildWhatsAppUrl } from '@/lib/whatsapp'
 
 export default function ServiceShowcase() {
   return (
@@ -47,7 +49,10 @@ export default function ServiceShowcase() {
 
               <a
                 className="absolute bottom-0 right-0 inline-flex items-center gap-6 text-white no-underline hover:text-white max-[900px]:gap-4"
-                href="/#kontak"
+                href={buildWhatsAppUrl(item.waMessage)}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => trackWhatsAppClick('service_cta')}
               >
                 <span className="text-[15px] font-semibold">Hubungi Kami</span>
                 <span className="inline-flex h-[84px] w-[84px] items-center justify-center bg-white text-[var(--brand-blue)] transition-colors hover:bg-[var(--brand-blue-hover)] hover:text-white max-[900px]:h-16 max-[900px]:w-16">

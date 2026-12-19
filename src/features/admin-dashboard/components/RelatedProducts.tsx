@@ -167,17 +167,17 @@ export default function RelatedProducts(props: RelatedProductsProps) {
                 onSelect?.(r.item_type === 'product' ? (item ?? null) : null)
               }
               disabled={r.item_type !== 'product' || !item || !onSelect}
-              className="flex h-full w-full flex-col items-start gap-2 rounded-xl border border-line bg-white p-3.5 text-left transition-colors enabled:hover:border-brand enabled:hover:bg-brand-soft/40 disabled:cursor-default"
+              className="flex h-full w-full flex-col items-start gap-2 border border-line bg-white p-3.5 text-left transition-colors enabled:hover:border-[var(--brand-blue)] enabled:hover:bg-[var(--link-bg-hover)] disabled:cursor-default"
             >
               <div className="flex w-full items-center justify-between gap-2">
-                <span className="text-xs font-medium text-ink-2">
+                <span className="text-xs font-medium text-[var(--sea-ink-soft)]">
                   {r.item_type === 'service' ? 'Jasa' : 'Produk'}
                 </span>
-                <span className="tabular-nums flex h-6 w-6 items-center justify-center rounded-full bg-page text-xs font-semibold text-navy">
+                <span className="tabular-nums flex h-6 w-6 items-center justify-center bg-page text-xs font-semibold text-[var(--sea-ink)]">
                   {r.rank}
                 </span>
               </div>
-              <p className="text-sm font-semibold leading-snug text-navy">
+              <p className="text-sm leading-snug font-semibold text-[var(--sea-ink)]">
                 {item?.name ?? `ID ${r.id}`}
               </p>
               <Badge className={REASON_STYLE[r.reason] ?? 'bg-line text-ink-2'}>

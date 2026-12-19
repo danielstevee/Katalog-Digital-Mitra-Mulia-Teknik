@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { ArrowLeft, Tag } from 'lucide-react'
 import type {
@@ -11,11 +11,16 @@ import ProductBenefits from './components/ProductBenefits'
 import ProductContactCTA from './components/ProductContactCTA'
 import ProductFeedbacksSection from './components/ProductFeedbacksSection'
 import ProductImage from './components/ProductImage'
-import ProductInquiryDialog from './components/ProductInquiryDialog'
-import type { InquiryIntent } from './components/ProductInquiryDialog'
 import RelatedProductsSection from './components/RelatedProductsSection'
 import { formatRupiah, toProductTitle } from './lib/format'
 import { trackProductEvent } from '@/features/products/lib/events'
+import { trackWhatsAppClick } from '@/lib/track'
+import {
+  buildBuyMessage,
+  buildProductServiceMessage,
+  buildRentMessage,
+  openWhatsApp,
+} from '@/lib/whatsapp'
 
 interface ProductDetailPageProps {
   product: Product
@@ -29,7 +34,6 @@ export default function ProductDetailPage({
   feedbacks,
 }: ProductDetailPageProps) {
   const navigate = useNavigate()
-  const [inquiryIntent, setInquiryIntent] = useState<InquiryIntent | null>(null)
   const productName = toProductTitle(product.name)
   const safeRecommendations = Array.isArray(recommendations)
     ? recommendations
@@ -41,10 +45,17 @@ export default function ProductDetailPage({
     trackProductEvent(product.id, 'click')
   }, [product.id])
 
-  function handleInquiry(intent: InquiryIntent) {
-    if (intent === 'buy' || intent === 'rent')
-      trackProductEvent(product.id, intent)
-    setInquiryIntent(intent)
+  function handleInquiry(intent: 'buy' | 'rent') {
+    trackProductEvent(product.id, intent)
+    trackWhatsAppClick('product_inquiry', product.id)
+    openWhatsApp(
+      intent === 'buy' ? buildBuyMessage(product) : buildRentMessage(product),
+    )
+  }
+
+  function handleContact() {
+    trackWhatsAppClick('product_inquiry', product.id)
+    openWhatsApp(buildProductServiceMessage(product))
   }
 
   function handleRelatedProductSelect(item: RecommendedProduct) {
@@ -112,7 +123,7 @@ export default function ProductDetailPage({
 
         <ProductContactCTA
           productName={productName}
-          onContact={() => setInquiryIntent('contact')}
+          onContact={handleContact}
         />
         <ProductFeedbacksSection feedbacks={safeFeedbacks} />
         <RelatedProductsSection
@@ -121,14 +132,6 @@ export default function ProductDetailPage({
         />
         <ProductBenefits />
       </div>
-
-      {inquiryIntent && (
-        <ProductInquiryDialog
-          product={product}
-          intent={inquiryIntent}
-          onClose={() => setInquiryIntent(null)}
-        />
-      )}
     </main>
   )
 }

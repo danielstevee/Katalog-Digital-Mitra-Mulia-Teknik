@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useRouterState } from '@tanstack/react-router'
-import { Home, Package, Phone, Star, Wrench } from 'lucide-react'
+import { Home, Package, Star, Wrench } from 'lucide-react'
 
 const navItems = [
   { key: 'beranda', label: 'Beranda', href: '/', icon: Home },
@@ -12,10 +12,9 @@ const navItems = [
     href: '/#testimonial',
     icon: Star,
   },
-  { key: 'kontak', label: 'Kontak', href: '/#kontak', icon: Phone },
 ] as const
 
-const sectionIds = ['produk', 'layanan', 'testimonial', 'kontak'] as const
+const sectionIds = ['produk', 'layanan', 'testimonial'] as const
 
 export default function BottomNav() {
   const pathname = useRouterState({
@@ -45,11 +44,6 @@ export default function BottomNav() {
         }
       }
 
-      const doc = document.documentElement
-      if (window.innerHeight + window.scrollY >= doc.scrollHeight - 4) {
-        current = 'kontak'
-      }
-
       setActiveKey(current)
     }
 
@@ -73,9 +67,9 @@ export default function BottomNav() {
   return (
     <nav
       aria-label="Navigasi bawah"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-[var(--line)] bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(17,24,39,0.1)] backdrop-blur-[10px] min-[820px]:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-[var(--line)] bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-lg backdrop-blur-[10px] min-[820px]:hidden"
     >
-      <ul className="m-0 grid list-none grid-cols-5 p-0">
+      <ul className="m-0 grid list-none grid-cols-4 p-0">
         {navItems.map((item) => {
           const Icon = item.icon
           const isActive = activeKey === item.key
@@ -86,7 +80,7 @@ export default function BottomNav() {
                 href={item.href}
                 aria-current={isActive ? 'page' : undefined}
                 onClick={() => setActiveKey(item.key)}
-                className={`flex h-[58px] flex-col items-center justify-center gap-1 text-[11px] font-medium no-underline transition-colors ${
+                className={`flex h-[58px] flex-col items-center justify-center gap-1 text-[11px] font-medium no-underline transition-colors active:bg-[var(--line)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-blue)] ${
                   isActive
                     ? 'text-[var(--brand-blue)]'
                     : 'text-[var(--sea-ink-soft)] hover:text-[var(--brand-blue)]'

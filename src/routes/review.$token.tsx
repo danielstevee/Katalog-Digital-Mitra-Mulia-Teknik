@@ -146,7 +146,7 @@ function ReviewMagicLinkRoute() {
         <FeedbackBanner />
         <main className="mmt-container flex min-h-[60vh] items-center justify-center py-16">
           <section className="w-full max-w-lg border border-[var(--line,#e5e7eb)] bg-white px-8 py-10 text-center max-[640px]:px-5">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#eff4ff] text-[var(--brand-blue,#0047b3)]">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center bg-[#eff4ff] text-[var(--brand-blue,#0047b3)]">
               <Icon size={24} aria-hidden="true" />
             </div>
             <h1 className="mt-5 text-xl font-medium text-[var(--sea-ink,#111827)]">
@@ -158,7 +158,7 @@ function ReviewMagicLinkRoute() {
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Link
                 to="/"
-                className="inline-flex items-center justify-center rounded-[6px] bg-[var(--brand-blue,#0047b3)] px-5 py-2.5 text-[13px] font-medium text-white no-underline transition-opacity hover:opacity-90"
+                className="inline-flex items-center justify-center bg-[var(--brand-blue,#0047b3)] px-5 py-2.5 text-[13px] font-medium text-white no-underline transition-opacity hover:opacity-90"
               >
                 Kembali ke Beranda
               </Link>
@@ -176,7 +176,7 @@ function ReviewMagicLinkRoute() {
         <FeedbackBanner />
         <main className="mmt-container flex min-h-[60vh] items-center justify-center py-16">
           <section className="w-full max-w-lg border border-[var(--line,#e5e7eb)] bg-white px-8 py-10 text-center max-[640px]:px-5">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#ecfdf3] text-[#15803d]">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center bg-[#ecfdf3] text-[#15803d]">
               <CheckCircle2 size={24} aria-hidden="true" />
             </div>
             <h1 className="mt-5 text-xl font-medium text-[var(--sea-ink,#111827)]">
@@ -191,7 +191,7 @@ function ReviewMagicLinkRoute() {
               telah kami terima.
             </p>
             <div
-              className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-[var(--line,#e5e7eb)] bg-[#f8fafc] px-4 py-1.5"
+              className="mt-5 inline-flex items-center gap-1.5 border border-[var(--line,#e5e7eb)] bg-[#f8fafc] px-4 py-1.5"
               aria-label={`Rating ${review.rating} dari 5 bintang`}
             >
               {[1, 2, 3, 4, 5].map((star) => (
@@ -210,7 +210,7 @@ function ReviewMagicLinkRoute() {
             <div className="mt-7">
               <Link
                 to="/"
-                className="inline-flex items-center justify-center rounded-[6px] bg-[var(--brand-blue,#0047b3)] px-5 py-2.5 text-[13px] font-medium text-white no-underline transition-opacity hover:opacity-90"
+                className="inline-flex items-center justify-center bg-[var(--brand-blue,#0047b3)] px-5 py-2.5 text-[13px] font-medium text-white no-underline transition-opacity hover:opacity-90"
               >
                 Lihat Katalog Produk
               </Link>

@@ -1,6 +1,3 @@
-export const pct = (v: number, d = 0) =>
-  `${(v * 100).toLocaleString('id-ID', { maximumFractionDigits: d })}%`
-
 export const num = (v: number) => v.toLocaleString('id-ID')
 
 export const dec = (v: number, d = 1) =>
@@ -34,20 +31,4 @@ const BULAN = [
 export function monthLabel(ym: string) {
   const [y, m] = ym.split('-')
   return `${BULAN[Number(m) - 1]} ${y.slice(2)}`
-}
-
-export interface RiskLevel {
-  label: string
-  color: string
-  text: string
-}
-
-export function riskLevel(p: number, threshold: number): RiskLevel {
-  if (p >= Math.max(threshold, 0.35)) {
-    return { label: 'Tinggi', color: 'bg-critical', text: 'text-critical' }
-  }
-  if (p >= threshold) {
-    return { label: 'Sedang', color: 'bg-serious', text: 'text-serious' }
-  }
-  return { label: 'Rendah', color: 'bg-good', text: 'text-good' }
 }

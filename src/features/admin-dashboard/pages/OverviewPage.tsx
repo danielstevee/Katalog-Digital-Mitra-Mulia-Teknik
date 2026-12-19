@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
+import { Star } from 'lucide-react'
 import {
   Bar,
   BarChart,
@@ -23,8 +24,21 @@ import {
   StatStrip,
 } from '@/features/admin-dashboard/components/ui'
 import { dec, monthLabel, num } from '@/features/admin-dashboard/lib/format'
-import type { DashboardStats } from '@/features/admin-dashboard/lib/api'
-import { fetchDashboardStats } from '@/features/admin-dashboard/lib/api'
+import type {
+  DashboardStats,
+  FeedbackSentimentItem,
+  SentimentLabel,
+} from '@/features/admin-dashboard/lib/api'
+import {
+  fetchDashboardStats,
+  fetchFeedbackSentiments,
+} from '@/features/admin-dashboard/lib/api'
+import { useProducts } from '@/features/products/lib/store'
+import {
+  handleProductImageError,
+  PRODUCT_IMAGE_FALLBACK,
+  productImageRef,
+} from '@/lib/image'
 
 type StatsState =
   | { status: 'loading'; data: null; error: null }
@@ -33,7 +47,7 @@ type StatsState =
 
 const AXIS = { fontSize: 12, fill: '#666666' }
 
-// Warna konsisten dengan halaman Risiko batal: hijau → kuning → merah.
+// Warna status rating: hijau → kuning → merah.
 const RATING_COLORS: Record<number, string> = {
   5: '#0aac23',
   4: '#0aac23',
@@ -49,10 +63,26 @@ const SENTIMENT_COLORS = {
   unlabeled: '#e5e7eb',
 }
 
+// Warna tab filter daftar sentimen (netral digelapkan agar teks putih terbaca).
+const SENTIMENT_TAB_COLORS: Record<SentimentLabel, string> = {
+  positive: '#0aac23',
+  neutral: '#6b7280',
+  negative: '#dc3c3d',
+}
+
+const SENTIMENT_TAB_LABELS: Record<SentimentLabel, string> = {
+  positive: 'Positif',
+  neutral: 'Netral',
+  negative: 'Negatif',
+}
+
+const SENTIMENT_TABS: SentimentLabel[] = ['positive', 'neutral', 'negative']
+
 const SOURCE_LABELS: Record<string, string> = {
   contact: 'Halaman kontak',
-  product_inquiry: 'Dialog produk',
+  product_inquiry: 'Tombol produk',
   review_share: 'Bagikan ulasan',
+  service_cta: 'CTA layanan',
   unknown: 'Sumber lain',
 }
 
@@ -64,6 +94,55 @@ function ratingLabel(value: number | null): string {
   return dec(value, 1)
 }
 
+type SentimentTabState =
+  | { status: 'loading' }
+  | { status: 'ready'; items: FeedbackSentimentItem[] }
+  | { status: 'error'; error: unknown }
+
+function RatingStars({
+  value,
+  size = 22,
+}: {
+  value: number | null
+  size?: number
+}) {
+  const pct = value === null ? 0 : Math.max(0, Math.min(100, (value / 5) * 100))
+
+  return (
+    <span
+      className="relative inline-flex shrink-0"
+      role="img"
+      aria-label={
+        value === null
+          ? 'Belum ada rating'
+          : `Rating ${ratingLabel(value)} dari 5`
+      }
+    >
+      <span className="flex gap-0.5 text-[var(--sea-ink-soft)]/35">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <Star key={i} size={size} strokeWidth={1.3} aria-hidden="true" />
+        ))}
+      </span>
+      <span
+        className="absolute inset-0 flex gap-0.5 overflow-hidden text-warning"
+        style={{ width: `${pct}%` }}
+        aria-hidden="true"
+      >
+        {[0, 1, 2, 3, 4].map((i) => (
+          <Star
+            key={i}
+            size={size}
+            strokeWidth={1.3}
+            fill="currentColor"
+            className="shrink-0"
+            aria-hidden="true"
+          />
+        ))}
+      </span>
+    </span>
+  )
+}
+
 function EmptyCard({
   title,
   children,
@@ -73,7 +152,7 @@ function EmptyCard({
 }) {
   return (
     <Card title={title}>
-      <div className="flex min-h-[180px] items-center justify-center rounded-xl border border-dashed border-line bg-page/50 p-5 text-center text-sm text-ink-2">
+      <div className="flex min-h-[180px] items-center justify-center border border-dashed border-line bg-page/50 p-5 text-center text-sm text-[var(--sea-ink-soft)]">
         {children}
       </div>
     </Card>
@@ -81,11 +160,18 @@ function EmptyCard({
 }
 
 export default function OverviewPage() {
+  const { products } = useProducts()
   const [state, setState] = useState<StatsState>({
     status: 'loading',
     data: null,
     error: null,
   })
+  const [activeSentiment, setActiveSentiment] = useState<SentimentLabel | null>(
+    null,
+  )
+  const [tabCache, setTabCache] = useState<
+    Partial<Record<SentimentLabel, SentimentTabState>>
+  >({})
 
   useEffect(() => {
     let alive = true
@@ -101,6 +187,32 @@ export default function OverviewPage() {
     }
   }, [])
 
+  function loadSentimentTab(tab: SentimentLabel) {
+    const cached = tabCache[tab]
+    if (cached && cached.status !== 'error') return
+    setTabCache((prev) => ({ ...prev, [tab]: { status: 'loading' } }))
+    fetchFeedbackSentiments(tab)
+      .then((data) => {
+        setTabCache((prev) => ({
+          ...prev,
+          [tab]: { status: 'ready', items: data.items },
+        }))
+      })
+      .catch((error: unknown) => {
+        setTabCache((prev) => ({ ...prev, [tab]: { status: 'error', error } }))
+      })
+  }
+
+  /** Klik tab aktif lagi untuk menyembunyikan daftar. */
+  function handleSentimentTab(tab: SentimentLabel) {
+    if (activeSentiment === tab) {
+      setActiveSentiment(null)
+      return
+    }
+    setActiveSentiment(tab)
+    loadSentimentTab(tab)
+  }
+
   if (state.status === 'loading') return <Loading />
   if (state.status === 'error')
     return <ErrorBox error={state.error} hint={HINT} />
@@ -108,6 +220,10 @@ export default function OverviewPage() {
   const stats = state.data
   const hasFeedback = stats.total_feedback > 0
   const hasClicks = stats.whatsapp_clicks > 0
+  const topProductImage = stats.top_product
+    ? products.find((p) => p.id === stats.top_product?.id)?.image_url ||
+      PRODUCT_IMAGE_FALLBACK
+    : null
 
   const sentimentData = [
     {
@@ -140,12 +256,9 @@ export default function OverviewPage() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h2 className="text-lg font-bold text-navy">
+        <h2 className="text-base font-semibold text-[var(--sea-ink)]">
           Ringkasan katalog &amp; umpan balik
         </h2>
-        <p className="text-sm text-ink-2">
-          Data langsung dari backend · diperbarui saat halaman dimuat
-        </p>
       </div>
 
       <StatStrip
@@ -226,7 +339,7 @@ export default function OverviewPage() {
           </Card>
         ) : (
           <EmptyCard title="Distribusi rating">
-            Belum ada feedback — kirim tautan ulasan ke pelanggan untuk mulai
+            Belum ada feedback. Kirim tautan ulasan ke pelanggan untuk mulai
             mengumpulkan penilaian.
           </EmptyCard>
         )}
@@ -255,18 +368,20 @@ export default function OverviewPage() {
                 {sentimentData.map((d) => (
                   <li key={d.name} className="flex items-center gap-2">
                     <span
-                      className="h-3 w-3 rounded-sm"
+                      className="h-3 w-3"
                       style={{ backgroundColor: d.color }}
                       aria-hidden="true"
                     />
-                    <span className="text-ink-2">{d.name}</span>
-                    <span className="font-semibold text-navy tabular-nums">
+                    <span className="text-[var(--sea-ink-soft)]">{d.name}</span>
+                    <span className="font-semibold text-[var(--sea-ink)] tabular-nums">
                       {num(d.value)}
                     </span>
                   </li>
                 ))}
                 {sentimentData.length === 0 && (
-                  <li className="text-ink-2">Belum ada sentimen tercatat.</li>
+                  <li className="text-[var(--sea-ink-soft)]">
+                    Belum ada sentimen tercatat.
+                  </li>
                 )}
               </ul>
             </div>
@@ -407,17 +522,26 @@ export default function OverviewPage() {
       <div className="grid gap-5 lg:grid-cols-2">
         <Card title="Produk paling diminati">
           {stats.top_product ? (
-            <div>
-              <p className="text-base font-semibold text-navy">
+            <div className="flex flex-col items-center">
+              <div className="flex h-48 w-full items-center justify-center bg-[var(--link-bg-hover)] p-[18px]">
+                <img
+                  src={topProductImage ?? PRODUCT_IMAGE_FALLBACK}
+                  alt={stats.top_product.name}
+                  onError={handleProductImageError}
+                  ref={productImageRef}
+                  className="block max-h-[200px] w-full object-contain"
+                />
+              </div>
+              <p className="mt-4 text-center text-base font-semibold text-[var(--sea-ink)]">
                 {stats.top_product.name}
               </p>
-              <p className="mt-1 text-sm text-ink-2">
+              <p className="mt-1 text-center text-sm text-[var(--sea-ink-soft)]">
                 Menerima {num(stats.top_product.feedback_count)} feedback dari
-                pelanggan — produk dengan umpan balik terbanyak saat ini.
+                pelanggan, produk dengan umpan balik terbanyak saat ini.
               </p>
             </div>
           ) : (
-            <p className="text-sm text-ink-2">
+            <p className="text-sm text-[var(--sea-ink-soft)]">
               Belum ada feedback terkait produk. Kirim tautan ulasan ke
               pelanggan untuk mulai mengumpulkan penilaian.
             </p>
@@ -425,16 +549,123 @@ export default function OverviewPage() {
         </Card>
 
         <Card title="Kualitas layanan">
-          <div className="flex items-baseline gap-3">
-            <p className="text-3xl font-bold text-navy tabular-nums">
+          <div className="flex flex-wrap items-center gap-3">
+            <RatingStars value={stats.average_rating} />
+            <p className="text-3xl font-bold text-[var(--sea-ink)] tabular-nums">
               {ratingLabel(stats.average_rating)}
             </p>
-            <p className="text-sm text-ink-2">rating rata-rata</p>
+            <p className="text-sm text-[var(--sea-ink-soft)]">
+              rating rata-rata
+            </p>
           </div>
-          <p className="mt-2 text-sm text-ink-2">
+          <p className="mt-2 text-sm text-[var(--sea-ink-soft)]">
             Dihitung dari {num(stats.total_feedback)} feedback pelanggan (skala
             1–5).
           </p>
+
+          {hasFeedback && (
+            <>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {SENTIMENT_TABS.map((tab) => {
+                  const isActive = activeSentiment === tab
+                  const color = SENTIMENT_TAB_COLORS[tab]
+                  const count = stats.sentiment_summary[tab]
+                  return (
+                    <button
+                      key={tab}
+                      type="button"
+                      onClick={() => handleSentimentTab(tab)}
+                      aria-pressed={isActive}
+                      className="border px-3 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-blue)]"
+                      style={
+                        isActive
+                          ? {
+                              backgroundColor: color,
+                              borderColor: color,
+                              color: '#ffffff',
+                            }
+                          : {
+                              borderColor: 'var(--line)',
+                              backgroundColor: '#ffffff',
+                              color: 'var(--sea-ink-soft)',
+                            }
+                      }
+                    >
+                      {SENTIMENT_TAB_LABELS[tab]} {num(count)}
+                    </button>
+                  )
+                })}
+              </div>
+
+              {activeSentiment !== null && (
+                <div className="mt-3 max-h-[320px] overflow-y-auto border border-[var(--line)] bg-page/40">
+                  {(() => {
+                    const tabState = tabCache[activeSentiment]
+                    if (!tabState || tabState.status === 'loading') {
+                      return (
+                        <p className="p-4 text-sm text-[var(--sea-ink-soft)]">
+                          Memuat daftar sentimen...
+                        </p>
+                      )
+                    }
+                    if (tabState.status === 'error') {
+                      return (
+                        <div className="p-4">
+                          <ErrorBox
+                            error={tabState.error}
+                            hint="Daftar sentimen gagal dimuat."
+                          />
+                          <button
+                            type="button"
+                            onClick={() => loadSentimentTab(activeSentiment)}
+                            className="mt-3 border border-[var(--line)] bg-white px-3 py-1.5 text-sm font-medium text-[var(--sea-ink)] hover:bg-[var(--link-bg-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-blue)]"
+                          >
+                            Coba lagi
+                          </button>
+                        </div>
+                      )
+                    }
+                    if (tabState.items.length === 0) {
+                      return (
+                        <p className="p-4 text-sm text-[var(--sea-ink-soft)]">
+                          Belum ada feedback berlabel{' '}
+                          {SENTIMENT_TAB_LABELS[activeSentiment]}.
+                        </p>
+                      )
+                    }
+                    return (
+                      <ol className="divide-y divide-[var(--line)] bg-white">
+                        {tabState.items.map((item, index) => (
+                          <li key={item.id} className="flex gap-3 p-3">
+                            <span className="w-5 shrink-0 pt-0.5 text-right text-xs tabular-nums text-[var(--sea-ink-soft)]">
+                              {index + 1}
+                            </span>
+                            {item.product_image && (
+                              <img
+                                src={item.product_image}
+                                alt=""
+                                onError={handleProductImageError}
+                                ref={productImageRef}
+                                className="h-10 w-10 shrink-0 border border-[var(--line)] bg-white object-contain p-0.5"
+                              />
+                            )}
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-sm font-medium text-[var(--sea-ink)]">
+                                {item.item_name}
+                              </p>
+                              <p className="mt-0.5 text-sm text-[var(--sea-ink-soft)] line-clamp-2">
+                                {item.message}
+                              </p>
+                            </div>
+                          </li>
+                        ))}
+                      </ol>
+                    )
+                  })()}
+                </div>
+              )}
+            </>
+          )}
         </Card>
       </div>
     </div>

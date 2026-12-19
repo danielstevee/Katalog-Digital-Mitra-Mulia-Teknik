@@ -4,6 +4,7 @@ import { Link, useRouterState } from '@tanstack/react-router'
 import { Bot, ImagePlus, MessageCircle, RotateCcw, Send, X } from 'lucide-react'
 
 import { prepareChatImage, validateChatImageFile } from '@/lib/chat-image'
+import { buildWhatsAppUrl } from '@/lib/whatsapp'
 
 type ChatRole = 'user' | 'assistant'
 
@@ -46,7 +47,7 @@ interface ChatApiResponse {
   }
 }
 
-const FALLBACK_WHATSAPP_URL = 'https://wa.me/6282139419010'
+const FALLBACK_WHATSAPP_URL = buildWhatsAppUrl('')
 const QUICK_PROMPTS = [
   'Cari oil filter Atlas Copco',
   'Layanan servis kompresor',

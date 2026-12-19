@@ -1,3 +1,10 @@
+import {
+  SERVICE_MAINTENANCE_MESSAGE,
+  SERVICE_PRE_ORDER_MESSAGE,
+  WHATSAPP_DISPLAY,
+  WHATSAPP_NUMBER,
+} from '@/lib/whatsapp'
+
 export type HomeSlide = {
   image: string
   title: string
@@ -21,6 +28,7 @@ export type ServiceItem = {
   description: string
   image: string
   reverse: boolean
+  waMessage: string
 }
 
 export type ContactInfo = {
@@ -37,9 +45,9 @@ export const contactInfo: ContactInfo = {
   company: 'CV. Mitra Mulia Teknik',
   address:
     'Pd. Benowo Indah Blok WW No.11, Babat Jerawat, Kec. Pakal, Surabaya, Jawa Timur 60197',
-  phoneDisplay: '0821-3941-9010',
-  phoneHref: 'tel:+6282139419010',
-  whatsappUrl: 'https://wa.me/6282139419010',
+  phoneDisplay: WHATSAPP_DISPLAY,
+  phoneHref: `tel:+${WHATSAPP_NUMBER}`,
+  whatsappUrl: `https://wa.me/${WHATSAPP_NUMBER}`,
   mapsUrl:
     'https://www.google.com/maps/place/CV.+Mitra+Mulia+Teknik,+Pd.+Benowo+Indah+Blok+WW+No.11,+Babat+Jerawat,+Kec.+Pakal,+Surabaya,+Jawa+Timur+60197/data=!4m2!3m1!1s0x2dd7ffe4be7d6133:0x528754d8b3efcafb!18m1!1e1?utm_source=mstt_1&entry=gps&coh=192189&g_ep=CAESBzI2LjQ5LjEYACDXggMqWSw5NDIwNzM5NCwxMDA4NDgxMDIsMTAwODM4NTU0LDEwMDgyNTAyNSwxMDA4Mjc5NzUsMTAwODM4MzU5LDEyMTgxNjQ2MSwxMDA4NDU5MzgsMTAwODQ3NDQ1QgJJRA%3D%3D&skid=e31a73fb-f40b-474c-a79d-19c1d1c875a6',
   mapsEmbedUrl:
@@ -134,6 +142,7 @@ export const serviceItems: ServiceItem[] = [
       'Kami menyediakan layanan pemesanan awal (pre-order) bagi pelanggan yang membutuhkan unit peralatan industri dengan spesifikasi khusus (custom). Layanan ini memungkinkan Anda menyesuaikan kapasitas dan fitur mesin agar tepat guna sesuai kebutuhan operasional proyek atau perusahaan.',
     image: '/pre-order.png',
     reverse: false,
+    waMessage: SERVICE_PRE_ORDER_MESSAGE,
   },
   {
     title: 'Pemeliharaan dan Perbaikan',
@@ -141,6 +150,7 @@ export const serviceItems: ServiceItem[] = [
       'Kami menyediakan layanan pemeliharaan dan perbaikan peralatan industri untuk membantu menjaga kondisi serta mendukung kinerja mesin. Dengan perawatan yang tepat, peralatan dapat terus menunjang kebutuhan operasional pelanggan.',
     image: '/jasa.png',
     reverse: true,
+    waMessage: SERVICE_MAINTENANCE_MESSAGE,
   },
 ]
 
