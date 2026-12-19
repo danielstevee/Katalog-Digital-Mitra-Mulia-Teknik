@@ -1,6 +1,8 @@
 import { Link } from '@tanstack/react-router'
 import { Globe2, Instagram, Mail, Phone } from 'lucide-react'
 
+import { contactInfo } from '@/data/home'
+
 const footerGroups = [
   {
     title: 'Produk',
@@ -59,7 +61,7 @@ export default function Footer() {
               <Globe2 size={19} aria-hidden="true" />
             </a>
             <a
-              href="tel:+6282139419010"
+              href={contactInfo.phoneHref}
               aria-label="Telepon Mitra Mulia Teknik"
               className={socialClass}
             >

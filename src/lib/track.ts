@@ -1,7 +1,11 @@
 // Pencatat klik tombol WhatsApp ke backend untuk statistik dashboard admin.
 // Gagal mengirim tidak boleh mengganggu UX, jadi semua error diabaikan.
 
-export type WhatsAppClickSource = 'contact' | 'product_inquiry' | 'review_share'
+export type WhatsAppClickSource =
+  | 'contact'
+  | 'product_inquiry'
+  | 'review_share'
+  | 'service_cta'
 
 export function trackWhatsAppClick(
   source: WhatsAppClickSource,

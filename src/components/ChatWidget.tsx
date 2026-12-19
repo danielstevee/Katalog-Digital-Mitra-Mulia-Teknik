@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useRouterState } from '@tanstack/react-router'
 import { Bot, MessageCircle, Send, X } from 'lucide-react'
 
+import { WHATSAPP_DISPLAY } from '@/lib/whatsapp'
+
 type ChatRole = 'user' | 'assistant'
 
 interface ChatMessage {
@@ -19,7 +21,7 @@ const GREETING: ChatMessage = {
 const DUMMY_REPLIES = [
   'Terima kasih atas pesannya! Chatbot AI kami masih dalam tahap pengembangan, jadi balasan ini masih contoh.',
   'Baik, pertanyaan Anda sudah kami catat. Fitur chatbot lengkap akan segera hadir.',
-  'Untuk informasi cepat, silakan hubungi tim kami melalui halaman Kontak atau WhatsApp 0821-3941-9010.',
+  `Untuk informasi cepat, silakan hubungi tim kami melalui halaman Kontak atau WhatsApp ${WHATSAPP_DISPLAY}.`,
 ]
 
 const MAX_TEXTAREA_HEIGHT = 112

@@ -80,8 +80,9 @@ const SENTIMENT_TABS: SentimentLabel[] = ['positive', 'neutral', 'negative']
 
 const SOURCE_LABELS: Record<string, string> = {
   contact: 'Halaman kontak',
-  product_inquiry: 'Dialog produk',
+  product_inquiry: 'Tombol produk',
   review_share: 'Bagikan ulasan',
+  service_cta: 'CTA layanan',
   unknown: 'Sumber lain',
 }
 
