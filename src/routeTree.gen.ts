@@ -17,6 +17,7 @@ import { Route as AdminDashboardRouteImport } from './routes/admin/dashboard'
 import { Route as ProductsIdRouteImport } from './routes/products.$id'
 import { Route as ReviewTokenRouteImport } from './routes/review.$token'
 import { Route as ApiV1ProductsRouteImport } from './routes/api/v1/products'
+import { Route as ApiV1TestimonialsRouteImport } from './routes/api/v1/testimonials'
 import { Route as ApiV1ProductsIdRouteImport } from './routes/api/v1/products.$id'
 import { Route as ApiV1UploadsProductImageRouteImport } from './routes/api/v1/uploads.product-image'
 import { Route as ApiV1ProductsIdFeedbacksRouteImport } from './routes/api/v1/products.$id.feedbacks'
@@ -62,6 +63,11 @@ const ApiV1ProductsRoute = ApiV1ProductsRouteImport.update({
   path: '/api/v1/products',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiV1TestimonialsRoute = ApiV1TestimonialsRouteImport.update({
+  id: '/api/v1/testimonials',
+  path: '/api/v1/testimonials',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiV1ProductsIdRoute = ApiV1ProductsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -95,6 +101,7 @@ export interface FileRoutesByFullPath {
   '/review/$token': typeof ReviewTokenRoute
   '/admin/': typeof AdminIndexRoute
   '/api/v1/products': typeof ApiV1ProductsRouteWithChildren
+  '/api/v1/testimonials': typeof ApiV1TestimonialsRoute
   '/api/v1/products/$id': typeof ApiV1ProductsIdRouteWithChildren
   '/api/v1/uploads/product-image': typeof ApiV1UploadsProductImageRoute
   '/api/v1/products/$id/feedbacks': typeof ApiV1ProductsIdFeedbacksRoute
@@ -108,6 +115,7 @@ export interface FileRoutesByTo {
   '/review/$token': typeof ReviewTokenRoute
   '/admin': typeof AdminIndexRoute
   '/api/v1/products': typeof ApiV1ProductsRouteWithChildren
+  '/api/v1/testimonials': typeof ApiV1TestimonialsRoute
   '/api/v1/products/$id': typeof ApiV1ProductsIdRouteWithChildren
   '/api/v1/uploads/product-image': typeof ApiV1UploadsProductImageRoute
   '/api/v1/products/$id/feedbacks': typeof ApiV1ProductsIdFeedbacksRoute
@@ -123,6 +131,7 @@ export interface FileRoutesById {
   '/review/$token': typeof ReviewTokenRoute
   '/admin/': typeof AdminIndexRoute
   '/api/v1/products': typeof ApiV1ProductsRouteWithChildren
+  '/api/v1/testimonials': typeof ApiV1TestimonialsRoute
   '/api/v1/products/$id': typeof ApiV1ProductsIdRouteWithChildren
   '/api/v1/uploads/product-image': typeof ApiV1UploadsProductImageRoute
   '/api/v1/products/$id/feedbacks': typeof ApiV1ProductsIdFeedbacksRoute
@@ -139,6 +148,7 @@ export interface FileRouteTypes {
     | '/review/$token'
     | '/admin/'
     | '/api/v1/products'
+    | '/api/v1/testimonials'
     | '/api/v1/products/$id'
     | '/api/v1/uploads/product-image'
     | '/api/v1/products/$id/feedbacks'
@@ -152,6 +162,7 @@ export interface FileRouteTypes {
     | '/review/$token'
     | '/admin'
     | '/api/v1/products'
+    | '/api/v1/testimonials'
     | '/api/v1/products/$id'
     | '/api/v1/uploads/product-image'
     | '/api/v1/products/$id/feedbacks'
@@ -166,6 +177,7 @@ export interface FileRouteTypes {
     | '/review/$token'
     | '/admin/'
     | '/api/v1/products'
+    | '/api/v1/testimonials'
     | '/api/v1/products/$id'
     | '/api/v1/uploads/product-image'
     | '/api/v1/products/$id/feedbacks'
@@ -179,6 +191,7 @@ export interface RootRouteChildren {
   ProductsIdRoute: typeof ProductsIdRoute
   ReviewTokenRoute: typeof ReviewTokenRoute
   ApiV1ProductsRoute: typeof ApiV1ProductsRouteWithChildren
+  ApiV1TestimonialsRoute: typeof ApiV1TestimonialsRoute
   ApiV1UploadsProductImageRoute: typeof ApiV1UploadsProductImageRoute
 }
 
@@ -238,6 +251,13 @@ declare module '@tanstack/react-router' {
       path: '/api/v1/products'
       fullPath: '/api/v1/products'
       preLoaderRoute: typeof ApiV1ProductsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/testimonials': {
+      id: '/api/v1/testimonials'
+      path: '/api/v1/testimonials'
+      fullPath: '/api/v1/testimonials'
+      preLoaderRoute: typeof ApiV1TestimonialsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/v1/products/$id': {
@@ -316,6 +336,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProductsIdRoute: ProductsIdRoute,
   ReviewTokenRoute: ReviewTokenRoute,
   ApiV1ProductsRoute: ApiV1ProductsRouteWithChildren,
+  ApiV1TestimonialsRoute: ApiV1TestimonialsRoute,
   ApiV1UploadsProductImageRoute: ApiV1UploadsProductImageRoute,
 }
 export const routeTree = rootRouteImport

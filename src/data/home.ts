@@ -23,18 +23,6 @@ export type ServiceItem = {
   reverse: boolean
 }
 
-export type Testimonial = {
-  name: string
-  rating: number
-  message: string
-}
-
-export type TestimonialSummary = {
-  average: number
-  total: number
-  distribution: Record<1 | 2 | 3 | 4 | 5, number>
-}
-
 export type ContactInfo = {
   company: string
   address: string
@@ -156,53 +144,3 @@ export const serviceItems: ServiceItem[] = [
   },
 ]
 
-export const testimonialSummary: TestimonialSummary = {
-  average: 4.8,
-  total: 6500,
-  distribution: {
-    5: 4510,
-    4: 825,
-    3: 120,
-    2: 32,
-    1: 13,
-  },
-}
-
-export const testimonials: Testimonial[] = [
-  {
-    name: 'Budi Santoso',
-    rating: 5,
-    message:
-      'Pengadaan Afterfilter dan Sparepart Kompresor selalu tepat waktu. Kualitas komponen asli dan didukung sertifikasi resmi. Tim Mitra Mulia Teknik sangat responsif saat pabrik kami butuh penggantian part darurat di akhir pekan.',
-  },
-  {
-    name: 'Rina Wijaya',
-    rating: 5,
-    message:
-      'Pelayanan cepat dan informatif. Tim membantu kami memilih unit kompresor yang sesuai kapasitas produksi. Proses pemasangan berjalan rapi dan teknisi menjelaskan cara perawatan rutin dengan jelas.',
-  },
-  {
-    name: 'Agus Prasetyo',
-    rating: 5,
-    message:
-      'Sudah beberapa tahun bekerja sama untuk kebutuhan filter udara industri. Produk yang dikirim selalu sesuai spesifikasi dan stok tersedia saat dibutuhkan mendesak.',
-  },
-  {
-    name: 'Siti Rahmawati',
-    rating: 4,
-    message:
-      'Harga bersaing dan komunikasi mudah. Pengiriman sempat sedikit terlambat, namun tim segera memberikan solusi dan update status secara berkala.',
-  },
-  {
-    name: 'Dedi Kurniawan',
-    rating: 4,
-    message:
-      'Layanan pemeliharaan berkala sangat membantu operasional pabrik. Teknisi datang sesuai jadwal dan laporan servisnya lengkap serta mudah dipahami.',
-  },
-  {
-    name: 'Maya Anggraini',
-    rating: 3,
-    message:
-      'Produk yang diterima sesuai pesanan. Kami berharap ke depan pilihan stok spare part bisa lebih lengkap agar waktu tunggu lebih singkat.',
-  },
-]

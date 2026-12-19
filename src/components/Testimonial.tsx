@@ -1,7 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowRight, Star } from 'lucide-react'
-
-import { testimonialSummary, testimonials } from '@/data/home'
 
 const scrollAreaClass =
   'mt-[22px] flex gap-5 overflow-x-auto overscroll-x-contain snap-x snap-mandatory scroll-thin mx-[calc(var(--page-gutter)*-1)] px-[var(--page-gutter)] pb-2 md:mx-0 md:grid md:grid-cols-2 md:max-h-[620px] md:overflow-y-auto md:overscroll-contain md:px-0 md:pb-0 md:pr-3.5 md:snap-none'
@@ -14,23 +12,47 @@ const swipeHintClass =
 
 type RatingFilter = 'all' | 1 | 2 | 3 | 4 | 5
 
-const formatCount = (value: number) => value.toLocaleString('en-US')
+type TestimonialItem = {
+  id: number
+  customer_name: string
+  category: 'service' | 'purchase' | 'rental'
+  item_name: string
+  rating: number
+  message: string
+  created_at: string
+  verified: true
+}
 
-const ratingFilters: { value: RatingFilter; label: string }[] = [
-  { value: 'all', label: `Semua (${formatCount(testimonialSummary.total)})` },
-  { value: 5, label: 'Bintang 5' },
-  { value: 4, label: 'Bintang 4' },
-  { value: 3, label: 'Bintang 3' },
-  { value: 2, label: 'Bintang 2' },
-  { value: 1, label: 'Bintang 1' },
-]
+type TestimonialSummary = {
+  total: number
+  average: number
+  distribution: Record<1 | 2 | 3 | 4 | 5, number>
+}
+
+type TestimonialResponse = {
+  success: boolean
+  message: string
+  data?: {
+    items: TestimonialItem[]
+    summary: TestimonialSummary
+    pagination: { limit: number; returned: number }
+  }
+}
 
 const ratingLevels = [5, 4, 3, 2, 1] as const
+const formatCount = (value: number) => value.toLocaleString('id-ID')
+
+const categoryLabels: Record<TestimonialItem['category'], string> = {
+  service: 'Servis',
+  purchase: 'Pembelian',
+  rental: 'Penyewaan',
+}
 
 function getInitials(name: string) {
   return name
     .trim()
     .split(/\s+/)
+    .filter(Boolean)
     .slice(0, 2)
     .map((part) => part.slice(0, 1).toUpperCase())
     .join('')
@@ -57,11 +79,63 @@ function Stars({ rating, size = 15 }: { rating: number; size?: number }) {
 
 export default function Testimonial() {
   const [activeFilter, setActiveFilter] = useState<RatingFilter>('all')
+  const [items, setItems] = useState<TestimonialItem[]>([])
+  const [summary, setSummary] = useState<TestimonialSummary>({
+    total: 0,
+    average: 0,
+    distribution: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+  })
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
-  const filteredTestimonials =
-    activeFilter === 'all'
-      ? testimonials
-      : testimonials.filter((item) => item.rating === activeFilter)
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function loadTestimonials() {
+      setLoading(true)
+      setError(null)
+
+      try {
+        const query = new URLSearchParams({ limit: '60' })
+        if (activeFilter !== 'all') {
+          query.set('rating', String(activeFilter))
+        }
+
+        const response = await fetch(`/api/v1/testimonials?${query}`, {
+          signal: controller.signal,
+        })
+        const payload = (await response.json()) as TestimonialResponse
+
+        if (!response.ok || !payload.success || !payload.data) {
+          throw new Error(payload.message || 'Ulasan gagal dimuat.')
+        }
+
+        setItems(payload.data.items)
+        setSummary(payload.data.summary)
+      } catch (cause) {
+        if (cause instanceof Error && cause.name === 'AbortError') return
+        setError(
+          cause instanceof Error
+            ? cause.message
+            : 'Terjadi kesalahan saat memuat ulasan.',
+        )
+      } finally {
+        if (!controller.signal.aborted) setLoading(false)
+      }
+    }
+
+    void loadTestimonials()
+    return () => controller.abort()
+  }, [activeFilter])
+
+  const ratingFilters: { value: RatingFilter; label: string }[] = [
+    { value: 'all', label: `Semua (${formatCount(summary.total)})` },
+    { value: 5, label: 'Bintang 5' },
+    { value: 4, label: 'Bintang 4' },
+    { value: 3, label: 'Bintang 3' },
+    { value: 2, label: 'Bintang 2' },
+    { value: 1, label: 'Bintang 1' },
+  ]
 
   return (
     <section
@@ -76,11 +150,10 @@ export default function Testimonial() {
         Pendapat Anda Berarti Bagi Kami
       </h2>
       <p className="mx-auto mt-3.5 max-w-[560px] text-center text-[15px] leading-[1.7] text-[var(--sea-ink)]">
-        Bagikan pengalaman Anda bersama Mitra Mulia Teknik untuk membantu kami
-        meningkatkan kualitas pelayanan.
+        Pengalaman pelanggan yang telah bertransaksi bersama Mitra Mulia Teknik.
       </p>
 
-      {/* Ringkasan Rating */}
+      {/* Ringkasan rating diambil dari seluruh feedback magic link yang valid. */}
       <div className="mt-11 grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.9fr)] items-center gap-14 max-[900px]:mt-9 max-[900px]:grid-cols-1 max-[900px]:gap-7">
         <div className="flex flex-col items-center text-center">
           <Star
@@ -91,17 +164,21 @@ export default function Testimonial() {
             aria-hidden="true"
           />
           <span className="mt-2 text-[44px] font-normal leading-[1.1] tracking-[-0.02em] text-[var(--sea-ink)]">
-            {testimonialSummary.average}/5
+            {summary.total > 0 ? summary.average.toFixed(1) : '—'}/5
           </span>
           <span className="mt-1.5 text-[15px] text-[var(--sea-ink)]">
             Rating rata-rata pelanggan
+          </span>
+          <span className="mt-1 text-xs text-[var(--sea-ink-soft)]">
+            {formatCount(summary.total)} ulasan terverifikasi
           </span>
         </div>
 
         <div className="flex flex-col gap-3">
           {ratingLevels.map((level) => {
-            const count = testimonialSummary.distribution[level]
-            const percent = (count / testimonialSummary.total) * 100
+            const count = summary.distribution[level]
+            const percent =
+              summary.total > 0 ? (count / summary.total) * 100 : 0
 
             return (
               <div
@@ -132,7 +209,7 @@ export default function Testimonial() {
         </div>
       </div>
 
-      {/* Filter */}
+      {/* Filter rating meminta data sesuai filter dari endpoint public. */}
       <div
         className="mt-10 flex flex-wrap gap-2.5 max-[640px]:mt-7"
         role="group"
@@ -155,27 +232,42 @@ export default function Testimonial() {
         ))}
       </div>
 
-      {/* Grid Ulasan 2 Kolom (Tinggi dibatasi + Scroll manual); swipe horizontal di mobile/tablet */}
-      {filteredTestimonials.length > 0 ? (
+      {loading ? (
+        <p className="mt-[22px] py-9 text-center text-[var(--sea-ink-soft)]">
+          Memuat ulasan pelanggan…
+        </p>
+      ) : error ? (
+        <p
+          role="status"
+          className="mt-[22px] py-9 text-center text-[var(--sea-ink-soft)]"
+        >
+          {error}
+        </p>
+      ) : items.length > 0 ? (
         <div>
           <div className="relative">
             <div className={scrollAreaClass}>
-              {filteredTestimonials.map((item, index) => (
+              {items.map((item) => (
                 <article
-                  key={`${item.name}-${index}`}
+                  key={item.id}
                   className={`group flex flex-col justify-between border border-[var(--line)] bg-white p-6 text-[var(--sea-ink)] transition-colors duration-200 hover:border-[var(--brand-blue)] hover:bg-[var(--brand-blue)] hover:text-white ${swipeItemClass}`}
                 >
-                  <p className="m-0 text-left text-[15px] leading-[1.75] text-[var(--sea-ink-soft)] transition-colors duration-200 group-hover:text-white/95">
-                    “{item.message}”
-                  </p>
+                  <div>
+                    <p className="m-0 text-left text-[15px] leading-[1.75] text-[var(--sea-ink-soft)] transition-colors duration-200 group-hover:text-white/95">
+                      “{item.message}”
+                    </p>
+                    <p className="mt-2 text-xs text-[var(--sea-ink-soft)] transition-colors duration-200 group-hover:text-white/75">
+                      {categoryLabels[item.category]} · {item.item_name}
+                    </p>
+                  </div>
 
                   <div className="mt-6 flex items-center gap-3 border-t border-[var(--line)] pt-4 transition-colors duration-200 group-hover:border-white/20">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center bg-[#eef2f7] text-xs font-semibold text-[var(--brand-blue)] transition-colors duration-200 group-hover:bg-white/15 group-hover:text-white">
-                      {getInitials(item.name)}
+                      {getInitials(item.customer_name)}
                     </span>
                     <div className="min-w-0">
                       <h3 className="m-0 truncate text-[15px] font-semibold">
-                        {item.name}
+                        {item.customer_name}
                       </h3>
                       <div className="mt-0.5 flex items-center gap-2">
                         <Stars rating={item.rating} size={14} />
@@ -184,6 +276,9 @@ export default function Testimonial() {
                         </span>
                       </div>
                     </div>
+                    <span className="ml-auto text-[10px] text-[var(--sea-ink-soft)] transition-colors duration-200 group-hover:text-white/75">
+                      Terverifikasi
+                    </span>
                   </div>
                 </article>
               ))}
@@ -196,9 +291,9 @@ export default function Testimonial() {
           <p className={swipeHintClass}>
             <span>
               <span className="font-semibold text-[var(--sea-ink)]">
-                {filteredTestimonials.length}
+                {formatCount(items.length)}
               </span>{' '}
-              ulasan
+              ulasan ditampilkan
             </span>
             <span className="inline-flex items-center gap-1 font-medium text-[var(--brand-blue)]">
               Geser untuk lihat lainnya
@@ -208,7 +303,9 @@ export default function Testimonial() {
         </div>
       ) : (
         <p className="mt-[22px] py-9 text-center text-[var(--sea-ink-soft)]">
-          Belum ada ulasan untuk filter ini.
+          {summary.total === 0
+            ? 'Belum ada ulasan pelanggan.'
+            : 'Belum ada ulasan untuk filter ini.'}
         </p>
       )}
     </section>
