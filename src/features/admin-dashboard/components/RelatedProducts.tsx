@@ -5,10 +5,13 @@ import type {
 import type { RecommendedProduct } from '@/features/products/lib/types'
 import { ArrowUpRight, Package, Wrench } from 'lucide-react'
 
+import { handleProductImageError, productImageRef } from '@/lib/image'
+
 import { Badge } from './ui'
 
 const REASON_STYLE: Record<string, string> = {
   'Sering dipesan bersama': 'bg-brand-soft text-brand',
+  'Sering dicari bersama': 'bg-brand-soft text-brand',
   'Layanan terkait': 'bg-series-2/10 text-[#b84a12]',
   'Merek kompatibel sama': 'bg-good/10 text-[#006c10]',
   'Produk serupa': 'bg-line text-ink-2',
@@ -31,8 +34,7 @@ type DashboardRelatedProductsProps = {
 }
 
 type RelatedProductsProps =
-  | CatalogRelatedProductsProps
-  | DashboardRelatedProductsProps
+  CatalogRelatedProductsProps | DashboardRelatedProductsProps
 
 /**
  * Komponen rekomendasi yang dipakai bersama oleh dashboard dan katalog publik.
@@ -81,6 +83,8 @@ export default function RelatedProducts(props: RelatedProductsProps) {
                     <img
                       src={product.image_url}
                       alt={product.name}
+                      onError={handleProductImageError}
+                      ref={productImageRef}
                       className="relative max-h-full max-w-full object-contain p-4"
                     />
                   ) : (
@@ -103,9 +107,14 @@ export default function RelatedProducts(props: RelatedProductsProps) {
                     {product.description}
                   </p>
                   <div className="mt-3 flex w-full flex-wrap items-center justify-between gap-2">
-                    <Badge className={REASON_STYLE[product.reason] ?? 'bg-line text-ink-2'}>
-                      {product.reason === 'Sering dipesan bersama'
-                        ? 'Sering dipesan'
+                    <Badge
+                      className={
+                        REASON_STYLE[product.reason] ?? 'bg-line text-ink-2'
+                      }
+                    >
+                      {product.reason === 'Sering dipesan bersama' ||
+                      product.reason === 'Sering dicari bersama'
+                        ? 'Sering dicari'
                         : product.reason}
                     </Badge>
                     {price && (
@@ -139,7 +148,11 @@ export default function RelatedProducts(props: RelatedProductsProps) {
   const recs = allRecommendations.slice(0, limit)
 
   if (!recs.length) {
-    return <p className="text-sm text-ink-2">Belum ada rekomendasi untuk produk ini.</p>
+    return (
+      <p className="text-sm text-ink-2">
+        Belum ada rekomendasi untuk produk ini.
+      </p>
+    )
   }
 
   return (

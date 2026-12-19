@@ -14,7 +14,8 @@ type RatingFilter = 'all' | 5 | 4 | 3 | 2 | 1
 
 const RATING_LEVELS = [5, 4, 3, 2, 1] as const
 
-const CATEGORY_LABELS: Record<ProductFeedbackCategory, string> = {
+// Partial agar kategori tak dikenal dari server tetap punya fallback teks.
+const CATEGORY_LABELS: Partial<Record<ProductFeedbackCategory, string>> = {
   purchase: 'Pembelian',
   rental: 'Penyewaan',
   service: 'Servis',
@@ -33,13 +34,7 @@ function clampRating(value: number): number {
   return Math.max(1, Math.min(5, Math.round(value)))
 }
 
-function StarRow({
-  rating,
-  size = 15,
-}: {
-  rating: number
-  size?: number
-}) {
+function StarRow({ rating, size = 15 }: { rating: number; size?: number }) {
   const filledCount = Math.round(rating)
 
   return (

@@ -4,6 +4,12 @@ import { and, desc, eq, gt, isNull } from 'drizzle-orm'
 
 import { getDb } from '@/db'
 import { feedback, feedbackInvites, products } from '@/db/schema'
+import {
+  calculateWeightedRating,
+  isValidStarRating,
+  validateCriteriaRatings,
+} from '@/features/feedback-pengguna/lib/rating'
+import { safePredictSentiment } from '@/server/sentiment'
 import type {
   CreateReviewLinkInput,
   FeedbackCategory,
@@ -205,7 +211,11 @@ export async function createReviewLinkInDb(
       )
     }
     console.error('[createReviewLinkInDb]', error)
-    return fail(500, 'DATABASE_ERROR', 'Link ulasan gagal disimpan ke database.')
+    return fail(
+      500,
+      'DATABASE_ERROR',
+      'Link ulasan gagal disimpan ke database.',
+    )
   }
 }
 
@@ -297,13 +307,20 @@ export async function submitReviewByTokenInDb(
     return fail(404, 'REVIEW_LINK_NOT_FOUND', 'Link ulasan tidak ditemukan.')
   }
 
-  if (!Number.isInteger(data.rating) || data.rating < 1 || data.rating > 5) {
+  if (!isValidStarRating(data.rating)) {
     return fail(
       422,
       'INVALID_RATING',
       'Penilaian bintang harus berupa angka 1 sampai 5.',
     )
   }
+
+  const criteriaResult = validateCriteriaRatings(data.criteria_ratings)
+  if (!criteriaResult.ok) {
+    return fail(422, 'INVALID_RATING', criteriaResult.message)
+  }
+
+  const finalRating = calculateWeightedRating(data.rating, criteriaResult.data)
 
   const comment = data.comment.trim()
   if (!comment) {
@@ -366,6 +383,10 @@ export async function submitReviewByTokenInDb(
         )
       }
 
+      // Analisis sentimen in-process (model Data Science). Gagal analisis tidak boleh
+      // memblokir pengiriman ulasan — kolom sentimen dibiarkan null.
+      const sentimen = safePredictSentiment(comment)
+
       const insertedRows = await tx
         .insert(feedback)
         .values({
@@ -374,8 +395,10 @@ export async function submitReviewByTokenInDb(
           category: claimed.category,
           itemName: claimed.itemName,
           customerName: claimed.customerName,
-          rating: data.rating,
+          rating: finalRating,
           message: comment,
+          sentimentLabel: sentimen?.label ?? null,
+          sentimentScore: sentimen?.score ?? null,
         })
         .returning()
 
@@ -395,6 +418,8 @@ export async function submitReviewByTokenInDb(
           customer_name: created.customerName,
           rating: created.rating,
           comment: created.message,
+          sentiment_label: sentimen?.label ?? null,
+          sentiment_score: sentimen?.score ?? null,
           created_at: created.createdAt.toISOString(),
           link: {
             status: 'used',

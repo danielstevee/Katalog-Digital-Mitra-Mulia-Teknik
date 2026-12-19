@@ -3,7 +3,17 @@ import { createFileRoute } from '@tanstack/react-router'
 
 import { getDb } from '@/db'
 import { feedback, feedbackInvites, products } from '@/db/schema'
-import { jsonError, jsonSuccess, parseProductId } from '@/server/product-api'
+import {
+  databaseErrorResponse,
+  jsonError,
+  jsonSuccess,
+  methodNotAllowed,
+  optionsResponse,
+  parseProductId,
+} from '@/server/product-api'
+
+const ALLOW = 'GET, HEAD, OPTIONS'
+const methodNotAllowedHandler = () => methodNotAllowed(ALLOW)
 
 export const Route = createFileRoute('/api/v1/products/$id/feedbacks')({
   server: {
@@ -34,7 +44,10 @@ export const Route = createFileRoute('/api/v1/products/$id/feedbacks')({
               createdAt: feedback.createdAt,
             })
             .from(feedback)
-            .innerJoin(feedbackInvites, eq(feedback.inviteId, feedbackInvites.id))
+            .innerJoin(
+              feedbackInvites,
+              eq(feedback.inviteId, feedbackInvites.id),
+            )
             .where(eq(feedbackInvites.productId, productId))
             .orderBy(desc(feedback.createdAt), desc(feedback.id))
 
@@ -50,10 +63,19 @@ export const Route = createFileRoute('/api/v1/products/$id/feedbacks')({
             'Product feedbacks retrieved successfully',
           )
         } catch (error) {
-          console.error('[GET /api/v1/products/:id/feedbacks]', error)
-          return jsonError('Gagal mengambil ulasan produk.', 500)
+          return databaseErrorResponse(
+            '[GET /api/v1/products/:id/feedbacks]',
+            error,
+            'Gagal mengambil ulasan produk.',
+          )
         }
       },
+
+      POST: methodNotAllowedHandler,
+      PUT: methodNotAllowedHandler,
+      PATCH: methodNotAllowedHandler,
+      DELETE: methodNotAllowedHandler,
+      OPTIONS: () => optionsResponse(ALLOW),
     },
   },
 })

@@ -8,7 +8,10 @@ import {
   FEEDBACK_CATEGORY_LABEL,
   REVIEW_LINK_STATUS_LABEL,
 } from '@/features/review-links/lib/types'
-import type { ReviewLink, ReviewLinkStatus } from '@/features/review-links/lib/types'
+import type {
+  ReviewLink,
+  ReviewLinkStatus,
+} from '@/features/review-links/lib/types'
 import { dateTime, shortToken } from '@/features/review-links/lib/format'
 import { Card, Loading, ErrorBox } from './ui'
 import ReviewLinkActions from './ReviewLinkActions'
@@ -81,9 +84,7 @@ export default function ReviewLinksCard() {
     >
       {!ready && !error && <Loading text="Memuat link ulasan..." />}
 
-      {error && (
-        <ErrorBox error={error} />
-      )}
+      {error && <ErrorBox error={error} />}
 
       {ready && !error && rows.length === 0 && (
         <div className="rounded-2xl border border-dashed border-line bg-page px-4 py-8 text-center">
@@ -119,8 +120,8 @@ export default function ReviewLinksCard() {
                       {link.product_name}
                     </p>
                     <p className="text-xs text-ink-2">
-                      {link.order_ref} · {FEEDBACK_CATEGORY_LABEL[link.category]}{' '}
-                      ·{' '}
+                      {link.order_ref} ·{' '}
+                      {FEEDBACK_CATEGORY_LABEL[link.category]} ·{' '}
                       <code className="text-[11px]">
                         {shortToken(link.token)}
                       </code>
@@ -160,7 +161,6 @@ export default function ReviewLinksCard() {
           </table>
         </div>
       )}
-
     </Card>
   )
 }

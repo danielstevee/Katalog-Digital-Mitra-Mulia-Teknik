@@ -31,10 +31,19 @@ export function useProducts(): ProductsState {
   })
 
   const refresh = useCallback(async () => {
-    const products = await fetchProducts()
-    updateCache(products)
-    setState({ products, ready: true, error: null })
-    return products
+    try {
+      const products = await fetchProducts()
+      updateCache(products)
+      setState({ products, ready: true, error: null })
+      return products
+    } catch (error) {
+      const nextError =
+        error instanceof Error
+          ? error
+          : new Error('Gagal mengambil data produk.')
+      setState({ products: [], ready: true, error: nextError })
+      throw nextError
+    }
   }, [])
 
   useEffect(() => {

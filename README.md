@@ -1,5 +1,6 @@
 # Katalog Digital Mitra Mulia Teknik
-pnpm dev 
+
+pnpm dev
 
 Platform katalog digital untuk **CV. Mitra Mulia Teknik** yang menyediakan informasi produk, layanan, serta sponsor dan merek sparepart dengan dukungan teknologi Artificial Intelligence (AI).
 
@@ -23,18 +24,18 @@ Platform ini dikembangkan dengan mengintegrasikan teknologi AI untuk meningkatka
 
 Teknologi yang direncanakan dalam pengembangan proyek:
 
-| Bagian             | Teknologi                   |
-| ------------------ | --------------------------- |
-| Fullstack (Public) | TanStack Start, Vite, Nitro |
-| UI & Styling       | Tailwind CSS, shadcn/ui     |
-| Database           | Supabase PostgreSQL         |
-| Penyimpanan File   | Supabase Storage            |
-| ORM                | Drizzle ORM                 |
-| Search Engine      | OpenSearch                  |
-| AI Service         | FastAPI (Python)            |
-| AI & Data Science  | Python, scikit-learn        |
+| Bagian             | Teknologi                                |
+| ------------------ | ---------------------------------------- |
+| Fullstack (Public) | TanStack Start, Vite, Nitro              |
+| UI & Styling       | Tailwind CSS, shadcn/ui                  |
+| Database           | Supabase PostgreSQL                      |
+| Penyimpanan File   | Supabase Storage                         |
+| ORM                | Drizzle ORM                              |
+| Search Engine      | OpenSearch                               |
+| AI Service         | FastAPI (Python)                         |
+| AI & Data Science  | Python, scikit-learn                     |
 | Dashboard Admin    | React + Recharts (bawaan web), Streamlit |
-| AI Integration     | Gemini API / OpenAI API     |
+| AI Integration     | Gemini API / OpenAI API                  |
 
 ## Struktur Branch
 

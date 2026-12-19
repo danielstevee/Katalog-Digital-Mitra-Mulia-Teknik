@@ -1,3 +1,4 @@
+
 import {
   createContext,
   useCallback,
@@ -9,7 +10,6 @@ import {
 import type { FormEvent, ReactNode } from 'react'
 import { Eye, EyeOff, Lock, RefreshCw, ShieldAlert } from 'lucide-react'
 
-import Logo from '@/features/admin-dashboard/components/Logo'
 import {
   SESSION_TOKEN_STORAGE_KEY,
   clearStoredSessionToken,
@@ -30,23 +30,32 @@ const AdminAuthContext = createContext<AdminAuthContextValue | null>(null)
 
 export function useAdminAuth(): AdminAuthContextValue {
   const ctx = useContext(AdminAuthContext)
+
   if (!ctx) {
     throw new Error('useAdminAuth harus digunakan di dalam AdminPinGate.')
   }
+
   return ctx
 }
 
-export default function AdminPinGate({ children }: { children: ReactNode }) {
+export default function AdminPinGate({
+  children,
+}: {
+  children: ReactNode
+}) {
   const [status, setStatus] = useState<AuthGateStatus>('checking')
   const [pinValue, setPinValue] = useState('')
   const [showPin, setShowPin] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [validationError, setValidationError] = useState<string | null>(null)
+
   const pinInputRef = useRef<HTMLInputElement | null>(null)
 
+  // Validate stored admin session
   const validateStoredSession = useCallback(async (signal?: AbortSignal) => {
     const token = getStoredSessionToken()
+
     if (!token) {
       setValidationError(null)
       setStatus('locked')
@@ -58,7 +67,9 @@ export default function AdminPinGate({ children }: { children: ReactNode }) {
 
     try {
       const outcome = await verifyAdminSession(token, signal)
+
       if (signal?.aborted) return
+      
 
       if (outcome.status === 'valid') {
         setErrorMessage(null)
@@ -68,7 +79,9 @@ export default function AdminPinGate({ children }: { children: ReactNode }) {
 
       if (outcome.status === 'invalid') {
         clearStoredSessionToken()
-        setErrorMessage(null)
+        setErrorMessage(
+          'Sesi admin Anda telah berakhir. Silakan masukkan PIN kembali.',
+        )
         setStatus('locked')
         return
       }
@@ -76,7 +89,10 @@ export default function AdminPinGate({ children }: { children: ReactNode }) {
       setValidationError(outcome.message)
       setStatus('error')
     } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') return
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        return
+      }
+
       setValidationError('Gagal memvalidasi sesi admin.')
       setStatus('error')
     }
@@ -84,7 +100,9 @@ export default function AdminPinGate({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const controller = new AbortController()
+
     void validateStoredSession(controller.signal)
+
     return () => controller.abort()
   }, [validateStoredSession])
 
@@ -94,34 +112,49 @@ export default function AdminPinGate({ children }: { children: ReactNode }) {
     }
   }, [status])
 
+  // Listen for session changes from other tabs
   useEffect(() => {
     function handleStorage(event: StorageEvent) {
-      if (event.key !== SESSION_TOKEN_STORAGE_KEY && event.key !== null) return
+      if (
+        event.key !== SESSION_TOKEN_STORAGE_KEY &&
+        event.key !== null
+      ) {
+        return
+      }
+
       if (!event.newValue) {
         setStatus('locked')
         return
       }
+
       void validateStoredSession()
     }
 
     window.addEventListener('storage', handleStorage)
+
     return () => window.removeEventListener('storage', handleStorage)
   }, [validateStoredSession])
 
+  // Logout admin
   const logout = useCallback(async () => {
     const token = getStoredSessionToken()
+
     clearStoredSessionToken()
     setPinValue('')
     setErrorMessage(null)
     setStatus('locked')
+
     if (token) {
       await logoutAdminSession(token)
     }
   }, [])
 
+  // Submit PIN
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+
     const trimmed = pinValue.trim()
+
     if (!trimmed) {
       setErrorMessage('Masukkan PIN admin terlebih dahulu.')
       pinInputRef.current?.focus()
@@ -132,6 +165,7 @@ export default function AdminPinGate({ children }: { children: ReactNode }) {
     setErrorMessage(null)
 
     const outcome = await loginWithAdminPin(trimmed)
+
     setSubmitting(false)
 
     if (!outcome.ok) {
@@ -147,6 +181,7 @@ export default function AdminPinGate({ children }: { children: ReactNode }) {
     setStatus('authenticated')
   }
 
+  // Render dashboard after authentication
   if (status === 'authenticated') {
     return (
       <AdminAuthContext.Provider value={{ logout }}>
@@ -156,53 +191,69 @@ export default function AdminPinGate({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-76px)] items-center justify-center bg-page px-4 py-12 text-ink">
-      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-line bg-white shadow-[0_8px_28px_rgba(12,45,87,0.08)]">
-        <div className="bg-navy px-6 py-6 text-white">
-          <div className="flex items-center gap-3">
-            <Logo className="h-10 w-10 shrink-0" />
-            <div>
-              <h1 className="text-lg font-bold tracking-tight">
-                Akses Dashboard Admin
-              </h1>
-              <p className="text-xs text-white/75">
-                CV. Mitra Mulia Teknik, Surabaya
-              </p>
-            </div>
-          </div>
-        </div>
+    <div className="flex min-h-dvh w-full bg-white">
 
-        <div className="p-6">
+      {/* LEFT SIDE - INDUSTRIAL IMAGE */}
+      <div className="relative hidden overflow-hidden lg:block lg:w-[56%] xl:w-[58%]">
+        <img
+          src="/admin.png"
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover object-center"
+        />
+      </div>
+
+      {/* RIGHT SIDE - WHITE LOGIN PANEL */}
+      <div className="flex flex-1 items-center justify-center bg-white px-6 py-12 sm:px-10">
+
+        <div className="flex w-full max-w-md flex-col">
+
+          {/* MAIN TITLE */}
+          <h1 className="mt-0 mb-0 text-[34px] leading-[1.15] font-bold tracking-[-0.02em] text-[var(--sea-ink)] sm:text-[38px]">
+            Akses Dashboard Admin
+          </h1>
+
+          {/* COMPANY NAME */}
+          <p className="mt-3 mb-0 text-sm leading-6 text-[var(--sea-ink)]">
+            CV. Mitra Mulia Teknik, Surabaya
+          </p>
+
+          {/* CHECKING SESSION */}
           {status === 'checking' && (
             <div
               role="status"
-              className="flex flex-col items-center justify-center gap-3 py-8 text-center"
+              className="mt-8 flex flex-col items-center justify-center gap-3 rounded-2xl border border-[var(--line)] bg-white px-6 py-10 text-center"
             >
-              <span className="h-6 w-6 animate-spin rounded-full border-2 border-brand border-t-transparent" />
-              <p className="text-sm font-medium text-ink">
+              <span className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--brand-blue)] border-t-transparent" />
+
+              <p className="m-0 text-sm font-medium text-[var(--sea-ink)]">
                 Memverifikasi sesi admin...
               </p>
-              <p className="text-xs text-ink-2">
-                Memastikan token sesi valid di database sebelum membuka dashboard.
+
+              <p className="m-0 text-xs leading-5 text-[var(--sea-ink)]">
+                Memastikan token sesi valid di database sebelum membuka
+                dashboard.
               </p>
             </div>
           )}
 
+          {/* SESSION ERROR */}
           {status === 'error' && (
-            <div className="space-y-4">
+            <div className="mt-8 space-y-4">
               <div
                 role="alert"
-                className="flex items-start gap-3 rounded-xl border border-critical/30 bg-critical/5 p-4 text-sm"
+                className="flex items-start gap-3 rounded-2xl border border-[var(--chip-line)] bg-white p-4 text-sm"
               >
                 <ShieldAlert
-                  className="mt-0.5 h-5 w-5 shrink-0 text-critical"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-[var(--brand-blue)]"
                   aria-hidden="true"
                 />
+
                 <div>
-                  <p className="font-semibold text-critical">
+                  <p className="m-0 font-semibold text-[var(--brand-blue)]">
                     Validasi sesi gagal
                   </p>
-                  <p className="mt-1 text-ink">
+
+                  <p className="mt-1 mb-0 text-[var(--sea-ink)]">
                     {validationError ||
                       'Terjadi kendala saat memvalidasi sesi ke database.'}
                   </p>
@@ -213,11 +264,12 @@ export default function AdminPinGate({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   onClick={() => void validateStoredSession()}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-navy-2"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--brand-blue)] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--brand-blue-hover)]"
                 >
                   <RefreshCw className="h-4 w-4" aria-hidden="true" />
                   Coba validasi lagi
                 </button>
+
                 <button
                   type="button"
                   onClick={() => {
@@ -225,7 +277,7 @@ export default function AdminPinGate({ children }: { children: ReactNode }) {
                     setValidationError(null)
                     setStatus('locked')
                   }}
-                  className="inline-flex items-center justify-center rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-semibold text-ink hover:bg-page"
+                  className="inline-flex items-center justify-center border-[var(--line)] bg-white  px-4 py-3 text-sm font-semibold text-[var(--brand-blue)] transition-colors hover:bg-[#f3f6ff]"
                 >
                   Masukkan PIN
                 </button>
@@ -233,15 +285,21 @@ export default function AdminPinGate({ children }: { children: ReactNode }) {
             </div>
           )}
 
+          {/* PIN LOGIN */}
           {status === 'locked' && (
-            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+            <form
+              onSubmit={handleSubmit}
+              className="mt-8 space-y-0"
+              noValidate
+            >
               <div className="space-y-1.5">
                 <label
                   htmlFor="admin-pin-input"
-                  className="block text-[13px] font-medium text-ink-2"
+                  className="block text-[13px] font-medium text-[var(--sea-ink)]"
                 >
                   PIN Admin
                 </label>
+
                 <div className="relative">
                   <input
                     ref={pinInputRef}
@@ -253,18 +311,24 @@ export default function AdminPinGate({ children }: { children: ReactNode }) {
                     value={pinValue}
                     onChange={(event) => {
                       setPinValue(event.target.value)
-                      if (errorMessage) setErrorMessage(null)
+
+                      if (errorMessage) {
+                        setErrorMessage(null)
+                      }
                     }}
                     placeholder="Masukkan PIN"
                     disabled={submitting}
                     aria-invalid={errorMessage ? true : undefined}
-                    className="w-full rounded-xl border border-line bg-white py-3 pr-11 pl-4 text-base font-semibold tracking-[0.22em] text-ink placeholder:font-normal placeholder:tracking-normal placeholder:text-ink-2/60 focus:border-brand focus:outline-none disabled:opacity-60"
+                    className="w-full  border border-[var(--chip-line)] bg-white py-3.5 pr-12 pl-5 text-base font-semibold tracking-[0.22em] text-[var(--sea-ink)] placeholder:font-normal placeholder:tracking-normal placeholder:text-[var(--sea-ink-soft)] focus:border-[var(--brand-blue)] focus:outline-none disabled:opacity-60"
                   />
+
                   <button
                     type="button"
                     onClick={() => setShowPin((prev) => !prev)}
-                    aria-label={showPin ? 'Sembunyikan PIN' : 'Tampilkan PIN'}
-                    className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-lg p-1.5 text-ink-2 hover:bg-page hover:text-ink"
+                    aria-label={
+                      showPin ? 'Sembunyikan PIN' : 'Tampilkan PIN'
+                    }
+                    className="absolute top-1/2 right-2.5 -translate-y-1/2 p-2 text-[var(--brand-blue)] transition-colors hover:bg-[#f3f6ff]"
                   >
                     {showPin ? (
                       <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -275,19 +339,21 @@ export default function AdminPinGate({ children }: { children: ReactNode }) {
                 </div>
               </div>
 
-              {errorMessage && (
-                <p
-                  role="alert"
-                  className="rounded-xl border border-critical/30 bg-critical/5 px-3.5 py-2.5 text-xs font-medium text-critical"
-                >
-                  {errorMessage}
-                </p>
-              )}
+{/* ERROR MESSAGE */}
+{errorMessage && (
+  <p
+    role="alert"
+    className="mt-4 mb-0 text-sm font-medium leading-5 text-[#dc3c3d]"
+  >
+    {errorMessage}
+  </p>
+)}
 
+              {/* LOGIN BUTTON */}
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-navy-2 disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-4 inline-flex w-full items-center justify-center gap-2  bg-[var(--brand-blue)] px-4 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--brand-blue-hover)] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {submitting ? (
                   <>
@@ -301,8 +367,13 @@ export default function AdminPinGate({ children }: { children: ReactNode }) {
                   </>
                 )}
               </button>
+                          {/* FOOTER */}
+<p className="mt-8 mb-0 text-center text-xs text-[var(--sea-ink)]">
+  &copy; 2026 CV. Mitra Mulia Teknik
+</p>
             </form>
           )}
+
         </div>
       </div>
     </div>

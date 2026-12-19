@@ -1,3 +1,6 @@
+import type { CriteriaRatings } from '@/features/feedback-pengguna/lib/rating'
+import type { SentimentLabel } from '@/server/sentiment'
+
 export type ReviewLinkStatus = 'active' | 'used' | 'expired'
 
 export type FeedbackCategory = 'service' | 'purchase' | 'rental'
@@ -18,6 +21,7 @@ export type ReviewLinkErrorCode =
   | 'DUPLICATE_FEEDBACK'
   | 'DATABASE_ERROR'
   | 'NETWORK_ERROR'
+  | 'RATE_LIMITED'
 
 /** Link ulasan yang tersimpan di database dan ditampilkan di dashboard admin. */
 export interface ReviewLink {
@@ -64,7 +68,10 @@ export interface PublicReviewLink {
 /** Payload pengiriman ulasan dari halaman publik /review/$token. */
 export interface SubmitReviewInput {
   token: string
+  /** Penilaian keseluruhan (bintang besar di bagian atas form, 1-5). */
   rating: number
+  /** Penilaian opsional per kriteria (masing-masing 1-5). */
+  criteria_ratings?: CriteriaRatings
   comment: string
 }
 
@@ -76,6 +83,10 @@ export interface SubmittedReview {
   customer_name: string
   rating: number
   comment: string
+  /** Label sentimen hasil model Data Science; null bila analisis belum tersedia. */
+  sentiment_label?: SentimentLabel | null
+  /** Probabilitas kelas terpilih (0..1); null bila analisis belum tersedia. */
+  sentiment_score?: number | null
   created_at: string
   link: {
     status: 'used'

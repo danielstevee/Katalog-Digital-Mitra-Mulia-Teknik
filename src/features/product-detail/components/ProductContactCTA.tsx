@@ -18,8 +18,8 @@ export default function ProductContactCTA({
           yang handal?
         </h2>
         <p className="mt-2 text-sm leading-6 text-[#5F6368]">
-          Hubungi tim ahli kami untuk kebutuhan servis dan pemasangan
-          industrimu sekarang!
+          Hubungi tim ahli kami untuk kebutuhan servis dan pemasangan industrimu
+          sekarang!
         </p>
       </div>
       <button

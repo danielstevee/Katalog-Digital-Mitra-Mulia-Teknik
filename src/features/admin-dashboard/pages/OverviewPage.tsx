@@ -1,248 +1,201 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
 import {
   Bar,
   BarChart,
   CartesianGrid,
   Cell,
   LabelList,
-  Legend,
   Line,
   LineChart,
+  Pie,
+  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts'
 
-import { Card, ErrorBox, Loading, Select, StatStrip } from '@/features/admin-dashboard/components/ui'
-import { dec, monthLabel, num, pct, rupiah } from '@/features/admin-dashboard/lib/format'
-import type { DashboardData } from '@/features/admin-dashboard/lib/types'
-import { useJson } from '@/features/admin-dashboard/lib/useJson'
+import {
+  Card,
+  ErrorBox,
+  Loading,
+  StatStrip,
+} from '@/features/admin-dashboard/components/ui'
+import { dec, monthLabel, num } from '@/features/admin-dashboard/lib/format'
+import type { DashboardStats } from '@/features/admin-dashboard/lib/api'
+import { fetchDashboardStats } from '@/features/admin-dashboard/lib/api'
+
+type StatsState =
+  | { status: 'loading'; data: null; error: null }
+  | { status: 'ready'; data: DashboardStats; error: null }
+  | { status: 'error'; data: null; error: unknown }
 
 const AXIS = { fontSize: 12, fill: '#666666' }
-const BUCKETS = [
-  { label: '< 1 jam', max: 1, color: '#0aac23' },
-  { label: '1–3 jam', max: 3, color: '#0aac23' },
-  { label: '3–6 jam', max: 6, color: '#fbb315' },
-  { label: '6–12 jam', max: 12, color: '#fbb315' },
-  { label: '12–24 jam', max: 24, color: '#dc3c3d' },
-  { label: '> 24 jam', max: Infinity, color: '#dc3c3d' },
-]
 
-const PREP_HINT =
-  'Jalankan `python data-science/scripts/prep_dashboard.py` untuk membuat file data, lalu muat ulang halaman.'
-
-interface Bucket {
-  label: string
-  max: number
-  color: string
-  total: number
-  batal: number
-  rate: number
+// Warna konsisten dengan halaman Risiko batal: hijau → kuning → merah.
+const RATING_COLORS: Record<number, string> = {
+  5: '#0aac23',
+  4: '#0aac23',
+  3: '#fbb315',
+  2: '#dc3c3d',
+  1: '#dc3c3d',
 }
 
-interface MonthlyRow {
-  month: string
-  order: number
-  selesai: number
+const SENTIMENT_COLORS = {
+  positive: '#0aac23',
+  negative: '#dc3c3d',
+  neutral: '#c2c2c2',
+  unlabeled: '#e5e7eb',
 }
 
-interface TopItem {
-  id: string
-  name: string
-  type: string
-  n: number
+const SOURCE_LABELS: Record<string, string> = {
+  contact: 'Halaman kontak',
+  product_inquiry: 'Dialog produk',
+  review_share: 'Bagikan ulasan',
+  unknown: 'Sumber lain',
 }
 
-interface OverviewView {
-  total: number
-  completion: number
-  value: number
-  medianResponse: number
-  outside: number
-  monthly: MonthlyRow[]
-  topItems: TopItem[]
-  buckets: Bucket[]
+const HINT =
+  'Pastikan aplikasi dan PostgreSQL berjalan, lalu muat ulang halaman.'
+
+function ratingLabel(value: number | null): string {
+  if (value === null) return '—'
+  return dec(value, 1)
 }
 
-function median(arr: number[]) {
-  if (!arr.length) return 0
-  const s = [...arr].sort((a, b) => a - b)
-  const m = Math.floor(s.length / 2)
-  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2
-}
-
-function periodStart(preset: string, lastDate: string): Date | null {
-  const d = new Date(lastDate)
-  if (preset === 'last3') return new Date(d.getFullYear(), d.getMonth() - 2, 1)
-  if (preset === 'last6') return new Date(d.getFullYear(), d.getMonth() - 5, 1)
-  if (preset === '2025') return new Date(2025, 0, 1)
-  if (preset === '2026') return new Date(2026, 0, 1)
-  return null
-}
-
-function Legend2() {
+function EmptyCard({
+  title,
+  children,
+}: {
+  title: string
+  children: ReactNode
+}) {
   return (
-    <div className="flex gap-3 text-xs text-ink-2">
-      <span className="flex items-center gap-1.5">
-        <span className="h-2.5 w-2.5 rounded-sm bg-series-1" />
-        Produk
-      </span>
-      <span className="flex items-center gap-1.5">
-        <span className="h-2.5 w-2.5 rounded-sm bg-series-2" />
-        Jasa
-      </span>
-    </div>
+    <Card title={title}>
+      <div className="flex min-h-[180px] items-center justify-center rounded-xl border border-dashed border-line bg-page/50 p-5 text-center text-sm text-ink-2">
+        {children}
+      </div>
+    </Card>
   )
 }
 
 export default function OverviewPage() {
-  const { status, data, error } = useJson<DashboardData>('dashboard.json')
-  const [period, setPeriod] = useState('all')
-  const [category, setCategory] = useState('all')
+  const [state, setState] = useState<StatsState>({
+    status: 'loading',
+    data: null,
+    error: null,
+  })
 
-  const view = useMemo<OverviewView | null>(() => {
-    if (!data) return null
-    const SELESAI = data.status_labels.indexOf('selesai')
-    const BATAL = data.status_labels.indexOf('batal')
-    const lastDate = data.orders.reduce((m, o) => (o[0] > m ? o[0] : m), '')
-    const start = periodStart(period, lastDate)
-    const end = period === '2025' ? new Date(2025, 11, 31) : null
-
-    const keep = data.orders.map((o) => {
-      const d = new Date(o[0])
-      return (
-        (!start || d >= start) &&
-        (!end || d <= end) &&
-        (category === 'all' || o[1] === Number(category))
-      )
-    })
-    const rows = data.orders.filter((_, i) => keep[i])
-    const closed = rows.filter(
-      (o) => o[2] !== data.status_labels.indexOf('proses'),
-    )
-    const done = rows.filter((o) => o[2] === SELESAI)
-
-    const monthly: Record<string, MonthlyRow> = {}
-    rows.forEach((o) => {
-      const m = o[0].slice(0, 7)
-      monthly[m] ??= { month: m, order: 0, selesai: 0 }
-      monthly[m].order += 1
-      if (o[2] === SELESAI) monthly[m].selesai += 1
-    })
-
-    const itemCount: Record<number, number> = {}
-    data.lines.forEach(([oi, ii]) => {
-      if (keep[oi]) itemCount[ii] = (itemCount[ii] ?? 0) + 1
-    })
-    const topItems: TopItem[] = Object.entries(itemCount)
-      .map(([ii, n]) => ({ ...data.items[Number(ii)], n }))
-      .sort((a, b) => b.n - a.n)
-      .slice(0, 8)
-
-    const buckets: Omit<Bucket, 'rate'>[] = BUCKETS.map((b) => ({
-      ...b,
-      total: 0,
-      batal: 0,
-    }))
-    closed.forEach((o) => {
-      const b = buckets.find((x) => o[4] <= x.max)
-      if (!b) return
-      b.total += 1
-      if (o[2] === BATAL) b.batal += 1
-    })
-
-    return {
-      total: rows.length,
-      completion: closed.length ? done.length / closed.length : 0,
-      value: done.reduce((s, o) => s + o[3], 0),
-      medianResponse: median(rows.map((o) => o[4])),
-      outside: rows.length ? rows.filter((o) => !o[5]).length / rows.length : 0,
-      monthly: Object.values(monthly).sort((a, b) =>
-        a.month.localeCompare(b.month),
-      ),
-      topItems,
-      buckets: buckets.map((b) => ({
-        ...b,
-        rate: b.total ? b.batal / b.total : 0,
-      })),
+  useEffect(() => {
+    let alive = true
+    fetchDashboardStats()
+      .then((data) => {
+        if (alive) setState({ status: 'ready', data, error: null })
+      })
+      .catch((error: unknown) => {
+        if (alive) setState({ status: 'error', data: null, error })
+      })
+    return () => {
+      alive = false
     }
-  }, [data, period, category])
+  }, [])
 
-  if (status === 'loading') return <Loading />
-  if (status === 'error') return <ErrorBox error={error} hint={PREP_HINT} />
-  if (!view) return <Loading />
+  if (state.status === 'loading') return <Loading />
+  if (state.status === 'error')
+    return <ErrorBox error={state.error} hint={HINT} />
 
-  const empty = view.total === 0
+  const stats = state.data
+  const hasFeedback = stats.total_feedback > 0
+  const hasClicks = stats.whatsapp_clicks > 0
+
+  const sentimentData = [
+    {
+      name: 'Positif',
+      value: stats.sentiment_summary.positive,
+      color: SENTIMENT_COLORS.positive,
+    },
+    {
+      name: 'Negatif',
+      value: stats.sentiment_summary.negative,
+      color: SENTIMENT_COLORS.negative,
+    },
+    {
+      name: 'Netral',
+      value: stats.sentiment_summary.neutral,
+      color: SENTIMENT_COLORS.neutral,
+    },
+    {
+      name: 'Tanpa label',
+      value: stats.sentiment_summary.unlabeled,
+      color: SENTIMENT_COLORS.unlabeled,
+    },
+  ].filter((d) => d.value > 0)
+
+  const sourceData = stats.clicks_by_source.map((d) => ({
+    ...d,
+    label: SOURCE_LABELS[d.source] ?? d.source,
+  }))
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h2 className="text-lg font-bold text-navy">Permintaan pelanggan</h2>
-        <div className="flex flex-wrap items-end gap-3">
-          <Select
-            label="Periode"
-            value={period}
-            onChange={setPeriod}
-            options={[
-              { value: 'all', label: 'Semua data' },
-              { value: 'last3', label: '3 bulan terakhir' },
-              { value: 'last6', label: '6 bulan terakhir' },
-              { value: '2026', label: 'Tahun 2026' },
-              { value: '2025', label: 'Tahun 2025' },
-            ]}
-          />
-          <Select
-            label="Kategori layanan"
-            value={category}
-            onChange={setCategory}
-            options={[
-              { value: 'all', label: 'Semua kategori' },
-              ...data.categories.map((c, i) => ({
-                value: String(i),
-                label: c,
-              })),
-            ]}
-          />
-        </div>
+        <h2 className="text-lg font-bold text-navy">
+          Ringkasan katalog &amp; umpan balik
+        </h2>
+        <p className="text-sm text-ink-2">
+          Data langsung dari backend · diperbarui saat halaman dimuat
+        </p>
       </div>
 
-      {empty ? (
-        <ErrorBox
-          error={{ message: 'Tidak ada order untuk filter ini.' }}
-        />
-      ) : (
-        <>
-          <StatStrip
-            items={[
-              { label: 'Total order', value: num(view.total) },
-              {
-                label: 'Order selesai',
-                value: pct(view.completion),
-              },
-              { label: 'Nilai order selesai', value: rupiah(view.value) },
-              {
-                label: 'Median waktu respon',
-                value: `${dec(view.medianResponse)} jam`,
-                emphasis: true,
-              },
-              {
-                label: 'Masuk di luar jam kerja',
-                value: pct(view.outside),
-              },
-            ]}
-          />
+      <StatStrip
+        items={[
+          { label: 'Total Produk', value: num(stats.total_products) },
+          { label: 'Total Feedback', value: num(stats.total_feedback) },
+          {
+            label: 'Klik WhatsApp',
+            value: num(stats.whatsapp_clicks),
+            emphasis: true,
+          },
+          {
+            label: 'Produk paling diminati',
+            value: stats.top_product ? (
+              <span
+                className="block max-w-full truncate"
+                title={stats.top_product.name}
+              >
+                {stats.top_product.name}
+              </span>
+            ) : (
+              '—'
+            ),
+            hint: stats.top_product
+              ? `${num(stats.top_product.feedback_count)} feedback`
+              : 'Belum ada feedback',
+          },
+          {
+            label: 'Rating rata-rata',
+            value: ratingLabel(stats.average_rating),
+            hint: stats.average_rating !== null ? 'dari 1 sampai 5' : undefined,
+          },
+        ]}
+      />
 
-          <Card title="Jumlah order per bulan">
-            <ResponsiveContainer width="100%" height={260}>
-              <LineChart
-                data={view.monthly}
-                margin={{ top: 8, right: 16, left: -12, bottom: 0 }}
+      <div className="grid gap-5 lg:grid-cols-2">
+        {hasFeedback ? (
+          <Card
+            title="Distribusi rating"
+            subtitle="Jumlah feedback per bintang"
+          >
+            <ResponsiveContainer width="100%" height={240}>
+              <BarChart
+                data={stats.rating_distribution}
+                margin={{ top: 16, right: 16, left: -16, bottom: 0 }}
               >
                 <CartesianGrid stroke="#e7e7e7" vertical={false} />
                 <XAxis
-                  dataKey="month"
-                  tickFormatter={(label) => monthLabel(String(label))}
+                  dataKey="rating"
+                  tickFormatter={(v) => `${v}★`}
                   tick={AXIS}
                   axisLine={{ stroke: '#c2c2c2' }}
                   tickLine={false}
@@ -254,108 +207,236 @@ export default function OverviewPage() {
                   allowDecimals={false}
                 />
                 <Tooltip
-                  labelFormatter={(label) => monthLabel(String(label))}
+                  formatter={(v) => [`${v} feedback`, 'Jumlah']}
+                  labelFormatter={(v) => `Rating ${v} bintang`}
                 />
-                <Legend iconType="plainline" wrapperStyle={{ fontSize: 12 }} />
-                <Line
-                  dataKey="order"
-                  name="Semua order"
-                  stroke="#257de0"
-                  strokeWidth={2}
-                  dot={{ r: 3 }}
-                  activeDot={{ r: 5 }}
-                />
-                <Line
-                  dataKey="selesai"
-                  name="Order selesai"
-                  stroke="#f47230"
-                  strokeWidth={2}
-                  dot={{ r: 3 }}
-                  activeDot={{ r: 5 }}
-                />
-              </LineChart>
+                <Bar dataKey="count" radius={[4, 4, 0, 0]} barSize={40}>
+                  {stats.rating_distribution.map((d) => (
+                    <Cell key={d.rating} fill={RATING_COLORS[d.rating]} />
+                  ))}
+                  <LabelList
+                    dataKey="count"
+                    position="top"
+                    fontSize={11}
+                    fill="#666666"
+                  />
+                </Bar>
+              </BarChart>
             </ResponsiveContainer>
           </Card>
+        ) : (
+          <EmptyCard title="Distribusi rating">
+            Belum ada feedback — kirim tautan ulasan ke pelanggan untuk mulai
+            mengumpulkan penilaian.
+          </EmptyCard>
+        )}
 
-          <div className="grid gap-5 lg:grid-cols-2">
-            <Card title="Item paling sering dipesan" action={<Legend2 />}>
-              <ResponsiveContainer width="100%" height={280}>
-                <BarChart
-                  data={view.topItems}
-                  layout="vertical"
-                  margin={{ top: 0, right: 32, left: 8, bottom: 0 }}
-                >
-                  <XAxis type="number" hide />
-                  <YAxis
-                    type="category"
-                    dataKey="name"
-                    width={190}
-                    tick={{ fontSize: 10, fill: '#666666' }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <Tooltip formatter={(v) => [`${v} order`, 'Dipesan']} />
-                  <Bar dataKey="n" radius={[0, 4, 4, 0]} barSize={16}>
-                    {view.topItems.map((d) => (
-                      <Cell
-                        key={d.id}
-                        fill={d.type === 'jasa' ? '#f47230' : '#257de0'}
-                      />
+        {hasFeedback ? (
+          <Card title="Sentimen feedback" subtitle="Hasil analisis sentimen">
+            <div className="flex flex-wrap items-center gap-6">
+              <ResponsiveContainer width="55%" height={220}>
+                <PieChart>
+                  <Pie
+                    data={sentimentData}
+                    dataKey="value"
+                    nameKey="name"
+                    innerRadius={52}
+                    outerRadius={85}
+                    paddingAngle={2}
+                  >
+                    {sentimentData.map((d) => (
+                      <Cell key={d.name} fill={d.color} />
                     ))}
-                    <LabelList
-                      dataKey="n"
-                      position="right"
-                      fontSize={11}
-                      fill="#666666"
-                    />
-                  </Bar>
-                </BarChart>
+                  </Pie>
+                  <Tooltip formatter={(v, name) => [`${v} feedback`, name]} />
+                </PieChart>
               </ResponsiveContainer>
-            </Card>
+              <ul className="space-y-2 text-sm">
+                {sentimentData.map((d) => (
+                  <li key={d.name} className="flex items-center gap-2">
+                    <span
+                      className="h-3 w-3 rounded-sm"
+                      style={{ backgroundColor: d.color }}
+                      aria-hidden="true"
+                    />
+                    <span className="text-ink-2">{d.name}</span>
+                    <span className="font-semibold text-navy tabular-nums">
+                      {num(d.value)}
+                    </span>
+                  </li>
+                ))}
+                {sentimentData.length === 0 && (
+                  <li className="text-ink-2">Belum ada sentimen tercatat.</li>
+                )}
+              </ul>
+            </div>
+          </Card>
+        ) : (
+          <EmptyCard title="Sentimen feedback">
+            Analisis sentimen muncul setelah feedback pelanggan masuk.
+          </EmptyCard>
+        )}
+      </div>
 
-            <Card title="Tingkat batal menurut lama respon">
-              <ResponsiveContainer width="100%" height={280}>
-                <BarChart
-                  data={view.buckets}
-                  margin={{ top: 20, right: 8, left: -12, bottom: 0 }}
-                >
-                  <CartesianGrid stroke="#e7e7e7" vertical={false} />
-                  <XAxis
-                    dataKey="label"
-                    tick={{ fontSize: 11, fill: '#666666' }}
-                    axisLine={{ stroke: '#c2c2c2' }}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    tickFormatter={(v) => pct(Number(v))}
-                    tick={AXIS}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <Tooltip
-                    formatter={(v, _name, item) => [
-                      `${pct(Number(v), 1)} (${item.payload?.batal} dari ${item.payload?.total} order)`,
-                      'Batal',
-                    ]}
-                  />
-                  <Bar dataKey="rate" radius={[4, 4, 0, 0]} barSize={36}>
-                    {view.buckets.map((b) => (
-                      <Cell key={b.label} fill={b.color} />
-                    ))}
-                    <LabelList
-                      dataKey="rate"
-                      position="top"
-                      formatter={(v) => pct(Number(v))}
-                      fontSize={11}
-                      fill="#191919"
-                    />
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </Card>
-          </div>
-        </>
+      {hasFeedback ? (
+        <Card title="Tren feedback per bulan" subtitle="12 bulan terakhir">
+          <ResponsiveContainer width="100%" height={260}>
+            <LineChart
+              data={stats.feedback_monthly}
+              margin={{ top: 8, right: 16, left: -16, bottom: 0 }}
+            >
+              <CartesianGrid stroke="#e7e7e7" vertical={false} />
+              <XAxis
+                dataKey="month"
+                tickFormatter={(label) => monthLabel(String(label))}
+                tick={AXIS}
+                axisLine={{ stroke: '#c2c2c2' }}
+                tickLine={false}
+              />
+              <YAxis
+                tick={AXIS}
+                axisLine={false}
+                tickLine={false}
+                allowDecimals={false}
+              />
+              <Tooltip
+                labelFormatter={(label) => monthLabel(String(label))}
+                formatter={(v) => [`${v} feedback`, 'Masuk']}
+              />
+              <Line
+                type="monotone"
+                dataKey="count"
+                name="Feedback"
+                stroke="#257de0"
+                strokeWidth={2}
+                dot={{ r: 3 }}
+                activeDot={{ r: 5 }}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </Card>
+      ) : (
+        <EmptyCard title="Tren feedback per bulan">
+          Belum ada feedback tercatat pada 12 bulan terakhir.
+        </EmptyCard>
       )}
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        {hasClicks ? (
+          <Card title="Klik WhatsApp" subtitle="30 hari terakhir">
+            <ResponsiveContainer width="100%" height={240}>
+              <BarChart
+                data={stats.whatsapp_clicks_daily}
+                margin={{ top: 16, right: 8, left: -16, bottom: 0 }}
+              >
+                <CartesianGrid stroke="#e7e7e7" vertical={false} />
+                <XAxis
+                  dataKey="date"
+                  tickFormatter={(v) => String(v).slice(8, 10)}
+                  tick={AXIS}
+                  axisLine={{ stroke: '#c2c2c2' }}
+                  tickLine={false}
+                  interval={3}
+                />
+                <YAxis
+                  tick={AXIS}
+                  axisLine={false}
+                  tickLine={false}
+                  allowDecimals={false}
+                />
+                <Tooltip
+                  formatter={(v) => [`${v} klik`, 'Klik WhatsApp']}
+                  labelFormatter={(v) => {
+                    const [y, m, d] = String(v).split('-')
+                    return `${Number(d)} ${monthLabel(`${y}-${m}`)}`
+                  }}
+                />
+                <Bar dataKey="count" fill="#f47230" radius={[3, 3, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </Card>
+        ) : (
+          <EmptyCard title="Klik WhatsApp · 30 hari terakhir">
+            Belum ada klik WhatsApp tercatat. Angka bertambah begitu pengunjung
+            menekan tombol WhatsApp.
+          </EmptyCard>
+        )}
+
+        {hasClicks && sourceData.length > 0 ? (
+          <Card title="Klik menurut sumber" subtitle="Semua waktu">
+            <ResponsiveContainer width="100%" height={240}>
+              <BarChart
+                data={sourceData}
+                layout="vertical"
+                margin={{ top: 8, right: 40, left: 8, bottom: 0 }}
+              >
+                <XAxis type="number" hide />
+                <YAxis
+                  type="category"
+                  dataKey="label"
+                  width={120}
+                  tick={{ fontSize: 12, fill: '#666666' }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <Tooltip formatter={(v) => [`${v} klik`, 'Klik']} />
+                <Bar
+                  dataKey="count"
+                  fill="#257de0"
+                  radius={[0, 4, 4, 0]}
+                  barSize={20}
+                >
+                  <LabelList
+                    dataKey="count"
+                    position="right"
+                    fontSize={11}
+                    fill="#666666"
+                  />
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </Card>
+        ) : (
+          <EmptyCard title="Klik menurut sumber">
+            Sumber klik (kontak, dialog produk, bagikan ulasan) tampil setelah
+            ada klik tercatat.
+          </EmptyCard>
+        )}
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Card title="Produk paling diminati">
+          {stats.top_product ? (
+            <div>
+              <p className="text-base font-semibold text-navy">
+                {stats.top_product.name}
+              </p>
+              <p className="mt-1 text-sm text-ink-2">
+                Menerima {num(stats.top_product.feedback_count)} feedback dari
+                pelanggan — produk dengan umpan balik terbanyak saat ini.
+              </p>
+            </div>
+          ) : (
+            <p className="text-sm text-ink-2">
+              Belum ada feedback terkait produk. Kirim tautan ulasan ke
+              pelanggan untuk mulai mengumpulkan penilaian.
+            </p>
+          )}
+        </Card>
+
+        <Card title="Kualitas layanan">
+          <div className="flex items-baseline gap-3">
+            <p className="text-3xl font-bold text-navy tabular-nums">
+              {ratingLabel(stats.average_rating)}
+            </p>
+            <p className="text-sm text-ink-2">rating rata-rata</p>
+          </div>
+          <p className="mt-2 text-sm text-ink-2">
+            Dihitung dari {num(stats.total_feedback)} feedback pelanggan (skala
+            1–5).
+          </p>
+        </Card>
+      </div>
     </div>
   )
 }

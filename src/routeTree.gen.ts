@@ -14,12 +14,17 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as FeedbackRouteImport } from './routes/feedback'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminDashboardRouteImport } from './routes/admin/dashboard'
+import { Route as ApiSplatRouteImport } from './routes/api/$'
 import { Route as ProductsIdRouteImport } from './routes/products.$id'
 import { Route as ReviewTokenRouteImport } from './routes/review.$token'
 import { Route as ApiV1ProductsRouteImport } from './routes/api/v1/products'
 import { Route as ApiV1TestimonialsRouteImport } from './routes/api/v1/testimonials'
+import { Route as ApiV1WhatsappClicksRouteImport } from './routes/api/v1/whatsapp-clicks'
+import { Route as ApiV1AiSentimentRouteImport } from './routes/api/v1/ai.sentiment'
 import { Route as ApiV1ProductsIdRouteImport } from './routes/api/v1/products.$id'
+import { Route as ApiV1StatsDashboardRouteImport } from './routes/api/v1/stats/dashboard'
 import { Route as ApiV1UploadsProductImageRouteImport } from './routes/api/v1/uploads.product-image'
+import { Route as ApiV1ProductsIdEventsRouteImport } from './routes/api/v1/products.$id.events'
 import { Route as ApiV1ProductsIdFeedbacksRouteImport } from './routes/api/v1/products.$id.feedbacks'
 import { Route as ApiV1ProductsIdRecommendationsRouteImport } from './routes/api/v1/products.$id.recommendations'
 
@@ -48,6 +53,11 @@ const AdminDashboardRoute = AdminDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AdminRoute,
 } as any)
+const ApiSplatRoute = ApiSplatRouteImport.update({
+  id: '/api/$',
+  path: '/api/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductsIdRoute = ProductsIdRouteImport.update({
   id: '/products/$id',
   path: '/products/$id',
@@ -68,10 +78,25 @@ const ApiV1TestimonialsRoute = ApiV1TestimonialsRouteImport.update({
   path: '/api/v1/testimonials',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiV1WhatsappClicksRoute = ApiV1WhatsappClicksRouteImport.update({
+  id: '/api/v1/whatsapp-clicks',
+  path: '/api/v1/whatsapp-clicks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1AiSentimentRoute = ApiV1AiSentimentRouteImport.update({
+  id: '/api/v1/ai/sentiment',
+  path: '/api/v1/ai/sentiment',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiV1ProductsIdRoute = ApiV1ProductsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
   getParentRoute: () => ApiV1ProductsRoute,
+} as any)
+const ApiV1StatsDashboardRoute = ApiV1StatsDashboardRouteImport.update({
+  id: '/api/v1/stats/dashboard',
+  path: '/api/v1/stats/dashboard',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiV1UploadsProductImageRoute =
   ApiV1UploadsProductImageRouteImport.update({
@@ -79,6 +104,11 @@ const ApiV1UploadsProductImageRoute =
     path: '/api/v1/uploads/product-image',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiV1ProductsIdEventsRoute = ApiV1ProductsIdEventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => ApiV1ProductsIdRoute,
+} as any)
 const ApiV1ProductsIdFeedbacksRoute =
   ApiV1ProductsIdFeedbacksRouteImport.update({
     id: '/feedbacks',
@@ -97,13 +127,18 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/feedback': typeof FeedbackRoute
   '/admin/dashboard': typeof AdminDashboardRoute
+  '/api/$': typeof ApiSplatRoute
   '/products/$id': typeof ProductsIdRoute
   '/review/$token': typeof ReviewTokenRoute
   '/admin/': typeof AdminIndexRoute
   '/api/v1/products': typeof ApiV1ProductsRouteWithChildren
   '/api/v1/testimonials': typeof ApiV1TestimonialsRoute
+  '/api/v1/whatsapp-clicks': typeof ApiV1WhatsappClicksRoute
+  '/api/v1/ai/sentiment': typeof ApiV1AiSentimentRoute
   '/api/v1/products/$id': typeof ApiV1ProductsIdRouteWithChildren
+  '/api/v1/stats/dashboard': typeof ApiV1StatsDashboardRoute
   '/api/v1/uploads/product-image': typeof ApiV1UploadsProductImageRoute
+  '/api/v1/products/$id/events': typeof ApiV1ProductsIdEventsRoute
   '/api/v1/products/$id/feedbacks': typeof ApiV1ProductsIdFeedbacksRoute
   '/api/v1/products/$id/recommendations': typeof ApiV1ProductsIdRecommendationsRoute
 }
@@ -111,13 +146,18 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/feedback': typeof FeedbackRoute
   '/admin/dashboard': typeof AdminDashboardRoute
+  '/api/$': typeof ApiSplatRoute
   '/products/$id': typeof ProductsIdRoute
   '/review/$token': typeof ReviewTokenRoute
   '/admin': typeof AdminIndexRoute
   '/api/v1/products': typeof ApiV1ProductsRouteWithChildren
   '/api/v1/testimonials': typeof ApiV1TestimonialsRoute
+  '/api/v1/whatsapp-clicks': typeof ApiV1WhatsappClicksRoute
+  '/api/v1/ai/sentiment': typeof ApiV1AiSentimentRoute
   '/api/v1/products/$id': typeof ApiV1ProductsIdRouteWithChildren
+  '/api/v1/stats/dashboard': typeof ApiV1StatsDashboardRoute
   '/api/v1/uploads/product-image': typeof ApiV1UploadsProductImageRoute
+  '/api/v1/products/$id/events': typeof ApiV1ProductsIdEventsRoute
   '/api/v1/products/$id/feedbacks': typeof ApiV1ProductsIdFeedbacksRoute
   '/api/v1/products/$id/recommendations': typeof ApiV1ProductsIdRecommendationsRoute
 }
@@ -127,13 +167,18 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/feedback': typeof FeedbackRoute
   '/admin/dashboard': typeof AdminDashboardRoute
+  '/api/$': typeof ApiSplatRoute
   '/products/$id': typeof ProductsIdRoute
   '/review/$token': typeof ReviewTokenRoute
   '/admin/': typeof AdminIndexRoute
   '/api/v1/products': typeof ApiV1ProductsRouteWithChildren
   '/api/v1/testimonials': typeof ApiV1TestimonialsRoute
+  '/api/v1/whatsapp-clicks': typeof ApiV1WhatsappClicksRoute
+  '/api/v1/ai/sentiment': typeof ApiV1AiSentimentRoute
   '/api/v1/products/$id': typeof ApiV1ProductsIdRouteWithChildren
+  '/api/v1/stats/dashboard': typeof ApiV1StatsDashboardRoute
   '/api/v1/uploads/product-image': typeof ApiV1UploadsProductImageRoute
+  '/api/v1/products/$id/events': typeof ApiV1ProductsIdEventsRoute
   '/api/v1/products/$id/feedbacks': typeof ApiV1ProductsIdFeedbacksRoute
   '/api/v1/products/$id/recommendations': typeof ApiV1ProductsIdRecommendationsRoute
 }
@@ -144,13 +189,18 @@ export interface FileRouteTypes {
     | '/admin'
     | '/feedback'
     | '/admin/dashboard'
+    | '/api/$'
     | '/products/$id'
     | '/review/$token'
     | '/admin/'
     | '/api/v1/products'
     | '/api/v1/testimonials'
+    | '/api/v1/whatsapp-clicks'
+    | '/api/v1/ai/sentiment'
     | '/api/v1/products/$id'
+    | '/api/v1/stats/dashboard'
     | '/api/v1/uploads/product-image'
+    | '/api/v1/products/$id/events'
     | '/api/v1/products/$id/feedbacks'
     | '/api/v1/products/$id/recommendations'
   fileRoutesByTo: FileRoutesByTo
@@ -158,13 +208,18 @@ export interface FileRouteTypes {
     | '/'
     | '/feedback'
     | '/admin/dashboard'
+    | '/api/$'
     | '/products/$id'
     | '/review/$token'
     | '/admin'
     | '/api/v1/products'
     | '/api/v1/testimonials'
+    | '/api/v1/whatsapp-clicks'
+    | '/api/v1/ai/sentiment'
     | '/api/v1/products/$id'
+    | '/api/v1/stats/dashboard'
     | '/api/v1/uploads/product-image'
+    | '/api/v1/products/$id/events'
     | '/api/v1/products/$id/feedbacks'
     | '/api/v1/products/$id/recommendations'
   id:
@@ -173,13 +228,18 @@ export interface FileRouteTypes {
     | '/admin'
     | '/feedback'
     | '/admin/dashboard'
+    | '/api/$'
     | '/products/$id'
     | '/review/$token'
     | '/admin/'
     | '/api/v1/products'
     | '/api/v1/testimonials'
+    | '/api/v1/whatsapp-clicks'
+    | '/api/v1/ai/sentiment'
     | '/api/v1/products/$id'
+    | '/api/v1/stats/dashboard'
     | '/api/v1/uploads/product-image'
+    | '/api/v1/products/$id/events'
     | '/api/v1/products/$id/feedbacks'
     | '/api/v1/products/$id/recommendations'
   fileRoutesById: FileRoutesById
@@ -188,10 +248,14 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
   FeedbackRoute: typeof FeedbackRoute
+  ApiSplatRoute: typeof ApiSplatRoute
   ProductsIdRoute: typeof ProductsIdRoute
   ReviewTokenRoute: typeof ReviewTokenRoute
   ApiV1ProductsRoute: typeof ApiV1ProductsRouteWithChildren
   ApiV1TestimonialsRoute: typeof ApiV1TestimonialsRoute
+  ApiV1WhatsappClicksRoute: typeof ApiV1WhatsappClicksRoute
+  ApiV1AiSentimentRoute: typeof ApiV1AiSentimentRoute
+  ApiV1StatsDashboardRoute: typeof ApiV1StatsDashboardRoute
   ApiV1UploadsProductImageRoute: typeof ApiV1UploadsProductImageRoute
 }
 
@@ -232,6 +296,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminDashboardRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/api/$': {
+      id: '/api/$'
+      path: '/api/$'
+      fullPath: '/api/$'
+      preLoaderRoute: typeof ApiSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/products/$id': {
       id: '/products/$id'
       path: '/products/$id'
@@ -260,6 +331,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiV1TestimonialsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/v1/whatsapp-clicks': {
+      id: '/api/v1/whatsapp-clicks'
+      path: '/api/v1/whatsapp-clicks'
+      fullPath: '/api/v1/whatsapp-clicks'
+      preLoaderRoute: typeof ApiV1WhatsappClicksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/ai/sentiment': {
+      id: '/api/v1/ai/sentiment'
+      path: '/api/v1/ai/sentiment'
+      fullPath: '/api/v1/ai/sentiment'
+      preLoaderRoute: typeof ApiV1AiSentimentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/v1/products/$id': {
       id: '/api/v1/products/$id'
       path: '/$id'
@@ -267,12 +352,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiV1ProductsIdRouteImport
       parentRoute: typeof ApiV1ProductsRoute
     }
+    '/api/v1/stats/dashboard': {
+      id: '/api/v1/stats/dashboard'
+      path: '/api/v1/stats/dashboard'
+      fullPath: '/api/v1/stats/dashboard'
+      preLoaderRoute: typeof ApiV1StatsDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/v1/uploads/product-image': {
       id: '/api/v1/uploads/product-image'
       path: '/api/v1/uploads/product-image'
       fullPath: '/api/v1/uploads/product-image'
       preLoaderRoute: typeof ApiV1UploadsProductImageRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/products/$id/events': {
+      id: '/api/v1/products/$id/events'
+      path: '/events'
+      fullPath: '/api/v1/products/$id/events'
+      preLoaderRoute: typeof ApiV1ProductsIdEventsRouteImport
+      parentRoute: typeof ApiV1ProductsIdRoute
     }
     '/api/v1/products/$id/feedbacks': {
       id: '/api/v1/products/$id/feedbacks'
@@ -304,11 +403,13 @@ const AdminRouteChildren: AdminRouteChildren = {
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 interface ApiV1ProductsIdRouteChildren {
+  ApiV1ProductsIdEventsRoute: typeof ApiV1ProductsIdEventsRoute
   ApiV1ProductsIdFeedbacksRoute: typeof ApiV1ProductsIdFeedbacksRoute
   ApiV1ProductsIdRecommendationsRoute: typeof ApiV1ProductsIdRecommendationsRoute
 }
 
 const ApiV1ProductsIdRouteChildren: ApiV1ProductsIdRouteChildren = {
+  ApiV1ProductsIdEventsRoute: ApiV1ProductsIdEventsRoute,
   ApiV1ProductsIdFeedbacksRoute: ApiV1ProductsIdFeedbacksRoute,
   ApiV1ProductsIdRecommendationsRoute: ApiV1ProductsIdRecommendationsRoute,
 }
@@ -333,10 +434,14 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
   FeedbackRoute: FeedbackRoute,
+  ApiSplatRoute: ApiSplatRoute,
   ProductsIdRoute: ProductsIdRoute,
   ReviewTokenRoute: ReviewTokenRoute,
   ApiV1ProductsRoute: ApiV1ProductsRouteWithChildren,
   ApiV1TestimonialsRoute: ApiV1TestimonialsRoute,
+  ApiV1WhatsappClicksRoute: ApiV1WhatsappClicksRoute,
+  ApiV1AiSentimentRoute: ApiV1AiSentimentRoute,
+  ApiV1StatsDashboardRoute: ApiV1StatsDashboardRoute,
   ApiV1UploadsProductImageRoute: ApiV1UploadsProductImageRoute,
 }
 export const routeTree = rootRouteImport

@@ -1,3 +1,4 @@
+import { getStoredSessionToken } from '@/features/admin-dashboard/lib/auth'
 import type {
   ApiEnvelope,
   Product,
@@ -17,14 +18,28 @@ export class ProductApiError extends Error {
   }
 }
 
+const REQUEST_TIMEOUT_MS = 15_000
+
 async function request<T>(
   input: RequestInfo | URL,
   init?: RequestInit,
 ): Promise<T> {
   let response: Response
   try {
-    response = await fetch(input, init)
-  } catch {
+    const timeoutSignal = AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+    const signal = init?.signal
+      ? AbortSignal.any([init.signal, timeoutSignal])
+      : timeoutSignal
+    response = await fetch(input, { ...init, signal })
+  } catch (error) {
+    const name = error instanceof Error ? error.name : ''
+    if (name === 'TimeoutError') {
+      throw new ProductApiError(
+        `Waktu tunggu server habis (${REQUEST_TIMEOUT_MS / 1000} detik). Silakan coba lagi.`,
+        408,
+      )
+    }
+    if (name === 'AbortError') throw error
     throw new ProductApiError(
       'Server katalog tidak dapat dihubungi. Pastikan aplikasi dan PostgreSQL berjalan.',
       0,
@@ -49,11 +64,23 @@ async function request<T>(
   return payload.data
 }
 
-function adminHeaders(adminSecret: string): HeadersInit {
-  return {
-    'Content-Type': 'application/json',
-    'X-Admin-Secret': adminSecret,
+function adminAuthHeaders(json = false): HeadersInit {
+  const sessionToken = getStoredSessionToken()
+  if (!sessionToken) {
+    throw new ProductApiError(
+      'Sesi admin tidak ditemukan. Silakan masuk ulang ke dashboard.',
+      401,
+    )
   }
+
+  return json
+    ? {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${sessionToken}`,
+      }
+    : {
+        Authorization: `Bearer ${sessionToken}`,
+      }
 }
 
 export function fetchProducts(): Promise<Product[]> {
@@ -67,22 +94,17 @@ export function fetchProduct(id: number): Promise<Product> {
 export function fetchProductRecommendations(
   id: number,
 ): Promise<RecommendedProduct[]> {
-  return request<RecommendedProduct[]>(
-    `/api/v1/products/${id}/recommendations`,
-  )
+  return request<RecommendedProduct[]>(`/api/v1/products/${id}/recommendations`)
 }
 
 export function fetchProductFeedbacks(id: number): Promise<ProductFeedback[]> {
   return request<ProductFeedback[]>(`/api/v1/products/${id}/feedbacks`)
 }
 
-export function createProduct(
-  input: ProductInput,
-  adminSecret: string,
-): Promise<Product> {
+export function createProduct(input: ProductInput): Promise<Product> {
   return request<Product>('/api/v1/products', {
     method: 'POST',
-    headers: adminHeaders(adminSecret),
+    headers: adminAuthHeaders(true),
     body: JSON.stringify(input),
   })
 }
@@ -90,26 +112,22 @@ export function createProduct(
 export function updateProduct(
   id: number,
   input: ProductInput,
-  adminSecret: string,
 ): Promise<Product> {
   return request<Product>(`/api/v1/products/${id}`, {
     method: 'PATCH',
-    headers: adminHeaders(adminSecret),
+    headers: adminAuthHeaders(true),
     body: JSON.stringify(input),
   })
 }
 
-export function deleteProduct(id: number, adminSecret: string): Promise<{ id: number }> {
+export function deleteProduct(id: number): Promise<{ id: number }> {
   return request<{ id: number }>(`/api/v1/products/${id}`, {
     method: 'DELETE',
-    headers: { 'X-Admin-Secret': adminSecret },
+    headers: adminAuthHeaders(),
   })
 }
 
-export async function uploadProductImage(
-  file: File,
-  adminSecret: string,
-): Promise<string> {
+export async function uploadProductImage(file: File): Promise<string> {
   const form = new FormData()
   form.set('file', file)
 
@@ -117,7 +135,7 @@ export async function uploadProductImage(
     '/api/v1/uploads/product-image',
     {
       method: 'POST',
-      headers: { 'X-Admin-Secret': adminSecret },
+      headers: adminAuthHeaders(),
       body: form,
     },
   )
