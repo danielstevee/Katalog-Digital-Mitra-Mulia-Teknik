@@ -39,18 +39,32 @@ export const Route = createRootRoute({
 })
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  })
+  const fullScreenAdmin =
+    pathname === '/admin' || pathname.startsWith('/admin/')
+
   return (
     <html lang="id" data-theme="light" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
       <body className="font-sans antialiased [overflow-wrap:anywhere] selection:bg-[rgba(79,184,178,0.24)]">
-        <PageIntro />
-        <Header />
+        {!fullScreenAdmin && (
+          <>
+            <PageIntro />
+            <Header />
+          </>
+        )}
         <PageTransition>{children}</PageTransition>
-        <Footer />
-        <BottomNav />
-        <ChatWidget />
+        {!fullScreenAdmin && (
+          <>
+            <Footer />
+            <BottomNav />
+            <ChatWidget />
+          </>
+        )}
         <TanStackDevtools
           config={{
             position: 'bottom-right',

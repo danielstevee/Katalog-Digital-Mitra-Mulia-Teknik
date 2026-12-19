@@ -54,7 +54,7 @@ export default function Contact() {
 
       <div className="mt-10 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         {/* Kiri: Peta lokasi (pakai kartu bawaan Google Maps) */}
-        <div className="relative min-h-[340px] overflow-hidden border border-[var(--line)] bg-[#eef2f7] sm:min-h-[420px]">
+        <div className="relative min-h-[340px] overflow-hidden border border-[var(--line)] bg-white sm:min-h-[420px]">
           <iframe
             title={`Peta lokasi ${contactInfo.company}`}
             src={contactInfo.mapsEmbedUrl}

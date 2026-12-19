@@ -403,6 +403,12 @@
   animation: carousel-progress 5000ms linear forwards;
 }
 
+/* Hilangkan tombol show password bawaan browser Edge */
+input[type='password']::-ms-reveal,
+input[type='password']::-ms-clear {
+  display: none;
+}
+
 @keyframes carousel-progress {
   from {
     transform: scaleX(0);
