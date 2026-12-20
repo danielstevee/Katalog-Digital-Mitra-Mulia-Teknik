@@ -13,7 +13,7 @@ export default function ProductImage({
   imageUrl,
 }: ProductImageProps) {
   return (
-    <div className="relative flex min-h-[300px] items-center justify-center overflow-hidden bg-white pl-5 pr-2 py-8 sm:min-h-[390px] sm:pl-7 sm:pr-0">
+    <div className="relative flex min-h-[300px] items-center justify-center overflow-hidden bg-white px-5 py-8 sm:min-h-[390px] sm:pl-7 sm:pr-0">
 
       {imageUrl ? (
         <img
@@ -21,7 +21,7 @@ export default function ProductImage({
           alt={productName}
           onError={handleProductImageError}
           ref={productImageRef}
-          className="relative z-10 w-full max-w-[460px] max-h-[350px] translate-x-2 object-contain sm:max-h-[430px] sm:max-w-[480px] sm:translate-x-4"
+          className="relative z-10 w-full max-w-[460px] max-h-[350px] translate-x-0 object-contain sm:max-h-[430px] sm:max-w-[480px] sm:translate-x-4"
         />
       ) : (
         <div className="relative z-10 flex flex-col items-center text-center">

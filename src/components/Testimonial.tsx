@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Star } from 'lucide-react'
 
 const scrollAreaClass =
-  'mt-[22px] flex gap-5 overflow-x-auto overscroll-x-contain snap-x snap-mandatory scroll-thin mx-[calc(var(--page-gutter)*-1)] px-[var(--page-gutter)] pb-2 md:mx-0 md:grid md:grid-cols-2 md:max-h-[620px] md:overflow-y-auto md:overscroll-contain md:px-0 md:pb-0 md:pr-3.5 md:snap-none'
+  'mt-[22px] flex gap-5 overflow-x-auto overscroll-x-contain snap-x snap-mandatory scroll-thin mx-[calc(var(--page-gutter)*-1)] px-[max(calc((100vw_-_340px)/2),11vw)] pb-2 [scroll-padding-inline:max(calc((100vw_-_340px)/2),11vw)] md:mx-0 md:grid md:grid-cols-2 md:max-h-[620px] md:overflow-y-auto md:overscroll-contain md:px-0 md:pb-0 md:pr-3.5 md:snap-none'
 
 const swipeItemClass =
-  'max-md:w-[85vw] max-md:max-w-[340px] max-md:shrink-0 max-md:snap-start'
+  'max-md:w-[78vw] max-md:max-w-[340px] max-md:shrink-0 max-md:snap-start'
 
 const swipeHintClass =
   'mb-0 mt-3 flex items-center justify-between gap-3 text-[13px] text-[var(--sea-ink-soft)] md:hidden'
