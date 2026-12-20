@@ -13,7 +13,7 @@ export default function WhyChooseUs() {
         Mengapa Memilih Mitra Mulia Teknik?
       </h2>
 
-      <div className="flex flex-col">
+      <div className="stagger-list flex flex-col">
         {whyUsItems.map((item, index) => {
           const isActive = index === activeIndex
 
@@ -42,7 +42,7 @@ export default function WhyChooseUs() {
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => setActiveIndex(index)}
-                className={`block w-full cursor-pointer border-0 border-b border-b-[var(--line)] px-[26px] py-[22px] text-left font-[inherit] transition-colors max-[820px]:px-5 max-[820px]:py-[18px] ${
+                className={`btn-sweep block w-full cursor-pointer border-0 border-b border-b-[var(--line)] px-[26px] py-[22px] text-left font-[inherit] transition-colors max-[820px]:px-5 max-[820px]:py-[18px] ${
                   index === 0 ? 'border-t border-t-[var(--line)]' : ''
                 } ${
                   isActive

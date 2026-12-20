@@ -407,7 +407,7 @@ export default function ProductManagementPage() {
               <button
                 type="submit"
                 disabled={saving || imageBusy}
-                className="inline-flex items-center gap-2 bg-[var(--brand-blue)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--brand-blue-hover)] disabled:opacity-60"
+                className="btn-sweep inline-flex items-center gap-2 bg-[var(--brand-blue)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--brand-blue-hover)] disabled:opacity-60"
               >
                 {editingId === null ? <Plus size={15} /> : <Pencil size={15} />}
                 {saving

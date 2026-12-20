@@ -17,7 +17,7 @@ function Home() {
     <main className="mmt-container pt-12">
       <HeroCarousel />
 
-      <Reveal delay={80}>
+      <Reveal stagger>
         <WhyChooseUs />
       </Reveal>
 
@@ -25,11 +25,11 @@ function Home() {
         <SearchKeywords />
       </Reveal>
 
-      <Reveal delay={160}>
+      <Reveal stagger>
         <ProductShowcase />
       </Reveal>
 
-      <Reveal delay={200}>
+      <Reveal stagger>
         <ServiceShowcase />
       </Reveal>
 
@@ -37,7 +37,7 @@ function Home() {
         <BrandShowcase />
       </Reveal>
 
-      <Reveal delay={280}>
+      <Reveal stagger>
         <Testimonial />
       </Reveal>
 

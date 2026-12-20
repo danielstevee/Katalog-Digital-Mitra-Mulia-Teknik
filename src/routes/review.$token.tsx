@@ -158,7 +158,7 @@ function ReviewMagicLinkRoute() {
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Link
                 to="/"
-                className="inline-flex items-center justify-center bg-[var(--brand-blue,#0047b3)] px-5 py-2.5 text-[13px] font-medium text-white no-underline transition-opacity hover:opacity-90"
+                className="btn-sweep inline-flex items-center justify-center bg-[var(--brand-blue,#0047b3)] px-5 py-2.5 text-[13px] font-medium text-white no-underline transition-colors hover:bg-[var(--brand-blue-hover,#00349a)]"
               >
                 Kembali ke Beranda
               </Link>
@@ -210,7 +210,7 @@ function ReviewMagicLinkRoute() {
             <div className="mt-7">
               <Link
                 to="/"
-                className="inline-flex items-center justify-center bg-[var(--brand-blue,#0047b3)] px-5 py-2.5 text-[13px] font-medium text-white no-underline transition-opacity hover:opacity-90"
+                className="btn-sweep inline-flex items-center justify-center bg-[var(--brand-blue,#0047b3)] px-5 py-2.5 text-[13px] font-medium text-white no-underline transition-colors hover:bg-[var(--brand-blue-hover,#00349a)]"
               >
                 Lihat Katalog Produk
               </Link>

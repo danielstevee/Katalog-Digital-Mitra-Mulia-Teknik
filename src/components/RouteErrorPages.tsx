@@ -17,7 +17,7 @@ export function NotFoundPage() {
       <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 bg-[var(--brand-blue)] px-6 py-3 text-sm font-semibold text-white no-underline transition-colors hover:bg-[var(--brand-blue-hover)]"
+          className="btn-sweep inline-flex items-center gap-2 bg-[var(--brand-blue)] px-6 py-3 text-sm font-semibold text-white no-underline transition-colors hover:bg-[var(--brand-blue-hover)]"
         >
           <Home size={16} aria-hidden="true" />
           Kembali ke Beranda
@@ -72,14 +72,14 @@ export function RouteErrorPage({
         <button
           type="button"
           onClick={reset}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-sm bg-[var(--brand-blue)] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--brand-blue-hover)]"
+          className="btn-sweep inline-flex cursor-pointer items-center gap-2 bg-[var(--brand-blue)] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--brand-blue-hover)]"
         >
           <RefreshCw size={16} aria-hidden="true" />
           Coba lagi
         </button>
         <Link
           to="/"
-          className="inline-flex items-center gap-2 rounded-sm border border-[var(--line)] bg-white px-6 py-3 text-sm font-semibold text-[var(--sea-ink)] no-underline transition-colors hover:border-[var(--brand-blue)] hover:text-[var(--brand-blue)]"
+          className="inline-flex items-center gap-2 border border-[var(--line)] bg-white px-6 py-3 text-sm font-semibold text-[var(--sea-ink)] no-underline transition-colors hover:border-[var(--brand-blue)] hover:text-[var(--brand-blue)]"
         >
           <Home size={16} aria-hidden="true" />
           Kembali ke Beranda

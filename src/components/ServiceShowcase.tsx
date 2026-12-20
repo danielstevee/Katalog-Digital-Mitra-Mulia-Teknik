@@ -18,7 +18,7 @@ export default function ServiceShowcase() {
         Jasa dan Layanan Kami
       </h2>
 
-      <div className="flex flex-col">
+      <div className="stagger-list flex flex-col">
         {serviceItems.map((item) => (
           <article
             key={item.title}
@@ -60,6 +60,7 @@ export default function ServiceShowcase() {
                     size={34}
                     strokeWidth={1.5}
                     aria-hidden="true"
+                    className="transition-transform duration-300 ease-[var(--ease-expo)] group-hover:-translate-y-1 group-hover:translate-x-1"
                   />
                 </span>
               </a>

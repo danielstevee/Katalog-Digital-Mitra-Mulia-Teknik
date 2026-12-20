@@ -76,7 +76,7 @@ export default function RelatedProducts(props: RelatedProductsProps) {
                 onClick={() => onSelect?.(product)}
                 disabled={!onSelect}
                 aria-label={`Lihat detail ${product.name}`}
-                className="group flex h-full w-full flex-col overflow-hidden rounded-lg border border-[#E5E7EB] bg-white text-left transition-all enabled:hover:-translate-y-1 enabled:hover:border-[#0142BC] enabled:hover:shadow-[0_12px_28px_rgba(1,66,188,0.10)] disabled:cursor-default"
+                className="group flex h-full w-full flex-col overflow-hidden border border-[#E5E7EB] bg-white text-left transition-all enabled:hover:-translate-y-1 enabled:hover:border-[#0142BC] enabled:hover:shadow-[0_12px_28px_rgba(1,66,188,0.10)] disabled:cursor-default"
               >
                 <div className="relative flex h-36 w-full items-center justify-center bg-[#F5F8FF] text-[#0142BC]">
                   {product.image_url ? (

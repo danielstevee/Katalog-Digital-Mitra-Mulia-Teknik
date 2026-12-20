@@ -25,7 +25,7 @@ export default function ProductContactCTA({
       <button
         type="button"
         onClick={onContact}
-        className="inline-flex shrink-0 items-center gap-2 rounded-sm bg-[#0142BC] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#003495] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0142BC]"
+        className="btn-sweep inline-flex shrink-0 items-center gap-2 bg-[#0142BC] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#003495] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0142BC]"
       >
         Hubungi Kami
         <ArrowUpRight aria-hidden="true" size={16} />

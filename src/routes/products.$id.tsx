@@ -80,13 +80,13 @@ function ProductNotFound() {
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <Link
             to="/"
-            className="inline-flex items-center rounded-sm bg-[#0142BC] px-6 py-3 text-sm font-semibold text-white no-underline transition-colors hover:bg-[#003495]"
+            className="btn-sweep inline-flex items-center bg-[#0142BC] px-6 py-3 text-sm font-semibold text-white no-underline transition-colors hover:bg-[#003495]"
           >
             Kembali ke Beranda
           </Link>
           <a
             href="/#produk"
-            className="inline-flex items-center rounded-sm border border-[var(--line)] bg-white px-6 py-3 text-sm font-semibold text-[#17191D] no-underline transition-colors hover:border-[#0142BC] hover:text-[#0142BC]"
+            className="inline-flex items-center border border-[var(--line)] bg-white px-6 py-3 text-sm font-semibold text-[#17191D] no-underline transition-colors hover:border-[#0142BC] hover:text-[#0142BC]"
           >
             Lihat Produk Lain
           </a>
@@ -125,14 +125,14 @@ function ProductDetailError({
           <button
             type="button"
             onClick={reset}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-sm bg-[#0142BC] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#003495]"
+            className="btn-sweep inline-flex cursor-pointer items-center gap-2 bg-[#0142BC] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#003495]"
           >
             <RefreshCw size={15} aria-hidden="true" />
             Coba lagi
           </button>
           <Link
             to="/"
-            className="inline-flex items-center rounded-sm border border-[var(--line)] bg-white px-6 py-3 text-sm font-semibold text-[#17191D] no-underline transition-colors hover:border-[#0142BC] hover:text-[#0142BC]"
+            className="inline-flex items-center border border-[var(--line)] bg-white px-6 py-3 text-sm font-semibold text-[#17191D] no-underline transition-colors hover:border-[#0142BC] hover:text-[#0142BC]"
           >
             Kembali ke Beranda
           </Link>

@@ -199,7 +199,7 @@ export default function ProductSearch() {
           id="header-product-search-results"
           role="listbox"
           aria-label="Hasil pencarian produk"
-          className="scroll-thin absolute top-[44px] right-0 z-50 max-h-[360px] w-[340px] max-w-[calc(100vw-2rem)] overflow-y-auto border border-[var(--line)] bg-white"
+          className="scroll-thin dropdown-in absolute top-[44px] right-0 z-50 max-h-[360px] w-[340px] max-w-[calc(100vw-2rem)] overflow-y-auto border border-[var(--line)] bg-white"
         >
           {isSearching ? (
             <p className="m-0 px-4 py-4 text-sm text-[var(--sea-ink-soft)]">

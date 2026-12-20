@@ -127,7 +127,7 @@ export default function ProductShowcase() {
           {[0, 1, 2, 3].map((item) => (
             <div
               key={item}
-              className={`pointer-events-none grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] overflow-hidden border border-[var(--line)] bg-white min-[820px]:h-full max-[820px]:grid-cols-1 ${swipeItemClass}`}
+              className={`skeleton pointer-events-none grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] overflow-hidden border border-[var(--line)] bg-white min-[820px]:h-full max-[820px]:grid-cols-1 ${swipeItemClass}`}
             >
               <div className="min-h-[200px] bg-[#eef2f7]" />
               <div className="flex flex-col gap-3 border-l border-[var(--line)] p-6 max-[820px]:border-l-0 max-[820px]:border-t max-[820px]:border-t-[var(--line)] [&>span]:block [&>span]:h-3 [&>span]:bg-[#eef2f7] [&>span:first-child]:h-[18px] [&>span:first-child]:w-[65%] [&>span:nth-child(2)]:w-full [&>span:last-child]:w-[80%]" />
@@ -154,7 +154,7 @@ export default function ProductShowcase() {
           <button
             type="button"
             onClick={retry}
-            className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-sm bg-[var(--brand-blue)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--brand-blue-hover)]"
+            className="btn-sweep mt-3 inline-flex cursor-pointer items-center gap-2 bg-[var(--brand-blue)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--brand-blue-hover)]"
           >
             <RefreshCw size={15} aria-hidden="true" />
             Coba lagi
@@ -169,13 +169,13 @@ export default function ProductShowcase() {
       ) : (
         <div>
           <div className="relative">
-            <div className={scrollAreaClass}>
+            <div className={`${scrollAreaClass} stagger-list`}>
               {filtered.map((item) => (
                 <Link
                   key={item.id}
                   to="/products/$id"
                   params={{ id: String(item.id) }}
-                  className={`group grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] overflow-hidden border border-[var(--line)] bg-white text-[var(--sea-ink)] no-underline transition-colors hover:border-[var(--brand-blue)] hover:bg-[var(--brand-blue)] hover:text-white max-[820px]:grid-cols-1 ${swipeItemClass}`}
+                  className={`group grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] overflow-hidden border border-[var(--line)] bg-white text-[var(--sea-ink)] no-underline transition duration-300 ease-[var(--ease-expo)] hover:-translate-y-1 hover:border-[var(--brand-blue)] hover:bg-[var(--brand-blue)] hover:text-white max-[820px]:grid-cols-1 ${swipeItemClass}`}
                 >
                   <div className="flex items-center justify-center bg-[#f4f7fb] p-[18px] transition-colors group-hover:bg-transparent">
                     <img
@@ -184,7 +184,7 @@ export default function ProductShowcase() {
                       loading="lazy"
                       onError={handleProductImageError}
                       ref={productImageRef}
-                      className="block max-h-[200px] w-full object-contain max-[820px]:max-h-[160px]"
+                      className="block max-h-[200px] w-full object-contain transition-transform duration-500 ease-[var(--ease-expo)] group-hover:scale-105 max-[820px]:max-h-[160px]"
                     />
                   </div>
                   <div className="flex flex-col border-l border-[var(--line)] px-6 py-[22px] transition-colors group-hover:border-l-white/30 max-[820px]:border-l-0 max-[820px]:border-t max-[820px]:border-t-[var(--line)] max-[820px]:group-hover:border-t-white/30">

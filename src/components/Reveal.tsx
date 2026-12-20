@@ -6,6 +6,7 @@ type RevealProps = {
   className?: string
   delay?: number
   direction?: 'up' | 'down' | 'left' | 'right' | 'none'
+  stagger?: boolean
 }
 
 export default function Reveal({
@@ -13,6 +14,7 @@ export default function Reveal({
   className = '',
   delay = 0,
   direction = 'up',
+  stagger = false,
 }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null)
   const [isVisible, setIsVisible] = useState(false)
@@ -43,7 +45,9 @@ export default function Reveal({
   return (
     <div
       ref={ref}
-      className={`reveal reveal--${direction}${isVisible ? ' is-visible' : ''}${className ? ` ${className}` : ''}`}
+      className={`reveal ${
+        stagger ? 'reveal--stagger' : `reveal--${direction}`
+      }${isVisible ? ' is-visible' : ''}${className ? ` ${className}` : ''}`}
       style={delay ? { transitionDelay: `${delay}ms` } : undefined}
     >
       {children}

@@ -185,7 +185,7 @@ export default function ProductFeedbacksSection({
                     type="button"
                     aria-pressed={activeFilter === filter.value}
                     onClick={() => setActiveFilter(filter.value)}
-                    className={`cursor-pointer border px-4 py-[9px] text-sm transition-colors ${
+                    className={`btn-sweep cursor-pointer border px-4 py-[9px] text-sm transition-colors ${
                       activeFilter === filter.value
                         ? 'border-[var(--brand-blue)] bg-[var(--brand-blue)] text-white'
                         : 'border-[rgba(17,24,39,0.3)] bg-white text-[var(--sea-ink)] hover:border-[var(--brand-blue)] hover:text-[var(--brand-blue)]'
@@ -205,7 +205,7 @@ export default function ProductFeedbacksSection({
                 return (
                   <article
                     key={item.id}
-                    className="group flex w-[calc(50%_-_0.625rem)] shrink-0 snap-start flex-col border border-[var(--line)] bg-white p-6 text-[var(--sea-ink)] transition-colors duration-200 hover:border-[var(--brand-blue)] hover:bg-[var(--brand-blue)] hover:text-white max-[900px]:w-[min(85vw,340px)]"
+                    className="btn-sweep group flex w-[calc(50%_-_0.625rem)] shrink-0 snap-start flex-col border border-[var(--line)] bg-white p-6 text-[var(--sea-ink)] transition duration-300 ease-[var(--ease-expo)] hover:-translate-y-0.5 hover:border-[var(--brand-blue)] hover:bg-[var(--brand-blue)] hover:text-white max-[900px]:w-[min(85vw,340px)]"
                   >
                     <div className="scroll-thin min-h-0 flex-1 overflow-y-auto">
                       <p className="m-0 text-left text-[15px] leading-[1.75] whitespace-pre-line text-[var(--sea-ink-soft)] transition-colors duration-200 group-hover:text-white/95">

@@ -270,7 +270,7 @@ export default function AdminPinGate({
                 <button
                   type="button"
                   onClick={() => void validateStoredSession()}
-                  className="inline-flex flex-1 items-center justify-center gap-2  bg-[var(--brand-blue)] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--brand-blue-hover)]"
+                  className="btn-sweep inline-flex flex-1 items-center justify-center gap-2  bg-[var(--brand-blue)] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--brand-blue-hover)]"
                 >
                   <RefreshCw className="h-4 w-4" aria-hidden="true" />
                   Coba validasi lagi
@@ -359,7 +359,7 @@ export default function AdminPinGate({
               <button
                 type="submit"
                 disabled={submitting}
-                className="mt-4 inline-flex w-full items-center justify-center gap-2  bg-[var(--brand-blue)] px-4 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--brand-blue-hover)] active:bg-[var(--brand-blue)] disabled:cursor-not-allowed disabled:opacity-60"
+                className="btn-sweep mt-4 inline-flex w-full items-center justify-center gap-2  bg-[var(--brand-blue)] px-4 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--brand-blue-hover)] active:bg-[var(--brand-blue)] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {submitting ? (
                   <>

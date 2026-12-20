@@ -73,7 +73,7 @@ export default function ReviewFormCard({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="mt-5 w-full cursor-pointer rounded-[6px] border-0 bg-[var(--brand-blue,#0047b3)] px-5 py-3 text-[13px] font-normal text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--brand-blue,#0047b3)] disabled:cursor-not-allowed disabled:opacity-60"
+          className="btn-sweep mt-5 w-full cursor-pointer border-0 bg-[var(--brand-blue,#0047b3)] px-5 py-3 text-[13px] font-normal text-white transition-colors hover:bg-[var(--brand-blue-hover,#00349a)] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--brand-blue,#0047b3)] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting ? 'Mengirim...' : 'Kirim ulasan'}
         </button>

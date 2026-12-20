@@ -168,7 +168,7 @@ export default function Contact() {
 
             <button
               type="submit"
-              className="mt-1 inline-flex w-full cursor-pointer items-center justify-center gap-2 border-0 bg-[var(--brand-blue)] px-5 py-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--brand-blue)]"
+              className="btn-sweep mt-1 inline-flex w-full cursor-pointer items-center justify-center gap-2 border-0 bg-[var(--brand-blue)] px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--brand-blue-hover)] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--brand-blue)]"
             >
               <MessageCircle size={17} aria-hidden="true" />
               Kirim via WhatsApp

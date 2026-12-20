@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Star } from 'lucide-react'
 
 const scrollAreaClass =
@@ -73,6 +73,75 @@ function Stars({ rating, size = 15 }: { rating: number; size?: number }) {
           aria-hidden="true"
         />
       ))}
+    </span>
+  )
+}
+
+function AnimatedAverage({
+  average,
+  hasData,
+}: {
+  average: number
+  hasData: boolean
+}) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const [started, setStarted] = useState(false)
+  const [value, setValue] = useState<number | null>(null)
+
+  useEffect(() => {
+    const element = ref.current
+    if (!element || started) return
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setStarted(true)
+      return
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        setValue(0)
+        setStarted(true)
+        observer.disconnect()
+      },
+      { threshold: 0.4 },
+    )
+
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [started])
+
+  useEffect(() => {
+    if (!started || !hasData) return
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setValue(average)
+      return
+    }
+
+    let frame = 0
+    const start = performance.now()
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - start) / 900)
+      const eased = 1 - Math.pow(1 - progress, 3)
+      setValue(average * eased)
+      if (progress < 1) frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [started, average, hasData])
+
+  return (
+    <span
+      ref={ref}
+      className="mt-2 text-[44px] font-normal leading-[1.1] tracking-[-0.02em] text-[var(--sea-ink)]"
+    >
+      {hasData
+        ? value === null
+          ? average.toFixed(1)
+          : value.toFixed(1)
+        : '—'}
+      /5
     </span>
   )
 }
@@ -163,9 +232,10 @@ export default function Testimonial() {
             fill="currentColor"
             aria-hidden="true"
           />
-          <span className="mt-2 text-[44px] font-normal leading-[1.1] tracking-[-0.02em] text-[var(--sea-ink)]">
-            {summary.total > 0 ? summary.average.toFixed(1) : '—'}/5
-          </span>
+          <AnimatedAverage
+            average={summary.average}
+            hasData={summary.total > 0}
+          />
           <span className="mt-1.5 text-[15px] text-[var(--sea-ink)]">
             Rating rata-rata pelanggan
           </span>
@@ -221,7 +291,7 @@ export default function Testimonial() {
             type="button"
             aria-pressed={activeFilter === filter.value}
             onClick={() => setActiveFilter(filter.value)}
-            className={`cursor-pointer border px-4 py-[9px] text-sm transition-colors ${
+            className={`btn-sweep cursor-pointer border px-4 py-[9px] text-sm transition-colors ${
               activeFilter === filter.value
                 ? 'border-[var(--brand-blue)] bg-[var(--brand-blue)] text-white'
                 : 'border-[rgba(17,24,39,0.3)] bg-white text-[var(--sea-ink)] hover:border-[var(--brand-blue)] hover:text-[var(--brand-blue)]'
@@ -233,9 +303,28 @@ export default function Testimonial() {
       </div>
 
       {loading ? (
-        <p className="mt-[22px] py-9 text-center text-[var(--sea-ink-soft)]">
-          Memuat ulasan pelanggan…
-        </p>
+        <div className="mt-[22px]" role="status">
+          <span className="sr-only">Memuat ulasan pelanggan…</span>
+          <div className="grid gap-5 md:grid-cols-2" aria-hidden="true">
+            {[0, 1, 2, 3].map((item) => (
+              <div
+                key={item}
+                className="skeleton border border-[var(--line)] bg-white p-6"
+              >
+                <span className="block h-3.5 w-full bg-[#eef2f7]" />
+                <span className="mt-2.5 block h-3.5 w-[88%] bg-[#eef2f7]" />
+                <span className="mt-2.5 block h-3.5 w-[60%] bg-[#eef2f7]" />
+                <div className="mt-8 flex items-center gap-3 border-t border-[var(--line)] pt-4">
+                  <span className="block h-10 w-10 shrink-0 bg-[#eef2f7]" />
+                  <div className="flex-1">
+                    <span className="block h-3.5 w-32 bg-[#eef2f7]" />
+                    <span className="mt-2 block h-3 w-24 bg-[#eef2f7]" />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       ) : error ? (
         <p
           role="status"
@@ -246,11 +335,11 @@ export default function Testimonial() {
       ) : items.length > 0 ? (
         <div>
           <div className="relative">
-            <div className={scrollAreaClass}>
+            <div className={`${scrollAreaClass} stagger-list`}>
               {items.map((item) => (
                 <article
                   key={item.id}
-                  className={`group flex flex-col justify-between border border-[var(--line)] bg-white p-6 text-[var(--sea-ink)] transition-colors duration-200 hover:border-[var(--brand-blue)] hover:bg-[var(--brand-blue)] hover:text-white ${swipeItemClass}`}
+                  className={`btn-sweep group flex flex-col justify-between border border-[var(--line)] bg-white p-6 text-[var(--sea-ink)] transition duration-300 ease-[var(--ease-expo)] hover:-translate-y-0.5 hover:border-[var(--brand-blue)] hover:bg-[var(--brand-blue)] hover:text-white ${swipeItemClass}`}
                 >
                   <div>
                     <p className="m-0 text-left text-[15px] leading-[1.75] text-[var(--sea-ink-soft)] transition-colors duration-200 group-hover:text-white/95">

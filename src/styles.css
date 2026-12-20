@@ -174,6 +174,35 @@
 }
 
 /* =========================
+   BUTTON SWEEP
+   ========================= */
+
+/* Sapuan cahaya saat hover untuk tombol/kartu berlatar biru. */
+.btn-sweep {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-sweep::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 32%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 68%
+  );
+  transform: translateX(-120%);
+  transition: transform 600ms var(--ease-expo);
+}
+
+.btn-sweep:hover::after {
+  transform: translateX(120%);
+}
+
+/* =========================
    ANIMATIONS & MOTION
    ========================= */
 
@@ -338,6 +367,141 @@
   filter: blur(0);
 }
 
+/* Stagger reveal: anak-anak daftar masuk bergantian saat section terlihat. */
+.reveal--stagger {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition: none;
+  will-change: auto;
+}
+
+.reveal--stagger .stagger-list > * {
+  opacity: 0;
+}
+
+.reveal--stagger.is-visible .stagger-list > * {
+  opacity: 1;
+  animation: stagger-in 800ms var(--ease-expo) backwards;
+}
+
+.reveal--stagger.is-visible .stagger-list > :nth-child(2) {
+  animation-delay: 70ms;
+}
+
+.reveal--stagger.is-visible .stagger-list > :nth-child(3) {
+  animation-delay: 140ms;
+}
+
+.reveal--stagger.is-visible .stagger-list > :nth-child(4) {
+  animation-delay: 210ms;
+}
+
+.reveal--stagger.is-visible .stagger-list > :nth-child(5) {
+  animation-delay: 280ms;
+}
+
+.reveal--stagger.is-visible .stagger-list > :nth-child(6) {
+  animation-delay: 350ms;
+}
+
+.reveal--stagger.is-visible .stagger-list > :nth-child(7) {
+  animation-delay: 420ms;
+}
+
+.reveal--stagger.is-visible .stagger-list > :nth-child(8) {
+  animation-delay: 490ms;
+}
+
+.reveal--stagger.is-visible .stagger-list > :nth-child(9) {
+  animation-delay: 560ms;
+}
+
+.reveal--stagger.is-visible .stagger-list > :nth-child(10) {
+  animation-delay: 630ms;
+}
+
+.reveal--stagger.is-visible .stagger-list > :nth-child(11) {
+  animation-delay: 700ms;
+}
+
+.reveal--stagger.is-visible .stagger-list > :nth-child(12) {
+  animation-delay: 770ms;
+}
+
+@keyframes stagger-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Dropdown hasil pencarian masuk halus. */
+.dropdown-in {
+  animation: dropdown-in 220ms var(--ease-expo) backwards;
+}
+
+@keyframes dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Gelembung pesan chat baru masuk halus. */
+.msg-in {
+  animation: msg-in 320ms var(--ease-expo) backwards;
+}
+
+@keyframes msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Kilau loading skeleton (sapu cahaya, transform saja). */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+}
+
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.65) 50%,
+    transparent 80%
+  );
+  transform: translateX(-100%);
+  animation: skeleton-shimmer 1500ms linear infinite;
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
 /* =========================
    HERO CAROUSEL
    ========================= */
@@ -443,11 +607,29 @@ input[type='password']::-ms-clear {
     filter: none;
   }
 
+  .reveal--stagger.is-visible .stagger-list > * {
+    animation-delay: 0ms !important;
+  }
+
+  .skeleton::after {
+    display: none;
+  }
+
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Konten tetap terlihat bila JavaScript mati. */
+@media (scripting: none) {
+  .reveal,
+  .reveal--stagger .stagger-list > * {
+    opacity: 1;
+    transform: none;
+    filter: none;
   }
 }

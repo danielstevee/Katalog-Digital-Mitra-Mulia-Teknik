@@ -246,7 +246,7 @@ export default function ReviewLinkModal({
               <button
                 type="button"
                 onClick={resetForm}
-                className=" bg-[var(--brand-blue)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--brand-blue-hover)]"
+                className="btn-sweep bg-[var(--brand-blue)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--brand-blue-hover)]"
               >
                 Buat link lain
               </button>
@@ -355,7 +355,7 @@ export default function ReviewLinkModal({
               <button
                 type="submit"
                 disabled={busy}
-                className="inline-flex items-center gap-2 bg-[var(--brand-blue)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--brand-blue-hover)] disabled:opacity-60"
+                className="btn-sweep inline-flex items-center gap-2 bg-[var(--brand-blue)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--brand-blue-hover)] disabled:opacity-60"
               >
                 {busy && (
                   <span

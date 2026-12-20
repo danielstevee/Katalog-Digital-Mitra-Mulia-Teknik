@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import { Link, useRouterState } from '@tanstack/react-router'
-import { Bot, ImagePlus, MessageCircle, RotateCcw, Send, X } from 'lucide-react'
+import { Bot, ImagePlus, MessageCircle, Send, X } from 'lucide-react'
 
 import { prepareChatImage, validateChatImageFile } from '@/lib/chat-image'
 import { buildWhatsAppUrl } from '@/lib/whatsapp'
@@ -418,18 +418,12 @@ export default function ChatWidget() {
 
             <button
               type="button"
-              onClick={resetChat}
-              aria-label="Reset chat"
-              className="ml-auto inline-flex h-9 cursor-pointer items-center gap-1 rounded-full px-2 text-[11px] text-white/90 transition-colors hover:bg-white/15 hover:text-white"
-            >
-              <RotateCcw size={13} aria-hidden="true" />
-              Reset chat
-            </button>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
+              onClick={() => {
+                resetChat()
+                setOpen(false)
+              }}
               aria-label="Tutup chat"
-              className="grid size-9 cursor-pointer place-items-center rounded-full text-white/90 transition-colors hover:bg-white/15 hover:text-white"
+              className="ml-auto grid size-9 cursor-pointer place-items-center rounded-full text-white/90 transition-colors hover:bg-white/15 hover:text-white"
             >
               <X size={18} aria-hidden="true" />
             </button>
@@ -458,7 +452,7 @@ export default function ChatWidget() {
               return (
                 <div
                   key={message.id}
-                  className={`max-w-[90%] px-3.5 py-2.5 text-sm leading-6 ${
+                  className={`msg-in max-w-[90%] px-3.5 py-2.5 text-sm leading-6 ${
                     message.role === 'user'
                       ? 'self-end rounded-xl rounded-br-sm bg-[var(--brand-blue)] text-white'
                       : message.isError
@@ -492,7 +486,7 @@ export default function ChatWidget() {
                       href={message.whatsappUrl || FALLBACK_WHATSAPP_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-2 inline-flex min-h-9 items-center justify-center rounded-lg bg-[var(--brand-blue)] px-3 py-1.5 text-xs font-semibold leading-4 text-white transition-colors hover:bg-[var(--brand-blue-hover)]"
+                      className="btn-sweep mt-2 inline-flex min-h-9 items-center justify-center bg-[var(--brand-blue)] px-3 py-1.5 text-xs font-semibold leading-4 text-white transition-colors hover:bg-[var(--brand-blue-hover)]"
                     >
                       {message.isError ? 'Hubungi kami via WhatsApp' : ctaLabel}
                     </a>
@@ -594,7 +588,7 @@ export default function ChatWidget() {
                 onClick={() => imageInputRef.current?.click()}
                 disabled={isTyping}
                 aria-label="Lampirkan foto pelat identitas atau sparepart"
-                className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-lg border border-[var(--line)] bg-white text-[var(--sea-ink)] transition-colors hover:border-[var(--brand-blue)] hover:text-[var(--brand-blue)] disabled:cursor-not-allowed disabled:opacity-40"
+                className="grid size-10 shrink-0 cursor-pointer place-items-center border border-[var(--line)] bg-white text-[var(--sea-ink)] transition-colors hover:border-[var(--brand-blue)] hover:text-[var(--brand-blue)] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ImagePlus size={18} aria-hidden="true" />
               </button>
@@ -624,7 +618,7 @@ export default function ChatWidget() {
                 type="submit"
                 disabled={!canSend}
                 aria-label="Kirim pesan"
-                className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-lg bg-[var(--brand-blue)] text-white transition-colors hover:bg-[var(--brand-blue-hover)] disabled:cursor-not-allowed disabled:opacity-40"
+                className="btn-sweep grid size-10 shrink-0 cursor-pointer place-items-center bg-[var(--brand-blue)] text-white transition-colors hover:bg-[var(--brand-blue-hover)] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Send size={17} aria-hidden="true" />
               </button>
@@ -640,7 +634,7 @@ export default function ChatWidget() {
           aria-label="Buka chat"
           aria-expanded={open}
           aria-controls="chat-widget-panel"
-          className="rise-in pointer-events-auto grid size-14 cursor-pointer place-items-center rounded-full bg-[var(--brand-blue)] text-white transition-colors hover:bg-[var(--brand-blue-hover)]"
+          className="btn-sweep rise-in pointer-events-auto grid size-14 cursor-pointer place-items-center rounded-full bg-[var(--brand-blue)] text-white transition-colors hover:bg-[var(--brand-blue-hover)]"
         >
           <MessageCircle size={22} aria-hidden="true" />
         </button>
