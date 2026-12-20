@@ -598,7 +598,7 @@ export default function OverviewPage() {
               </div>
 
               {activeSentiment !== null && (
-                <div className="mt-3 max-h-[320px] overflow-y-auto border border-[var(--line)] bg-page/40">
+                <div className="mt-3 max-h-[320px] overflow-x-hidden overflow-y-auto border border-[var(--line)] bg-page/40">
                   {(() => {
                     const tabState = tabCache[activeSentiment]
                     if (!tabState || tabState.status === 'loading') {
@@ -653,7 +653,7 @@ export default function OverviewPage() {
                               <p className="truncate text-sm font-medium text-[var(--sea-ink)]">
                                 {item.item_name}
                               </p>
-                              <p className="mt-0.5 text-sm text-[var(--sea-ink-soft)] line-clamp-2">
+                              <p className="mt-0.5 break-words text-sm text-[var(--sea-ink-soft)] line-clamp-2">
                                 {item.message}
                               </p>
                             </div>

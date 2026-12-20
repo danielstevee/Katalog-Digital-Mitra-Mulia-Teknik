@@ -73,6 +73,7 @@ export default function ProductManagementPage() {
   const [errors, setErrors] = useState<ProductInputErrors>({})
   const [notice, setNotice] = useState<Notice | null>(null)
   const [query, setQuery] = useState('')
+  const [activeCategory, setActiveCategory] = useState('all')
   const [editingId, setEditingId] = useState<number | null>(null)
   const [magicLinkProduct, setMagicLinkProduct] = useState<Product | null>(null)
 
@@ -81,14 +82,15 @@ export default function ProductManagementPage() {
     return products
       .filter(
         (product) =>
-          !q ||
-          product.name.toLocaleLowerCase('id-ID').includes(q) ||
-          product.category.toLocaleLowerCase('id-ID').includes(q) ||
-          String(product.id).includes(q),
+          (activeCategory === 'all' || product.category === activeCategory) &&
+          (!q ||
+            product.name.toLocaleLowerCase('id-ID').includes(q) ||
+            product.category.toLocaleLowerCase('id-ID').includes(q) ||
+            String(product.id).includes(q)),
       )
       .slice()
       .sort((a, b) => b.id - a.id)
-  }, [products, query])
+  }, [products, query, activeCategory])
 
   const categories = useMemo(
     () => [...new Set(products.map((product) => product.category))].sort(),
@@ -281,6 +283,7 @@ export default function ProductManagementPage() {
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
         <Card
+          blueHeader
           title={
             editingId === null ? 'Tambah produk' : `Edit produk ID ${editingId}`
           }
@@ -289,7 +292,7 @@ export default function ProductManagementPage() {
               <button
                 type="button"
                 onClick={clearForm}
-                className="inline-flex items-center gap-1 border border-line px-2.5 py-1.5 text-xs font-semibold text-[var(--sea-ink-soft)] hover:bg-[var(--line)]"
+                className="inline-flex items-center gap-1 border border-white/40 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-white/15"
               >
                 <X size={13} /> Batal edit
               </button>
@@ -427,7 +430,7 @@ export default function ProductManagementPage() {
           </form>
         </Card>
 
-        <Card title="Pratinjau kartu katalog">
+        <Card blueHeader title="Pratinjau kartu katalog">
           <div className=" border border-line bg-white p-4">
             {imageUrl ? (
               <img
@@ -463,6 +466,7 @@ export default function ProductManagementPage() {
       </div>
 
       <Card
+        blueHeader
         title="Daftar produk"
         action={
           <input
@@ -474,9 +478,33 @@ export default function ProductManagementPage() {
           />
         }
       >
-        <div className="overflow-x-auto">
+        <div
+          className="mb-3 flex flex-wrap items-center gap-2"
+          role="group"
+          aria-label="Filter kategori produk"
+        >
+          {['all', ...categories].map((item) => {
+            const isActive = activeCategory === item
+            return (
+              <button
+                key={item}
+                type="button"
+                onClick={() => setActiveCategory(item)}
+                aria-pressed={isActive}
+                className={`cursor-pointer border px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-blue)] ${
+                  isActive
+                    ? 'border-[var(--brand-blue)] bg-[var(--brand-blue)] text-white'
+                    : 'border-line bg-white text-[var(--sea-ink-soft)] hover:border-[var(--brand-blue)] hover:text-[var(--brand-blue)]'
+                }`}
+              >
+                {item === 'all' ? 'Semua' : item}
+              </button>
+            )
+          })}
+        </div>
+        <div className="max-h-[560px] overflow-auto">
           <table className="w-full min-w-[780px] border-collapse text-sm">
-            <thead>
+            <thead className="sticky top-0 z-10 bg-white">
               <tr className="border-b border-line text-left text-[13px] text-[var(--sea-ink-soft)]">
                 <th className="py-2 pr-3 font-semibold">Foto</th>
                 <th className="py-2 pr-3 font-semibold">Produk</th>

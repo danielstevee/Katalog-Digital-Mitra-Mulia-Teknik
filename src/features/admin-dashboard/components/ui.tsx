@@ -5,6 +5,7 @@ interface CardProps {
   subtitle?: ReactNode
   action?: ReactNode
   className?: string
+  blueHeader?: boolean
   children?: ReactNode
 }
 
@@ -14,21 +15,38 @@ export function Card({
   children,
   className = '',
   action,
+  blueHeader = false,
 }: CardProps) {
   return (
     <section
-      className={`border border-[var(--line)] bg-white p-5 ${className}`}
+      className={`min-w-0 border border-[var(--line)] bg-white p-5 ${className}`}
     >
       {(title || action) && (
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div>
+        <div
+          className={
+            blueHeader
+              ? '-mx-5 -mt-5 flex flex-wrap items-center justify-between gap-3 bg-[var(--brand-blue)] px-5 py-4'
+              : 'flex flex-wrap items-start justify-between gap-2'
+          }
+        >
+          <div className="min-w-0">
             {title && (
-              <h3 className="text-[15px] font-semibold text-[var(--sea-ink)]">
+              <h3
+                className={`text-[15px] font-semibold ${
+                  blueHeader ? 'text-white' : 'text-[var(--sea-ink)]'
+                }`}
+              >
                 {title}
               </h3>
             )}
             {subtitle && (
-              <p className="mt-0.5 text-[13px] text-[var(--sea-ink-soft)]">
+              <p
+                className={`mt-0.5 text-[13px] ${
+                  blueHeader
+                    ? 'text-white/80'
+                    : 'text-[var(--sea-ink-soft)]'
+                }`}
+              >
                 {subtitle}
               </p>
             )}
@@ -50,26 +68,34 @@ interface StatItem {
 
 /** Deretan KPI dalam satu panel, dipisah garis tipis. */
 export function StatStrip({ items }: { items: StatItem[] }) {
+  const odd = items.length % 2 === 1
   return (
     <div className="grid grid-cols-2 gap-px overflow-hidden border border-[var(--line)] bg-[var(--line)] sm:grid-cols-3 lg:grid-cols-5">
-      {items.map((s) => (
-        <div key={s.label} className="bg-white p-4 sm:p-5">
-          <p className="text-[13px] text-[var(--sea-ink-soft)]">{s.label}</p>
-          <p
-            className={`tabular-nums mt-1 text-[26px] leading-tight font-bold tracking-tight ${
-              s.emphasis
-                ? 'text-[var(--brand-blue)]'
-                : 'text-[var(--sea-ink)]'
+      {items.map((s, index) => {
+        const fillRow = odd && index === items.length - 1
+        return (
+          <div
+            key={s.label}
+            className={`min-w-0 bg-white p-4 sm:p-5 ${
+              fillRow ? 'col-span-2 sm:col-span-1' : ''
             }`}
           >
-            {s.value}
-          </p>
-          {s.hint && (
-            <p className="mt-1 text-xs text-[var(--sea-ink-soft)]">{s.hint}</p>
-          )}
-        </div>
-      ))}
-      {items.length % 2 === 1 && <div className="bg-white sm:hidden" />}
+            <p className="text-[13px] text-[var(--sea-ink-soft)]">{s.label}</p>
+            <p
+              className={`tabular-nums mt-1 text-[26px] leading-tight font-bold tracking-tight ${
+                s.emphasis
+                  ? 'text-[var(--brand-blue)]'
+                  : 'text-[var(--sea-ink)]'
+              }`}
+            >
+              {s.value}
+            </p>
+            {s.hint && (
+              <p className="mt-1 text-xs text-[var(--sea-ink-soft)]">{s.hint}</p>
+            )}
+          </div>
+        )
+      })}
     </div>
   )
 }

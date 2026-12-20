@@ -51,6 +51,7 @@ export default function ReviewLinksCard() {
 
   return (
     <Card
+      blueHeader
       title="Magic Link Review"
       action={
         <div
@@ -68,12 +69,16 @@ export default function ReviewLinksCard() {
                 aria-pressed={active}
                 className={` border px-3 py-1.5 text-xs font-semibold transition ${
                   active
-                    ? 'border-[var(--brand-blue)] bg-[var(--link-bg-hover)] text-[var(--sea-ink)]'
-                    : 'border-line bg-white text-[var(--sea-ink-soft)] hover:bg-[var(--line)]'
+                    ? 'border-white bg-white text-[var(--brand-blue)]'
+                    : 'border-white/40 bg-white/10 text-white hover:bg-white/20'
                 }`}
               >
                 {option.label}
-                <span className="ml-1.5 tabular-nums text-[var(--sea-ink-soft)]">
+                <span
+                  className={`ml-1.5 tabular-nums ${
+                    active ? 'text-[var(--brand-blue)]' : 'text-white/75'
+                  }`}
+                >
                   {counts[option.value]}
                 </span>
               </button>
@@ -97,9 +102,9 @@ export default function ReviewLinksCard() {
       )}
 
       {ready && !error && rows.length > 0 && (
-        <div className="overflow-x-auto">
+        <div className="max-h-[480px] overflow-auto">
           <table className="w-full min-w-[760px] border-collapse text-sm">
-            <thead>
+            <thead className="sticky top-0 z-10 bg-white">
               <tr className="border-b border-line text-left text-[13px] text-[var(--sea-ink-soft)]">
                 <th className="py-2 pr-3 font-semibold">Produk & token</th>
                 <th className="py-2 pr-3 font-semibold">Customer</th>
