@@ -306,7 +306,7 @@ export async function notifyRecommendationSync(): Promise<void> {
       headers: process.env.FEEDBACK_ADMIN_SECRET
         ? { 'X-Admin-Secret': process.env.FEEDBACK_ADMIN_SECRET }
         : {},
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(30_000),
     })
 
     if (!response.ok) {
