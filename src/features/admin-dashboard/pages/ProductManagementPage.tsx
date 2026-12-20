@@ -1,5 +1,14 @@
 import { useMemo, useState } from 'react'
-import { Link2, Pencil, Plus, RefreshCw, Trash2, Upload, X } from 'lucide-react'
+import {
+  Filter,
+  Link2,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Trash2,
+  Upload,
+  X,
+} from 'lucide-react'
 
 import { Card } from '@/features/admin-dashboard/components/ui'
 import ReviewLinkModal from '@/features/admin-dashboard/components/ReviewLinkModal'
@@ -74,6 +83,7 @@ export default function ProductManagementPage() {
   const [notice, setNotice] = useState<Notice | null>(null)
   const [query, setQuery] = useState('')
   const [activeCategory, setActiveCategory] = useState('all')
+  const [filterOpen, setFilterOpen] = useState(false)
   const [editingId, setEditingId] = useState<number | null>(null)
   const [magicLinkProduct, setMagicLinkProduct] = useState<Product | null>(null)
 
@@ -465,42 +475,78 @@ export default function ProductManagementPage() {
         </Card>
       </div>
 
-      <Card
-        blueHeader
-        title="Daftar produk"
-        action={
+      <Card blueHeader title="Daftar produk">
+        <div className="mb-4 flex items-center gap-2">
           <input
-            className={`${INPUT} w-56`}
+            className={`${INPUT} min-w-0 flex-1`}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Cari nama, kategori, atau ID"
             aria-label="Cari produk"
           />
-        }
-      >
-        <div
-          className="mb-3 flex flex-wrap items-center gap-2"
-          role="group"
-          aria-label="Filter kategori produk"
-        >
-          {['all', ...categories].map((item) => {
-            const isActive = activeCategory === item
-            return (
-              <button
-                key={item}
-                type="button"
-                onClick={() => setActiveCategory(item)}
-                aria-pressed={isActive}
-                className={`cursor-pointer border px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-blue)] ${
-                  isActive
-                    ? 'border-[var(--brand-blue)] bg-[var(--brand-blue)] text-white'
-                    : 'border-line bg-white text-[var(--sea-ink-soft)] hover:border-[var(--brand-blue)] hover:text-[var(--brand-blue)]'
-                }`}
-              >
-                {item === 'all' ? 'Semua' : item}
-              </button>
-            )
-          })}
+          <div className="relative shrink-0">
+            {filterOpen && (
+              <>
+                <div
+                  className="fixed inset-0 z-10"
+                  onClick={() => setFilterOpen(false)}
+                  aria-hidden="true"
+                />
+                <div
+                  className="absolute right-0 top-full z-20 mt-1 max-h-64 w-56 overflow-y-auto border border-line bg-white shadow-lg"
+                  role="menu"
+                  aria-label="Pilih kategori"
+                >
+                  {['all', ...categories].map((item) => {
+                    const isActive = activeCategory === item
+                    return (
+                      <button
+                        key={item}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={isActive}
+                        onClick={() => {
+                          setActiveCategory(item)
+                          setFilterOpen(false)
+                        }}
+                        className={`block w-full px-3 py-2 text-left text-sm transition-colors ${
+                          isActive
+                            ? 'bg-[var(--brand-blue)] font-semibold text-white'
+                            : 'text-[var(--sea-ink)] hover:bg-[var(--link-bg-hover)]'
+                        }`}
+                      >
+                        {item === 'all' ? 'Semua' : item}
+                      </button>
+                    )
+                  })}
+                </div>
+              </>
+            )}
+            <button
+              type="button"
+              onClick={() => setFilterOpen((open) => !open)}
+              aria-expanded={filterOpen}
+              aria-haspopup="menu"
+              aria-label={
+                activeCategory === 'all'
+                  ? 'Filter kategori'
+                  : `Filter kategori: ${activeCategory}`
+              }
+              title="Filter kategori"
+              className={`inline-flex h-[42px] items-center gap-1.5 border px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-blue)] ${
+                activeCategory === 'all'
+                  ? 'border-line bg-white text-[var(--sea-ink-soft)] hover:bg-[var(--line)]'
+                  : 'border-[var(--brand-blue)] bg-[var(--brand-blue)] text-white'
+              }`}
+            >
+              <Filter size={16} aria-hidden="true" />
+              {activeCategory !== 'all' && (
+                <span className="max-w-[120px] truncate">
+                  {activeCategory}
+                </span>
+              )}
+            </button>
+          </div>
         </div>
         <div className="max-h-[560px] overflow-auto">
           <table className="w-full min-w-[780px] border-collapse text-sm">

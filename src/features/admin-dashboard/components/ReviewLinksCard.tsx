@@ -50,43 +50,35 @@ export default function ReviewLinksCard() {
     filter === 'all' ? links : links.filter((link) => statusOf(link) === filter)
 
   return (
-    <Card
-      blueHeader
-      title="Magic Link Review"
-      action={
-        <div
-          className="flex flex-wrap gap-2"
-          role="group"
-          aria-label="Filter status link"
-        >
-          {FILTERS.map((option) => {
-            const active = filter === option.value
-            return (
-              <button
-                key={option.value}
-                type="button"
-                onClick={() => setFilter(option.value)}
-                aria-pressed={active}
-                className={` border px-3 py-1.5 text-xs font-semibold transition ${
-                  active
-                    ? 'border-white bg-white text-[var(--brand-blue)]'
-                    : 'border-white/40 bg-white/10 text-white hover:bg-white/20'
-                }`}
-              >
-                {option.label}
-                <span
-                  className={`ml-1.5 tabular-nums ${
-                    active ? 'text-[var(--brand-blue)]' : 'text-white/75'
-                  }`}
-                >
-                  {counts[option.value]}
-                </span>
-              </button>
-            )
-          })}
-        </div>
-      }
-    >
+    <Card blueHeader title="Magic Link Review">
+      <div
+        className="mb-4 flex flex-wrap gap-2"
+        role="group"
+        aria-label="Filter status link"
+      >
+        {FILTERS.map((option) => {
+          const active = filter === option.value
+          return (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => setFilter(option.value)}
+              aria-pressed={active}
+              className={` border px-3 py-1.5 text-xs font-semibold transition ${
+                active
+                  ? 'border-[var(--brand-blue)] bg-[var(--link-bg-hover)] text-[var(--sea-ink)]'
+                  : 'border-line bg-white text-[var(--sea-ink-soft)] hover:bg-[var(--line)]'
+              }`}
+            >
+              {option.label}
+              <span className="ml-1.5 tabular-nums text-[var(--sea-ink-soft)]">
+                {counts[option.value]}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
       {!ready && !error && <Loading text="Memuat link ulasan..." />}
 
       {error && <ErrorBox error={error} />}

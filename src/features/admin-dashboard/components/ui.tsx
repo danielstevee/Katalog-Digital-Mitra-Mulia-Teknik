@@ -77,7 +77,9 @@ export function StatStrip({ items }: { items: StatItem[] }) {
           <div
             key={s.label}
             className={`min-w-0 bg-white p-4 sm:p-5 ${
-              fillRow ? 'col-span-2 sm:col-span-1' : ''
+              fillRow
+                ? 'col-span-2 text-center sm:col-span-1 sm:text-left'
+                : ''
             }`}
           >
             <p className="text-[13px] text-[var(--sea-ink-soft)]">{s.label}</p>
