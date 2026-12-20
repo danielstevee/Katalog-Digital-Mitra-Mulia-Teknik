@@ -488,12 +488,12 @@ export default function ProductManagementPage() {
             {filterOpen && (
               <>
                 <div
-                  className="fixed inset-0 z-10"
+                  className="fixed inset-0 z-40"
                   onClick={() => setFilterOpen(false)}
                   aria-hidden="true"
                 />
                 <div
-                  className="absolute right-0 top-full z-20 mt-1 max-h-64 w-56 overflow-y-auto border border-line bg-white shadow-lg"
+                  className="absolute right-0 top-full z-50 mt-1 max-h-64 w-56 overflow-y-auto border border-line bg-white shadow-lg"
                   role="menu"
                   aria-label="Pilih kategori"
                 >

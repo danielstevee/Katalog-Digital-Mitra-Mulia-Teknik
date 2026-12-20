@@ -103,53 +103,55 @@ function DashboardPage() {
         </aside>
 
         <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between gap-3 border-b border-[var(--line)] bg-white px-4 py-3 lg:hidden">
-            <Link
-              to="/"
-              aria-label="Kembali ke katalog publik (sesi admin tetap tersimpan)"
-              className="inline-flex focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-blue)]"
-            >
-              <img
-                src="/logo.svg"
-                alt="CV. Mitra Mulia Teknik"
-                className="h-8 w-auto max-w-[120px] object-contain"
-              />
-            </Link>
-            <button
-              type="button"
-              onClick={() => void logout()}
-              className="inline-flex items-center gap-1.5 border border-[var(--line)] px-3 py-1.5 text-xs font-semibold text-[var(--sea-ink)] transition-colors hover:bg-[var(--line)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-blue)]"
-            >
-              <LogOut size={14} aria-hidden="true" />
-              Keluar
-            </button>
-          </div>
+          <div className="sticky top-0 z-30 bg-white shadow-[0_2px_10px_rgba(2,32,71,0.08)] lg:hidden">
+            <div className="flex items-center justify-between gap-3 border-b border-[var(--line)] bg-white px-4 py-3">
+              <Link
+                to="/"
+                aria-label="Kembali ke katalog publik (sesi admin tetap tersimpan)"
+                className="inline-flex focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-blue)]"
+              >
+                <img
+                  src="/logo.svg"
+                  alt="CV. Mitra Mulia Teknik"
+                  className="h-8 w-auto max-w-[120px] object-contain"
+                />
+              </Link>
+              <button
+                type="button"
+                onClick={() => void logout()}
+                className="inline-flex items-center gap-1.5 border border-[var(--line)] px-3 py-1.5 text-xs font-semibold text-[var(--sea-ink)] transition-colors hover:bg-[var(--line)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-blue)]"
+              >
+                <LogOut size={14} aria-hidden="true" />
+                Keluar
+              </button>
+            </div>
 
-          <nav
-            className="flex gap-1 overflow-x-auto border-b border-[var(--line)] bg-white px-3 py-2 lg:hidden"
-            aria-label="Menu dashboard"
-          >
-            {TABS.map((t) => {
-              const Icon = t.icon
-              const isActive = tab === t.key
-              return (
-                <button
-                  key={t.key}
-                  type="button"
-                  onClick={() => setTab(t.key)}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-1.5 text-sm whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-blue)] ${
-                    isActive
-                      ? 'border-[var(--brand-blue)] font-semibold text-[var(--brand-blue)]'
-                      : 'border-transparent font-medium text-[var(--sea-ink)] hover:bg-[var(--line)]'
-                  }`}
-                >
-                  <Icon size={15} aria-hidden="true" />
-                  {t.label}
-                </button>
-              )
-            })}
-          </nav>
+            <nav
+              className="flex gap-1 overflow-x-auto border-b border-[var(--line)] bg-white px-3 py-2"
+              aria-label="Menu dashboard"
+            >
+              {TABS.map((t) => {
+                const Icon = t.icon
+                const isActive = tab === t.key
+                return (
+                  <button
+                    key={t.key}
+                    type="button"
+                    onClick={() => setTab(t.key)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`inline-flex items-center gap-1.5 border-b-2 px-3 py-1.5 text-sm whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-blue)] ${
+                      isActive
+                        ? 'border-[var(--brand-blue)] font-semibold text-[var(--brand-blue)]'
+                        : 'border-transparent font-medium text-[var(--sea-ink)] hover:bg-[var(--line)]'
+                    }`}
+                  >
+                    <Icon size={15} aria-hidden="true" />
+                    {t.label}
+                  </button>
+                )
+              })}
+            </nav>
+          </div>
 
           <div className="bg-[var(--brand-blue)] text-white">
             <div className="mx-auto flex max-w-[1400px] flex-wrap items-end justify-between gap-2 px-4 py-4 sm:px-6">
