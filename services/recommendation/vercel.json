@@ -3,7 +3,7 @@
   "functions": {
     "app.py": {
       "maxDuration": 60,
-      "excludeFiles": "{.venv/**,__pycache__/**,data/**,*.md,render.yaml}"
+      "excludeFiles": "{.venv/**,__pycache__/**,*.md,render.yaml}"
     }
   }
 }
