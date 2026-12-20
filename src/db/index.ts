@@ -17,7 +17,15 @@ export function getDb(): Database {
   }
 
   // Supabase transaction-mode pooler does not support prepared statements.
-  const client = postgres(connectionString, { prepare: false })
+  // Timeout eksplisit: koneksi mati (setelah instance serverless beku / jaringan
+  // senyap) tidak boleh membuat query menggantung sampai batas 300 detik Vercel.
+  const client = postgres(connectionString, {
+    prepare: false,
+    connect_timeout: 10,
+    idle_timeout: 10,
+    max_lifetime: 60 * 5,
+    query_timeout: 10,
+  })
   instance = drizzle(client, { schema })
 
   return instance
